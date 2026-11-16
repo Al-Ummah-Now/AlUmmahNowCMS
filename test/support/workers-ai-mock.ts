@@ -74,7 +74,10 @@ export function defaultReply(req: MockRequest): MockReply {
       const toAr = s.includes("into Modern Standard Arabic");
       // Known phrases read like a real answer (local review shots); anything else is marked as translated.
       const known: Record<string, string> = { "Ramadan nights, live": "ليالي رمضان، بث مباشر", "This week's khutbah": "خطبة هذا الأسبوع", "خطبة هذا الأسبوع": "This week's khutbah" };
-      return { kind: "json", data: { text: known[text] ?? (toAr ? `ترجمة: ${text}` : `Translated: ${text}`), quran: "none" }, input: 220, output: 20 };
+      const mark = (x: string) => known[x] ?? (toAr ? `ترجمة: ${x}` : `Translated: ${x}`);
+      // Page-builder blocks (src/lib/block-translate.ts) pack pieces as "[1] …" lines: each line answered.
+      const out = /^\[1\] /.test(text) ? text.split("\n").map((l) => l.replace(/^(\[\d+\] )(.*)$/, (_m, n: string, x: string) => `${n}${mark(x)}`)).join("\n") : mark(text);
+      return { kind: "json", data: { text: out, quran: "none" }, input: 220, output: 20 };
    }
    // "Re-translate selection" (src/lib/translation-flags/retranslate.ts): alternatives for the marked span.
    if (s.includes("alternative") && s.includes("between ⟦ and ⟧")) {
