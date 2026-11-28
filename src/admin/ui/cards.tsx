@@ -8,8 +8,8 @@ export function DesignedCardsPanel({ v, qaf }: { v: View; qaf: boolean }) {
    return <section class="card stack" data-designed-cards hidden>
       <h2>{t("Community card", "بطاقة مجتمع")}</h2>
       <p class="help" data-card-creator-only hidden>
-         {t("For creators", "للمنشئين")}
-         {upgrade ? <>{" "}<a href={upgrade}>{t("Request creator access", "اطلب صلاحية المنشئ")}</a></> : null}
+         {t("Available to creators", "متاحة لصنّاع المحتوى")}
+         {upgrade ? <>{" "}<a href={upgrade}>{t("Request creator access", "اطلب صلاحية صانع محتوى")}</a></> : null}
       </p>
       <div class="stack" data-card-editor hidden>
          <div class="stack" data-card-fields>
