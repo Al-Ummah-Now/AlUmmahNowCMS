@@ -132,9 +132,5 @@ export function initDesignedCards() {
          disable(false);
       }
    });
-   void api<{ enabled: boolean }>("GET", `${endpoint}/availability`).then(({ enabled }) => {
-      $<HTMLElement>("[data-card-editor]", panel)!.hidden = !enabled;
-      $<HTMLElement>("[data-card-creator-only]", panel)!.hidden = enabled;
-      panel.hidden = false;
-   }).catch(() => {});
+   void api<{ enabled: boolean }>("GET", `${endpoint}/availability`).then(({ enabled }) => { panel.hidden = !enabled; }).catch(() => {});
 }
