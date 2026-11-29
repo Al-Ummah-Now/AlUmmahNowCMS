@@ -40,7 +40,7 @@
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "al-ummah-now-cms" }],
   // www's home timeline (docs/FEED.md): written only by this Worker, read by www (binding FEED there too).
-  "kv_namespaces": [{ "binding": "FEED", "id": "5f27cddf86c84bbdbb59445ad867253c" }],
+  "kv_namespaces": [ { "binding": "APP_CONFIG", "id": "47795bc1c41f4ab18807ed4630e10607" },{ "binding": "FEED", "id": "5f27cddf86c84bbdbb59445ad867253c" }],
   // Per-IP limit on the public search (src/routes/public-api.ts): 120 a minute. Not inherited by envs.
   "ratelimits": [{ "name": "SEARCH_LIMITER", "namespace_id": "1101", "simple": { "limit": 120, "period": 60 } }],
   // Abuse counters: refused searches, read by the videos admin Abuse page (no IP or query). Not inherited by envs.
@@ -96,7 +96,7 @@
       ],
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "al-ummah-now-cms-stage" }],
       // www's home timeline (docs/FEED.md): written only by this Worker, read by www (binding FEED there too).
-      "kv_namespaces": [{ "binding": "FEED", "id": "33ddf8bb7eae439c91fcc4af22797f42" }],
+      "kv_namespaces": [ { "binding": "APP_CONFIG", "id": "d8ffc8e11e3f418c8745a899745a8245" },{ "binding": "FEED", "id": "33ddf8bb7eae439c91fcc4af22797f42" }],
       "ratelimits": [{ "name": "SEARCH_LIMITER", "namespace_id": "1102", "simple": { "limit": 120, "period": 60 } }],
       // Abuse counters: refused searches, read by the videos admin Abuse page (no IP or query). Not inherited by envs.
       "analytics_engine_datasets": [{ "binding": "ABUSE_EVENTS", "dataset": "al_ummah_now_abuse_stage" }],
@@ -145,7 +145,7 @@
       ],
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "al-ummah-now-cms-qa" }],
       // www's home timeline (docs/FEED.md): written only by this Worker, read by www (binding FEED there too).
-      "kv_namespaces": [{ "binding": "FEED", "id": "6e459b34fb954cf4a199cfef57036a8c" }],
+      "kv_namespaces": [ { "binding": "APP_CONFIG", "id": "e6d4ea29c0414fc4aecaf67d6da215d5" },{ "binding": "FEED", "id": "6e459b34fb954cf4a199cfef57036a8c" }],
       "ratelimits": [{ "name": "SEARCH_LIMITER", "namespace_id": "1103", "simple": { "limit": 120, "period": 60 } }],
       // Abuse counters: refused searches, read by the videos admin Abuse page (no IP or query). Not inherited by envs.
       "analytics_engine_datasets": [{ "binding": "ABUSE_EVENTS", "dataset": "al_ummah_now_abuse_qa" }],
