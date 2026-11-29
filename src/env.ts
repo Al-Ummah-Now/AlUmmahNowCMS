@@ -1,5 +1,6 @@
 /** Worker bindings and vars (wrangler.jsonc), plus the derived runtime config. */
 export interface Env {
+   APP_CONFIG?: KVNamespace;
    DB: D1Database;
    MEDIA: R2Bucket;
    /** Image variant jobs (src/lib/variants/jobs.ts). Optional so a missing binding degrades to originals. */

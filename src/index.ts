@@ -1,3 +1,4 @@
+import { writeFreezeResponse } from "./lib/write-freeze.ts";
 /**
  * cms.alummahnow.net Worker: a Hono wrapper around bknd (code mode) — SPEC §3–§7.
  *
@@ -217,6 +218,9 @@ async function scopeStaffWriterRequest(c: Ctx): Promise<Request | Response> {
 
 export function createWorker(deps: Deps): Hono<AppEnv> {
    const app = new Hono<AppEnv>();
+   app.use("*", async (c, next) =>
+      await writeFreezeResponse(c.req.raw, c.env.APP_CONFIG) ?? await next()
+   );
 
    app.get("/healthz", async (c) => {
       const version = (c.env as Env & { CF_VERSION_METADATA?: { id?: string } }).CF_VERSION_METADATA?.id ?? null;
