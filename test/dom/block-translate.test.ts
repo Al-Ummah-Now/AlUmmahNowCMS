@@ -38,7 +38,7 @@ beforeAll(async () => {
 
 function render(raw: Record<string, unknown>[], locale: "en" | "ar" = "ar") {
    const blocks = normalizePageBlocks(raw);
-   const c = { v: { t: ADMIN_STRINGS.en, user: { role: "admin" } }, locale, refs: emptyRefs() };
+   const c = { v: { t: ADMIN_STRINGS.en, user: { role: "admin" }, prefs: { lang: "en" } }, locale, refs: emptyRefs() };
    document.body.innerHTML = `<form><ol data-k="blocks">${blocks.map((b) => String(BlockItem({ c, b }))).join("")}</ol></form>`;
    return { list: document.querySelector<HTMLElement>("ol[data-k=blocks]")!, items: [...document.querySelectorAll<HTMLElement>("ol[data-k=blocks] > li")] };
 }
