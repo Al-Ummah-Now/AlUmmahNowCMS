@@ -8,6 +8,7 @@
  * Screens listen for "l10n:dirty" on the fieldset to know it has unsaved changes.
  */
 import { $, $$, api, ApiError, el } from "./dom.ts";
+import { docLang, formatNumber } from "../../lib/format.ts";
 
 type L = "en" | "ar";
 interface S {
@@ -33,7 +34,7 @@ interface S {
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((out, v, i) => out.split(`{${i}}`).join(String(v)), s);
 const other = (l: L): L => (l === "en" ? "ar" : "en");
 /** A number in the page's language: Arabic uses ٠–٩ (explicit numbering system, owner rule 2026-11-15). */
-export const num = (n: number) => new Intl.NumberFormat(document.documentElement.lang === "ar" ? "ar-u-nu-arab" : "en").format(n);
+export const num = (n: number) => formatNumber(n, docLang());
 
 function stringsOf(fs: HTMLElement): S {
    try {
