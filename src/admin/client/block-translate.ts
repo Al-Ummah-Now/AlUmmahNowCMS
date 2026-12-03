@@ -18,6 +18,7 @@
 import { BLOCK_TEXT_FIELDS, blockFieldValue, pack, pathString, rebuild, segment, unpack, type FieldPath } from "../../lib/block-translate.ts";
 import type { PageBlock, PageBlockType } from "../../lib/page-blocks.generated.ts";
 import { $, $$, api, ApiError, el } from "./dom.ts";
+import { docLang, formatNumber } from "../../lib/format.ts";
 
 type L = "en" | "ar";
 type Input = HTMLInputElement | HTMLTextAreaElement;
@@ -42,7 +43,7 @@ export interface BtStrings {
 
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((out, v, i) => out.split(`{${i}}`).join(String(v)), s ?? "");
 /** A count in the admin's language: Arabic UI writes ٠–٩. */
-export const num = (x: number) => (document.documentElement.lang === "ar" ? x.toLocaleString("ar-u-nu-arab", { useGrouping: false }) : String(x));
+export const num = (x: number) => formatNumber(x, docLang(), { useGrouping: false });
 const ARABIC = /\p{Script=Arabic}/u;
 const LATIN = /[A-Za-z]/;
 /** Text that is (still) in `l`: Arabic letters for ar, Latin letters and no Arabic for en. */
