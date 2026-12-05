@@ -380,7 +380,7 @@ describe("wrangler config", () => {
    it("catches a workers.dev or a wrong D1", () => {
       const bad = structuredClone(config) as { workers_dev: boolean; env: { qa: { d1_databases: { database_id: string }[] } } };
       bad.workers_dev = true;
-      bad.env.qa.d1_databases[0].database_id = "ad825428-5f0d-4d0b-878b-45b94e3c9c63";
+      bad.env.qa.d1_databases[0].database_id = "c8cc03e3-c0b9-4ed9-be1e-0b5f975fa586";
       const errs = checkWranglerConfig(bad as never);
       expect(errs.join("\n")).toMatch(/workers_dev/);
       expect(errs.join("\n")).toMatch(/env.qa: d1_databases/);

@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { SECRETS_MANIFEST, type WorkerSecrets } from "./secrets-manifest.ts";
 import type { EnvName } from "./release/envs.ts";
 
-export const DEFAULT_ACCOUNT_ID = "0e4b6e7f9faf280c3c9bf95995edc64f";
+export const DEFAULT_ACCOUNT_ID = "a07e4399d69a72b0953f1c71eee97359";
 
 export interface Binding {
    type: string;
