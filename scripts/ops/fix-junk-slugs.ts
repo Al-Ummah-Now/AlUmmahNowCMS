@@ -102,7 +102,7 @@ export function fixSql(fixes: SlugFix[], now = new Date().toISOString()): string
 }
 
 /** The Cloudflare account of every env (wrangler.jsonc has none: wrangler picks it from the login). */
-const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID ?? "0e4b6e7f9faf280c3c9bf95995edc64f";
+const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID ?? "a07e4399d69a72b0953f1c71eee97359";
 
 function wranglerToken(): string {
    const token = execFileSync("npx", ["wrangler", "auth", "token"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
