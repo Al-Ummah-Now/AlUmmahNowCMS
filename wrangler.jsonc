@@ -37,20 +37,20 @@
     {
       "binding": "DB",
       "database_name": "al-ummah-now-cms",
-      "database_id": "ad825428-5f0d-4d0b-878b-45b94e3c9c63",
+      "database_id": "c8cc03e3-c0b9-4ed9-be1e-0b5f975fa586",
       "migrations_dir": "migrations"
     }
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "al-ummah-now-cms" }],
   // www's home timeline (docs/FEED.md): written only by this Worker, read by www (binding FEED there too).
-  "kv_namespaces": [ { "binding": "APP_CONFIG", "id": "47795bc1c41f4ab18807ed4630e10607" },{ "binding": "FEED", "id": "5f27cddf86c84bbdbb59445ad867253c" }],
+  "kv_namespaces": [ { "binding": "APP_CONFIG", "id": "b9e26416f1674359900df373afeda45a" },{ "binding": "FEED", "id": "b673af6c02b542d0b2e0fa1b1bca9b7c" }],
   // Per-IP limit on the public search (src/routes/public-api.ts): 120 a minute. Not inherited by envs.
   "ratelimits": [{ "name": "SEARCH_LIMITER", "namespace_id": "1101", "simple": { "limit": 120, "period": 60 } }],
   // Abuse counters: refused searches, read by the videos admin Abuse page (no IP or query). Not inherited by envs.
   "analytics_engine_datasets": [{ "binding": "ABUSE_EVENTS", "dataset": "al_ummah_now_abuse" }],
   // Scholar articles → their channel's Community tab (src/lib/scholars/community.ts): api-videos'
   // service-to-service key (its /internal/* routes), from the shared Secrets Store. Not inherited by envs.
-  "secrets_store_secrets": [{ "binding": "VIDEOS_INTERNAL_API_KEY", "store_id": "f8eddc9944d041919ed8dc7d08d32308", "secret_name": "internal-api-key" }],
+  "secrets_store_secrets": [{ "binding": "VIDEOS_INTERNAL_API_KEY", "store_id": "985716794e4f441c9fea0474e9601aa1", "secret_name": "internal-api-key" }],
   // Image variant jobs (src/lib/variants/jobs.ts, CMS-10), AI assist jobs (docs/AI_ASSIST_SPEC.md §3) and home timeline builds (src/lib/feed/jobs.ts:
   // one consumer at a time so builds never overlap, retries with backoff, then the DLQ, whose consumer
   // flags the admin). Not inherited by envs: each env repeats them.
@@ -94,17 +94,17 @@
         {
           "binding": "DB",
           "database_name": "al-ummah-now-cms-stage",
-          "database_id": "1c882ccb-d894-494d-81bf-90ec80e32d73",
+          "database_id": "4c2141e3-f935-45b0-827a-9eec222ed058",
           "migrations_dir": "migrations"
         }
       ],
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "al-ummah-now-cms-stage" }],
       // www's home timeline (docs/FEED.md): written only by this Worker, read by www (binding FEED there too).
-      "kv_namespaces": [ { "binding": "APP_CONFIG", "id": "d8ffc8e11e3f418c8745a899745a8245" },{ "binding": "FEED", "id": "33ddf8bb7eae439c91fcc4af22797f42" }],
+      "kv_namespaces": [ { "binding": "APP_CONFIG", "id": "20ccb829d4b940b5a71f10cc1e16f30d" },{ "binding": "FEED", "id": "46b0a44323294087aac39954b3e36b47" }],
       "ratelimits": [{ "name": "SEARCH_LIMITER", "namespace_id": "1102", "simple": { "limit": 120, "period": 60 } }],
       // Abuse counters: refused searches, read by the videos admin Abuse page (no IP or query). Not inherited by envs.
       "analytics_engine_datasets": [{ "binding": "ABUSE_EVENTS", "dataset": "al_ummah_now_abuse_stage" }],
-      "secrets_store_secrets": [{ "binding": "VIDEOS_INTERNAL_API_KEY", "store_id": "f8eddc9944d041919ed8dc7d08d32308", "secret_name": "internal-api-key-stage" }],
+      "secrets_store_secrets": [{ "binding": "VIDEOS_INTERNAL_API_KEY", "store_id": "985716794e4f441c9fea0474e9601aa1", "secret_name": "internal-api-key-stage" }],
       "queues": {
         "producers": [{ "binding": "VARIANTS", "queue": "al-ummah-now-cms-variants-stage" }, { "binding": "FEED_JOBS", "queue": "al-ummah-now-cms-feed-stage" }, { "binding": "AI_JOBS", "queue": "al-ummah-now-cms-ai-stage" }],
         "consumers": [
@@ -144,17 +144,17 @@
         {
           "binding": "DB",
           "database_name": "al-ummah-now-cms-qa",
-          "database_id": "29b338a0-db34-4480-a510-16680fe67441",
+          "database_id": "d205254a-e601-4b21-bfaa-e2d8188d3d38",
           "migrations_dir": "migrations"
         }
       ],
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "al-ummah-now-cms-qa" }],
       // www's home timeline (docs/FEED.md): written only by this Worker, read by www (binding FEED there too).
-      "kv_namespaces": [ { "binding": "APP_CONFIG", "id": "e6d4ea29c0414fc4aecaf67d6da215d5" },{ "binding": "FEED", "id": "6e459b34fb954cf4a199cfef57036a8c" }],
+      "kv_namespaces": [ { "binding": "APP_CONFIG", "id": "9bed83e154874d68a20edf4b36ac6fdf" },{ "binding": "FEED", "id": "2b41c86724294b48b754f339515c1f14" }],
       "ratelimits": [{ "name": "SEARCH_LIMITER", "namespace_id": "1103", "simple": { "limit": 120, "period": 60 } }],
       // Abuse counters: refused searches, read by the videos admin Abuse page (no IP or query). Not inherited by envs.
       "analytics_engine_datasets": [{ "binding": "ABUSE_EVENTS", "dataset": "al_ummah_now_abuse_qa" }],
-      "secrets_store_secrets": [{ "binding": "VIDEOS_INTERNAL_API_KEY", "store_id": "f8eddc9944d041919ed8dc7d08d32308", "secret_name": "internal-api-key-qa" }],
+      "secrets_store_secrets": [{ "binding": "VIDEOS_INTERNAL_API_KEY", "store_id": "985716794e4f441c9fea0474e9601aa1", "secret_name": "internal-api-key-qa" }],
       "queues": {
         "producers": [{ "binding": "VARIANTS", "queue": "al-ummah-now-cms-variants-qa" }, { "binding": "FEED_JOBS", "queue": "al-ummah-now-cms-feed-qa" }, { "binding": "AI_JOBS", "queue": "al-ummah-now-cms-ai-qa" }],
         "consumers": [
