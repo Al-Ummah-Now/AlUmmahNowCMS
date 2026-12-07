@@ -16,6 +16,7 @@ import type { Env } from "../env.ts";
 import { markDirty } from "./feed/jobs.ts";
 import { noteCommunityChange } from "./scholars/community.ts";
 import { errText, log } from "./log.ts";
+import { actorNameColumns } from "./actor-name.ts";
 import { deleteVariants } from "./variants/jobs.ts";
 
 export const TRASH_KINDS = ["posts", "pages", "nav_items", "curated_videos", "site_settings", "media", "timeline_entries", "scholars", "cms_videos", "page_entries"] as const;
@@ -43,6 +44,9 @@ export class TrashError extends Error {
 export interface TrashActor {
    id: number | string | null;
    email: string | null;
+   /** The signed-in user's name, English and Arabic (src/lib/actor-name.ts); absent: shown by email. */
+   name?: string | null;
+   nameAr?: string | null;
 }
 
 export interface TrashRow {
@@ -117,8 +121,8 @@ function snapshotTitle(v: unknown): string {
 
 function event(env: Env, action: string, kind: TrashKind, itemId: number, label: string | null, actor: TrashActor | null, detail?: unknown): D1PreparedStatement {
    return env.DB.prepare(
-      "INSERT INTO trash_events (action, kind, item_id, label, actor_id, actor_email, detail, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-   ).bind(action, kind, itemId, label, actor ? actorId(actor) : null, actor?.email ?? null, detail === undefined ? null : JSON.stringify(detail), new Date().toISOString());
+      "INSERT INTO trash_events (action, kind, item_id, label, actor_id, actor_email, actor_name, actor_name_ar, detail, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+   ).bind(action, kind, itemId, label, actor ? actorId(actor) : null, actor?.email ?? null, ...actorNameColumns(actor), detail === undefined ? null : JSON.stringify(detail), new Date().toISOString());
 }
 
 /** What a change to `kind`/`id` means for the home timeline (the KV build republishes it). */

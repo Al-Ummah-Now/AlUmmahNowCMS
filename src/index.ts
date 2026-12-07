@@ -68,6 +68,7 @@ import { renderErrorStatus, renderStatus, ssoRoutes } from "./routes/sso.ts";
 import { sessionEnded } from "./lib/sign-outs.ts";
 import { passkeyNeededPath, passkeySetupUrl, sessionPasskeyLapsed } from "./lib/passkeys.ts";
 import type { AppEnv, AuthUser, Ctx, Deps } from "./types.ts";
+import { sessionNames } from "./lib/actor-name.ts";
 
 async function multipartAllowed(request: Request): Promise<boolean> {
    let form: FormData;
@@ -407,7 +408,7 @@ export function createWorker(deps: Deps): Hono<AppEnv> {
       const bknd = await deps.getApp(c);
       // Writes run with the signed-in user as the actor, so content history records who (#8).
       const actor = c.req.method === "GET" || c.req.method === "HEAD" ? undefined : signedIn;
-      const who = { id: actor?.id ?? null, email: actor?.email ?? null, role: actor?.role };
+      const who = { id: actor?.id ?? null, email: actor?.email ?? null, ...sessionNames(actor), role: actor?.role };
       const write = c.req.method === "POST" || c.req.method === "PATCH" || c.req.method === "PUT";
       const sent = write && p.startsWith("/api/data/entity/") ? await c.req.raw.clone().text() : null;
       const target = c.req.method === "POST" ? entityUploadTarget(p) : null;

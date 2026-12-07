@@ -24,13 +24,14 @@ import { withActor } from "../lib/revisions.ts";
 import { TrashError } from "../lib/trash.ts";
 import { lookupForSnapshot, putSnapshot } from "../lib/video-snapshots.ts";
 import type { AppEnv, Deps } from "../types.ts";
+import { sessionNames } from "../lib/actor-name.ts";
 
 type C = Context<AppEnv>;
 const staff = (c: C) => {
    const role = c.get("user")?.role;
    return role === "admin" || role === "editor";
 };
-const actorOf = (c: C): Actor => ({ id: c.get("user")?.id ?? null, email: c.get("user")?.email ?? null });
+const actorOf = (c: C): Actor => ({ id: c.get("user")?.id ?? null, email: c.get("user")?.email ?? null, ...sessionNames(c.get("user")) });
 const loc = (v: unknown): "en" | "ar" | null => (v === "en" || v === "ar" ? v : null);
 
 async function body(c: C): Promise<Record<string, unknown> | null> {
@@ -87,7 +88,7 @@ export function timelineApi(deps: Deps): Hono<AppEnv> {
       const app = await deps.getApp(c);
       try {
          await setPostOnTimeline(c.env, Number(c.req.param("id")), b.on, actorOf(c), async (id, on) => {
-            await withActor({ id: user.id, email: user.email }, () => app.em.mutator("posts").updateOne(id, { show_on_timeline: on } as never));
+            await withActor({ id: user.id, email: user.email, ...sessionNames(user) }, () => app.em.mutator("posts").updateOne(id, { show_on_timeline: on } as never));
          });
          return c.json({ data: { on: b.on } });
       } catch (error) {

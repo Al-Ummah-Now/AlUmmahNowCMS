@@ -9,6 +9,7 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { DatabaseEvents, type AppPlugin } from "bknd";
+import { actorNameColumns } from "./actor-name.ts";
 
 export const REVISIONED = new Set(["pages", "posts"]);
 export type RevisionedEntity = "pages" | "posts";
@@ -18,6 +19,9 @@ export const REVISIONS_PAGE = 20;
 export interface Actor {
    id: number | string | null;
    email: string | null;
+   /** The signed-in user's name, English and Arabic (src/lib/actor-name.ts); absent: shown by email. */
+   name?: string | null;
+   nameAr?: string | null;
    /** Set by the restore endpoint: the revision being restored. */
    restoredFrom?: number;
    /** The signed-in user's bknd role (a "writer" may only touch their own posts, docs/SCHOLARS.md). */
@@ -89,6 +93,8 @@ export interface Revision {
    action: RevisionAction;
    actor_id: number | null;
    actor_email: string | null;
+   actor_name?: string | null;
+   actor_name_ar?: string | null;
    restored_from: number | null;
    changed: string[];
    snapshot: Row;
@@ -136,8 +142,8 @@ export async function recordRevision(db: D1Database, entity: RevisionedEntity, r
          const changed = changedFields(prevRow, row);
          await db
             .prepare(
-               `INSERT INTO content_revisions (entity, entity_id, version, action, actor_id, actor_email, restored_from, changed, snapshot, created_at)
-                SELECT ?1, ?2, coalesce(max(version), 0) + 1, ?3, ?4, ?5, ?6, ?7, ?8, ?9 FROM content_revisions WHERE entity = ?1 AND entity_id = ?2`,
+               `INSERT INTO content_revisions (entity, entity_id, version, action, actor_id, actor_email, actor_name, actor_name_ar, restored_from, changed, snapshot, created_at)
+                SELECT ?1, ?2, coalesce(max(version), 0) + 1, ?3, ?4, ?5, ?10, ?11, ?6, ?7, ?8, ?9 FROM content_revisions WHERE entity = ?1 AND entity_id = ?2`,
             )
             .bind(
                entity,
@@ -149,6 +155,7 @@ export async function recordRevision(db: D1Database, entity: RevisionedEntity, r
                JSON.stringify(changed),
                serializeRow(row),
                now.toISOString(),
+               ...actorNameColumns(actor),
             )
             .run();
          return;

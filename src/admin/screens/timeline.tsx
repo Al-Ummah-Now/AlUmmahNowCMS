@@ -9,6 +9,7 @@ import { pageCounts, pageList, type ListPageRow } from "../../lib/page-entries.t
 import { feedStatus, type FeedStatus } from "../../lib/feed/jobs.ts";
 import { relative } from "../format.ts";
 import { num } from "../../lib/format.ts";
+import { actorLabel } from "../../lib/actor-name.ts";
 
 /** Placeholders for numeric string templates (rendered as "{0}" / "{1}"). */
 const P0 = "{0}" as unknown as number;
@@ -187,6 +188,17 @@ function Status(props: { v: View; s: FeedStatus }) {
    );
 }
 
+/** Who made a change: their name in the admin language (any script), else their email (older rows), else "—". */
+export function ChangeWho(props: { v: Pick<View, "prefs">; c: Pick<Change, "actor_email" | "actor_name" | "actor_name_ar"> }) {
+   const label = actorLabel(props.c, props.v.prefs.lang);
+   const byEmail = label !== null && label === props.c.actor_email?.trim();
+   return (
+      <span class="tl-who" dir={byEmail || label === null ? "ltr" : "auto"}>
+         {label ?? "—"}
+      </span>
+   );
+}
+
 function Changes(props: { v: View; items: Change[] }) {
    const { v } = props;
    const t = v.t.timeline;
@@ -197,9 +209,7 @@ function Changes(props: { v: View; items: Change[] }) {
             <ol class="tl-changes">
                {props.items.map((c) => (
                   <li>
-                     <span class="tl-who" dir="ltr">
-                        {c.actor_email ?? "—"}
-                     </span>{" "}
+                     <ChangeWho v={v} c={c} />{" "}
                      {t.actions[c.action] ?? c.action} {c.action !== "reorder" && c.action !== "rebuild" ? c.title ? <bdi dir="auto">{c.title}</bdi> : <span class="muted">{t.gone}</span> : null} · <LocalTime iso={c.created_at} lang={v.prefs.lang} />
                   </li>
                ))}

@@ -40,13 +40,14 @@ import { mainSiteSql } from "../lib/scholars/main-site.ts";
 import { TrashError } from "../lib/trash.ts";
 import { lookupForSnapshot, putSnapshot } from "../lib/video-snapshots.ts";
 import type { AppEnv, Deps } from "../types.ts";
+import { sessionNames } from "../lib/actor-name.ts";
 
 type C = Context<AppEnv>;
 const staff = (c: C) => {
    const role = c.get("user")?.role;
    return role === "admin" || role === "editor";
 };
-const actorOf = (c: C): Actor => ({ id: c.get("user")?.id ?? null, email: c.get("user")?.email ?? null });
+const actorOf = (c: C): Actor => ({ id: c.get("user")?.id ?? null, email: c.get("user")?.email ?? null, ...sessionNames(c.get("user")) });
 const loc = (v: unknown): "en" | "ar" | null => (v === "en" || v === "ar" ? v : null);
 const REF = /^[A-Za-z0-9_-]{1,64}$/;
 

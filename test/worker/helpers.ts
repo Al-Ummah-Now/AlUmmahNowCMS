@@ -13,7 +13,7 @@ const jwk = { ...(await exportJWK(keys.publicKey)), kid: "k1", alg: "ES256", use
 export const jwks = createLocalJWKSet({ keys: [jwk] });
 
 /** `claims`: extra top-level claims (amr, auth_time). */
-export async function accessToken(props: { id: string; email: string; roles?: string[]; passkey_deadline?: number }, claims: Record<string, unknown> = {}): Promise<string> {
+export async function accessToken(props: { id: string; email: string; name?: string; roles?: string[]; passkey_deadline?: number }, claims: Record<string, unknown> = {}): Promise<string> {
    return new SignJWT({ ...claims, mode: "access", type: "user", properties: props })
       .setProtectedHeader({ alg: "ES256", kid: "k1" })
       .setSubject(`user:${props.id}`)
@@ -53,8 +53,9 @@ export function cookiesOf(res: Response): string {
 /** Runs /sso/login → /sso/callback with a token carrying `roles`; returns the callback response. */
 export async function signIn(
    roles: string[] | undefined,
-   who = { id: "u-1", email: "editor@example.com" },
-   extra: { deadline?: number; amr?: string[]; returnPath?: string } = {},
+   who: { id: string; email: string; name?: string } = { id: "u-1", email: "editor@example.com" },
+   /** `profile`: the account's public profile on the videos API (its names), answered at sign-in. */
+   extra: { deadline?: number; amr?: string[]; returnPath?: string; profile?: Record<string, unknown> } = {},
 ) {
    const token = await accessToken(
       { ...who, roles, ...(extra.deadline !== undefined ? { passkey_deadline: extra.deadline } : {}) },
@@ -66,6 +67,7 @@ export async function signIn(
          tokenRequest = new URLSearchParams(String(init?.body));
          return Response.json({ access_token: token, refresh_token: "r", expires_in: 600 });
       }
+      if (extra.profile && url.pathname.endsWith(`/api/profiles/${encodeURIComponent(who.id)}`)) return Response.json({ result: { profile: extra.profile } });
       return new Response("no", { status: 404 });
    });
    const login = await fetchCms(`/sso/login?return=${encodeURIComponent(extra.returnPath ?? "/data/entity/posts")}`);

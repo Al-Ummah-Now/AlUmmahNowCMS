@@ -90,7 +90,7 @@ also has `created_at`/`updated_at` (maintained by `src/lib/content-rules.ts`).
 | `site_settings` | `locale`* (unique), `site_title`, `tagline`, `hero_title`, `hero_body`, `social` (json) |
 | `video_snapshots` | (`kind`, `ref_id`) primary key, `snapshot` (json), `attempts`, `next_attempt_at`, `last_error`, `dead_at` — snapshots of videos used in page blocks, and their refresh queue (§4.2) |
 | media | bknd's media entity, R2 binding `MEDIA` |
-| `content_revisions` (#8, `migrations/0005`) | not a bknd entity (Worker-only, never on the data API): `entity`, `entity_id`, `version`, `action` (create/update/restore), `actor_id`, `actor_email`, `restored_from`, `changed` (json field names), `snapshot` (json, full row), `created_at`. Written after every create/update of a page or post (`src/lib/revisions.ts`); all kept, listed 20 per page. |
+| `content_revisions` (#8, `migrations/0005`) | not a bknd entity (Worker-only, never on the data API): `entity`, `entity_id`, `version`, `action` (create/update/restore), `actor_id`, `actor_email`, `actor_name` + `actor_name_ar` (#170, `migrations/0029`: the name from the session, shown in History before the email; NULL on older rows), `restored_from`, `changed` (json field names), `snapshot` (json, full row), `created_at`. Written after every create/update of a page or post (`src/lib/revisions.ts`); all kept, listed 20 per page. |
 
 ### 4.1 Page blocks and card posts
 
