@@ -14,6 +14,7 @@ import { toIso } from "../routes/public-api.ts";
 import { coverPath, TimelineError, type Actor, type AdminEntry } from "./feed/admin.ts";
 import { addToLibrary } from "./library.ts";
 import { softDelete } from "./trash.ts";
+import { actorNameColumns } from "./actor-name.ts";
 
 type Row = Record<string, unknown>;
 export const MAX_PAGE_ENTRIES = 500;
@@ -114,9 +115,9 @@ export async function pageList(env: Env, page: ListPageRow): Promise<{ pinned: A
 
 async function log(env: Env, page: ListPageRow, actor: Actor, action: string, key: string, detail: Row): Promise<void> {
    await env.DB.prepare(
-      "INSERT INTO timeline_changes (action, entry_kind, entry_ref, locale, detail, actor_id, actor_email, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+      "INSERT INTO timeline_changes (action, entry_kind, entry_ref, locale, detail, actor_id, actor_email, actor_name, actor_name_ar, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
    )
-      .bind(action, key.startsWith("p") ? "post" : "video", key, page.locale, JSON.stringify({ ...detail, page_id: page.id }), actor.id === null || actor.id === undefined ? null : Number(actor.id), actor.email, new Date().toISOString())
+      .bind(action, key.startsWith("p") ? "post" : "video", key, page.locale, JSON.stringify({ ...detail, page_id: page.id }), actor.id === null || actor.id === undefined ? null : Number(actor.id), actor.email, ...actorNameColumns(actor), new Date().toISOString())
       .run();
 }
 

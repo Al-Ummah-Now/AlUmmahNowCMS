@@ -14,6 +14,7 @@ import { retryVariants } from "../lib/variants/jobs.ts";
 import { getRevision, RESTORABLE, withActor } from "../lib/revisions.ts";
 import { retryDead } from "../lib/video-snapshots.ts";
 import type { AppEnv, Deps } from "../types.ts";
+import { sessionNames } from "../lib/actor-name.ts";
 
 export const ALT_MAX = 300;
 
@@ -114,7 +115,7 @@ export function mediaAltRoute(deps: Deps): Hono<AppEnv> {
       const { data: current } = await app.em.repo(rev.entity).findId(rev.entity_id);
       if (!current) return c.json({ error: "not_found" }, 404);
       try {
-         const res = await withActor({ id: user.id, email: user.email, role: user.role, restoredFrom: rev.id }, () => app.em.mutator(rev.entity).updateOne(rev.entity_id, data as never));
+         const res = await withActor({ id: user.id, email: user.email, ...sessionNames(user), role: user.role, restoredFrom: rev.id }, () => app.em.mutator(rev.entity).updateOne(rev.entity_id, data as never));
          const row = res.data as { id: number; updated_at?: unknown };
          return c.json({ data: { id: row.id, updated_at: row.updated_at instanceof Date ? row.updated_at.toISOString() : (row.updated_at ?? null) } });
       } catch (error) {

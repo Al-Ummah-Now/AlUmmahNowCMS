@@ -21,6 +21,7 @@ import { ScholarError, scholarById, scholarOfSub, updateScholar, validateScholar
 import { ownedChannels, type OwnedChannel } from "../lib/scholars/videos-internal.ts";
 import { softDelete, TrashError } from "../lib/trash.ts";
 import type { AppEnv, Deps } from "../types.ts";
+import { sessionNames } from "../lib/actor-name.ts";
 
 type C = Context<AppEnv>;
 const isStaff = (c: C) => c.get("user")?.role === "admin" || c.get("user")?.role === "editor";
@@ -105,7 +106,7 @@ export function scholarsApi(deps: Deps): Hono<AppEnv> {
       if (user.role !== "admin") return c.json({ error: "forbidden" }, 403);
       const b = await body(c);
       try {
-         const trashId = await softDelete(c.env, "scholars", Number(c.req.param("id")), { id: user.id, email: user.email }, b?.reason);
+         const trashId = await softDelete(c.env, "scholars", Number(c.req.param("id")), { id: user.id, email: user.email, ...sessionNames(user) }, b?.reason);
          return c.json({ data: { trash_id: trashId, deleted: "soft" } });
       } catch (error) {
          return fail(c, error);
@@ -124,7 +125,7 @@ export function featuringApi(): Hono<AppEnv> {
       if (typeof b?.on !== "boolean") return c.json({ error: "bad_request" }, 400);
       const user = c.get("user");
       try {
-         const ids = await setFeatured(c.env, Number(c.req.param("id")), b.on, { id: user.id, email: user.email });
+         const ids = await setFeatured(c.env, Number(c.req.param("id")), b.on, { id: user.id, email: user.email, ...sessionNames(user) });
          return c.json({ data: { on: b.on, changed: ids } });
       } catch (error) {
          return fail(c, error);

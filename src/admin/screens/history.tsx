@@ -6,6 +6,7 @@ import { Icon } from "../ui/icons.tsx";
 import { PageHead, type View } from "../ui/layout.tsx";
 import { I18nScript, LocalTime } from "../ui/parts.tsx";
 import type { ContentKind } from "./content.tsx";
+import { actorLabel } from "../../lib/actor-name.ts";
 import { DEFAULT_STYLE, storedBlocks, storedSlides, type Block } from "../../lib/blocks.ts";
 
 /** Long text: shown as a line diff. Everything else: before / after. */
@@ -180,8 +181,9 @@ function FieldChange(props: { v: View; kind: ContentKind; field: string; before:
    );
 }
 
-function who(v: View, r: Revision) {
-   return r.actor_email ?? v.t.history.unknown;
+/** Who made a revision: their name in the admin language, else their email (older rows), else "unknown". */
+export function who(v: Pick<View, "t" | "prefs">, r: Pick<Revision, "actor_email" | "actor_name" | "actor_name_ar">) {
+   return actorLabel(r, v.prefs.lang) ?? v.t.history.unknown;
 }
 
 export async function historyScreen(v: View, data: Data, kind: ContentKind, id: number, page: number, revParam: number | null) {
@@ -344,7 +346,7 @@ export async function historyCard(props: { v: View; data: Data; kind: ContentKin
                               <span class="rev-t">
                                  {t.history.actions[r.action]} · <LocalTime iso={r.created_at} lang={props.v.prefs.lang} />
                               </span>
-                              <span class="rev-w">{r.actor_email ?? t.history.unknown}</span>
+                              <span class="rev-w">{who(props.v, r)}</span>
                            </span>
                         </a>
                      </li>

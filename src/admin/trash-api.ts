@@ -16,12 +16,13 @@ import { DATA_DELETABLE, type DeleteTarget } from "../lib/paths.ts";
 import { errText, log } from "../lib/log.ts";
 import { isTrashKind, listTrash, requestPurge, restore, softDelete, softDeleteMedia, TrashError, type TrashActor } from "../lib/trash.ts";
 import type { AppEnv, AuthUser } from "../types.ts";
+import { sessionNames } from "../lib/actor-name.ts";
 
 /** What the type-to-confirm dialog sends with a purge request. */
 export const PURGE_CONFIRM = "purge";
 export const TRASH_PAGE_SIZE = 50;
 
-const actorOf = (u: AuthUser): TrashActor => ({ id: u.id ?? null, email: u.email ?? null });
+const actorOf = (u: AuthUser): TrashActor => ({ id: u.id ?? null, email: u.email ?? null, ...sessionNames(u) });
 
 function fail(c: Context<AppEnv>, error: unknown) {
    if (error instanceof TrashError) return c.json({ error: error.code }, error.status);

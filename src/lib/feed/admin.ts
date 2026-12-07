@@ -10,6 +10,7 @@ import { toIso } from "../../routes/public-api.ts";
 import { compareSort, isOlder, parseCursor } from "./model.ts";
 import { markDirty } from "./jobs.ts";
 import { softDelete } from "../trash.ts";
+import { actorNameColumns } from "../actor-name.ts";
 import { MAIN_SITE_SQL, mainSiteSql } from "../scholars/main-site.ts";
 import { addToLibrary } from "../library.ts";
 import { missingLocale, overrideFor, overridePair, type OverridePair } from "./overrides.ts";
@@ -46,6 +47,9 @@ export interface AdminEntry {
 export interface Actor {
    id: number | string | null;
    email: string | null;
+   /** The signed-in user's name, English and Arabic (src/lib/actor-name.ts); absent: shown by email. */
+   name?: string | null;
+   nameAr?: string | null;
 }
 
 const POSTS = `FROM posts p LEFT JOIN timeline_entries te ON te.kind = 'post' AND te.post_id = p.id
@@ -188,18 +192,18 @@ export async function offTimeline(env: Env, l: "en" | "ar", q: string, limit = 2
 
 export async function logChange(env: Env, actor: Actor, action: string, key: string, locale: string | null, detail: unknown): Promise<void> {
    await env.DB.prepare(
-      "INSERT INTO timeline_changes (action, entry_kind, entry_ref, locale, detail, actor_id, actor_email, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+      "INSERT INTO timeline_changes (action, entry_kind, entry_ref, locale, detail, actor_id, actor_email, actor_name, actor_name_ar, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
    )
-      .bind(action, key.startsWith("p") ? "post" : "video", key, locale, JSON.stringify(detail ?? null), actor.id === null || actor.id === undefined ? null : Number(actor.id), actor.email, new Date().toISOString())
+      .bind(action, key.startsWith("p") ? "post" : "video", key, locale, JSON.stringify(detail ?? null), actor.id === null || actor.id === undefined ? null : Number(actor.id), actor.email, ...actorNameColumns(actor), new Date().toISOString())
       .run();
 }
 
 /** A full rebuild in the change log (who asked: a staff member, or "system/release"). */
 export async function logRebuild(env: Env, actor: Actor, detail: Record<string, unknown>): Promise<void> {
    await env.DB.prepare(
-      "INSERT INTO timeline_changes (action, entry_kind, entry_ref, locale, detail, actor_id, actor_email, created_at) VALUES ('rebuild', 'feed', 'all', NULL, ?1, ?2, ?3, ?4)",
+      "INSERT INTO timeline_changes (action, entry_kind, entry_ref, locale, detail, actor_id, actor_email, actor_name, actor_name_ar, created_at) VALUES ('rebuild', 'feed', 'all', NULL, ?1, ?2, ?3, ?4, ?5, ?6)",
    )
-      .bind(JSON.stringify(detail), actor.id === null || actor.id === undefined ? null : Number(actor.id), actor.email, new Date().toISOString())
+      .bind(JSON.stringify(detail), actor.id === null || actor.id === undefined ? null : Number(actor.id), actor.email, ...actorNameColumns(actor), new Date().toISOString())
       .run();
 }
 
@@ -210,6 +214,8 @@ export interface Change {
    locale: string | null;
    detail: unknown;
    actor_email: string | null;
+   actor_name: string | null;
+   actor_name_ar: string | null;
    created_at: string;
    title: string | null;
 }
@@ -235,6 +241,8 @@ export async function recentChanges(env: Env, limit = 20, pageId: number | null 
       locale: (r.locale as string | null) ?? null,
       detail: snap(r.detail),
       actor_email: (r.actor_email as string | null) ?? null,
+      actor_name: (r.actor_name as string | null) ?? null,
+      actor_name_ar: (r.actor_name_ar as string | null) ?? null,
       created_at: String(r.created_at),
       title: typeof r.title === "string" ? r.title : null,
    }));
