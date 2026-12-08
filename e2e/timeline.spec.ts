@@ -111,7 +111,9 @@ test.describe("home timeline", () => {
       await dlg.getByLabel("Search by title").fill(`Beta ${STAMP}`);
       await dlg.getByRole("button", { name: `Add: Beta ${STAMP}` }).click();
       await expect(row(page, `p${b}`)).toHaveCount(1, { timeout: 20_000 });
-      await expect(page.locator(".tl-changes")).toContainText(ACCOUNTS.admin.email);
+      // #170: Last changes shows the staff member's name when the account has one (e.g. stage seed), else their email.
+      const actor = ((await page.locator(".aun-menu-who-name").first().textContent()) ?? "").trim() || ACCOUNTS.admin.email;
+      await expect(page.locator(".tl-changes")).toContainText(actor);
    });
 
    test("the post editor's switch takes a post off the timeline", async ({ context, page }) => {
