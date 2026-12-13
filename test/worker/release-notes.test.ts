@@ -25,6 +25,12 @@ const CMS_ATOM = `<?xml version="1.0" encoding="UTF-8"?>
     <title>v2026.12.08</title>
     <content type="html">&lt;p&gt;Staff display names (&lt;a href="https://github.com/Al-Ummah-Now/AlUmmahNowCMS/pull/170"&gt;#170&lt;/a&gt;)&lt;/p&gt;</content>
   </entry>
+  <entry>
+    <updated>2026-01-01T10:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/Al-Ummah-Now/AlUmmahNowCMS/releases/tag/v2026.01.01"/>
+    <title>v2026.01.01</title>
+    <content type="html">&lt;p&gt;Untracked legacy tag&lt;/p&gt;</content>
+  </entry>
 </feed>`;
 
 const UI_ATOM = `<?xml version="1.0" encoding="UTF-8"?>
@@ -115,20 +121,26 @@ describe("CMS release notes indexer, admin screen, edits, badge and /version.jso
       expect(run1.dead).toBe(0);
 
       const all = await listReleaseNotes(env.DB);
-      // local-stack-* was skipped; CMS v2026.12.12 produced cms + www; CMS v2026.12.08 backfilled cms; UI v2026.12.11 produced www
-      expect(all.length).toBe(4);
+      // local-stack-* was skipped; CMS v2026.12.12 produced cms + www; CMS v2026.12.08 backfilled from checked-in history; CMS v2026.01.01 fell back to summary_missing; UI v2026.12.11 produced www
+      expect(all.length).toBe(5);
       const cms12 = all.find((x) => x.repo === "AlUmmahNowCMS" && x.tag === "v2026.12.12" && x.product === "cms")!;
       const cms08 = all.find((x) => x.repo === "AlUmmahNowCMS" && x.tag === "v2026.12.08" && x.product === "cms")!;
+      const cmsLegacy = all.find((x) => x.repo === "AlUmmahNowCMS" && x.tag === "v2026.01.01" && x.product === "cms")!;
       const ui11 = all.find((x) => x.repo === "AlUmmahNowUI" && x.tag === "v2026.12.11" && x.product === "www")!;
       expect(cms12.status).toBe("live");
       expect(cms08.status).toBe("superseded");
-      expect(cms08.summary_missing).toBe(true);
+      // Checked-in history is preferred over "Summary not written"
+      expect(cms08.summary_missing).toBe(false);
+      expect(cms08.summary_en).toContain("display names");
+      expect(cms08.highlights.length).toBeGreaterThanOrEqual(1);
       expect(cms08.technical[0]?.pr).toBe(170);
+      // Unknown tag not in checked-in history falls back cleanly to summary_missing
+      expect(cmsLegacy.summary_missing).toBe(true);
       expect(ui11.status).toBe("live");
 
-      // Idempotent second check: still exactly 4 rows
+      // Idempotent second check: still exactly 5 rows
       await checkNow(env.DB, mockFetch, new Date("2026-12-12T20:10:00Z"));
-      expect((await listReleaseNotes(env.DB)).length).toBe(4);
+      expect((await listReleaseNotes(env.DB)).length).toBe(5);
    });
 
    it("retries failing jobs with backoff, dead-letters after max attempts, flags Overview, and resolves when Retry succeeds", async () => {

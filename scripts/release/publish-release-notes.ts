@@ -54,6 +54,7 @@ interface GhPrSummary {
    title: string;
    body: string | null;
    merged_at: string | null;
+   user?: { login?: string } | null;
    labels?: { name?: string }[];
 }
 
@@ -98,6 +99,7 @@ function fetchMergedPulls(cwd: string, prev: string | null, tag: string): Merged
          body: pr.body ?? "",
          files,
          labels: (pr.labels ?? []).map((l) => l.name ?? "").filter(Boolean),
+         author: pr.user?.login ?? undefined,
       });
    }
    return pulls;

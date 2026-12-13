@@ -4,8 +4,9 @@ Covers Story 3 of epic `AUN-RELEASE-NOTES` (Linear `AUN-925`): structured releas
 
 ## 1. Release CI & rollback (`scripts/release/`)
 
+- `.github/workflows/release-note-check.yml` (`scripts/release/check-pr-release-note.ts`) runs on every PR (`opened`, `edited`, `synchronize`, `reopened`) and requires `Release note: <plain English>` + `Release note (ar): <plain Arabic>` (or `Release note: none` for internal-only changes; Dependabot counts as `none`) whenever product code is touched.
 - After the `production` job succeeds in `.github/workflows/release.yml`, the `publish-release-notes` job runs `scripts/release/publish-release-notes.ts publish`.
-- It collects merged PRs between the previous `vYYYY.MM.DD[.N]` tag and the current tag, splits them into products `"cms"` and `"www"` by touched paths (`scripts/release/release-notes.ts`), redacts security PRs to plain wording (`Security fix` / `إصلاح أمني`), drafts English and Arabic summaries/highlights deterministically, attaches `release-notes.json` (schema v1) to the tag's GitHub Release, and writes readable markdown to the release body.
+- It collects merged PRs between the previous `vYYYY.MM.DD[.N]` tag and the current tag, splits them into products `"cms"` and `"www"` by touched paths (`scripts/release/release-notes.ts`), skips `Release note: none` and Dependabot PRs, prefers user-facing `feat` notes over filler, redacts security PRs to plain wording (`Security fix` / `إصلاح أمني`), attaches `release-notes.json` (schema v1) to the tag's GitHub Release, and writes readable markdown to the release body.
 - Running `.github/workflows/rollback.yml` for `production` (non-dry-run) runs `publish-release-notes.ts rollback`, marking the GitHub Release and its `release-notes.json` asset with `status: "rolled-back"` and the rollback run link.
 - `AlUmmahNowUI` (`apps/www`, `www.alummahnow.net`) runs its own matching `publish-release-notes` / `rollback` workflow steps for product `"www"`.
 
@@ -14,7 +15,7 @@ Covers Story 3 of epic `AUN-RELEASE-NOTES` (Linear `AUN-925`): structured releas
 - Polls public GitHub Atom feeds (`releases.atom`, plus `tags.atom` on backfill) for both `AlUmmahNowCMS` and `AlUmmahNowUI` and downloads public `release-notes.json` assets — no GitHub API token is used.
 - Runs as a D1 job queue (`release_index_jobs`) processed by the minute cron (new feed polls enqueued every 5 minutes) and on demand via **Check now** (`POST /admin/api/releases/check`) or **Backfill older releases** (`POST /admin/api/releases/backfill`).
 - Failed jobs retry with exponential backoff (1 min → 30 min, 5 attempts) and then move to `status = 'dead'` (DLQ state), flagging the CMS Overview page and `/releases` with a **Retry** button and full per-job structured logs (`logs_json`). Succeeding later auto-resolves prior dead jobs for that `(repo, tag)`.
-- Stored idempotently in `release_notes` by `(repo, tag, product)`. Older releases without `release-notes.json` are backfilled with `summary_missing = 1` ("Summary not written") so admins can add English and Arabic copy; admin edits require both languages, enforce Arabic rules, preserve technical details as read-only, and are audited in `release_note_edits`.
+- Stored idempotently in `release_notes` by `(repo, tag, product)`. Historical releases before `release-notes.json` existed pull plain bilingual summaries and 1–4 highlights from the checked-in `src/lib/release-notes/history.json` (`src/lib/release-notes/history.ts`) rather than showing "Summary not written"; admin editorial edits (`edited_at IS NOT NULL`) still override both and are audited in `release_note_edits`.
 
 ## 3. Release notes screen & unread badge (`src/admin/screens/releases.tsx`)
 
