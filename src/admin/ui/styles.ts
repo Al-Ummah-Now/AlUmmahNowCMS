@@ -726,6 +726,6 @@ html.dark .rn-kind.fixed{color:#86efac}
 .aun-version-bar-msg{flex:1 1 240px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;line-height:1.4}
 .aun-version-bar-ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--fanous-color-primary) 18%,transparent);color:var(--fanous-color-primary)}
 .aun-version-bar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.aun-vp-later{--b-bg:transparent;--b-bd:transparent;--b-fg:var(--fanous-color-text-secondary);padding-inline:10px}
-@media(hover:hover){.aun-vp-later:hover{--b-bg:var(--m-hover);--b-fg:var(--fanous-color-text-primary)}}
+.btn.aun-vp-later{--b-bg:transparent;--b-bd:transparent;--b-fg:var(--fanous-color-text-secondary);padding-inline:10px}
+@media(hover:hover){.btn.aun-vp-later:hover{--b-bg:var(--m-hover);--b-fg:var(--fanous-color-text-primary)}}
 `;

@@ -174,7 +174,7 @@ export function createVersionPrompt(opts: VersionPromptOptions = {}): {
 
       const laterBtn = document.createElement("button");
       laterBtn.type = "button";
-      laterBtn.className = "btn ghost sm aun-vp-later";
+      laterBtn.className = "btn sm aun-vp-later";
       laterBtn.dataset.versionLater = "1";
       laterBtn.textContent = T.later;
       laterBtn.addEventListener("click", () => {
