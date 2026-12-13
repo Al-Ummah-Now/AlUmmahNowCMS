@@ -60,12 +60,12 @@ export function ReleasesFailureBanner(props: { v: View; dead: { items: ReleaseIn
                <p style="margin:4px 0 0">{r.flagBody}</p>
                <ul style="margin:8px 0 0;padding-inline-start:18px;display:grid;gap:4px">
                   {dead.items.slice(0, 5).map((j) => (
-                     <li>
-                        <span dir="ltr">{j.repo} {j.tag === "__feed__" ? "feed" : j.tag}</span>
+                     <li dir="ltr" style="text-align:start">
+                        <span>{j.repo} {j.tag === "__feed__" ? "feed" : j.tag}</span>
                         {j.last_error ? (
                            <>
                               {" — "}
-                              <code dir="ltr">{j.last_error}</code>
+                              <code>{j.last_error}</code>
                            </>
                         ) : null}
                      </li>
