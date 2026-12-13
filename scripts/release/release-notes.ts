@@ -377,7 +377,7 @@ const escapeMd = (value: string): string =>
    value
       .replace(/[\r\n]+/g, " ")
       .replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch] ?? ch)
-      .replace(/[[\]()`*_@]/g, "\\$&");
+      .replace(/[\\[\]()`*_@]/g, "\\$&");
 
 const PRODUCT_HEADING: Record<ReleaseProduct, string> = {
    cms: "CMS",

@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { checkNow, processReleaseIndexQueue, retryDeadReleaseJobs, startBackfill } from "../../src/lib/release-notes/indexer.ts";
 import { deadReleaseJobs, listReleaseEdits, listReleaseNotes, recentReleaseJobs, unreadReleaseCount } from "../../src/lib/release-notes/store.ts";
+import { classifyIndexError } from "../../src/lib/release-notes/types.ts";
 import { CMS, cookiesOf, makeWorker, signIn } from "./helpers.ts";
 
 const CMS_ATOM = `<?xml version="1.0" encoding="UTF-8"?>
@@ -159,7 +160,7 @@ describe("CMS release notes indexer, admin screen, edits, badge and /version.jso
       expect(dead.items[0].last_error).toContain("503");
       expect(dead.items[0].logs.length).toBeGreaterThanOrEqual(5);
 
-      // Overview flags the failed release job for admins
+      // Overview flags the failed release job for admins with localized reason, product name, attempts & manual-retry notice (no raw URL outside logs)
       const { callback, fetchCms } = await signIn(["Admin"], { id: "a-1", email: "admin@example.com" });
       const cookie = cookiesOf(callback);
       const ov = await fetchCms("/", { headers: { cookie } });
@@ -167,6 +168,23 @@ describe("CMS release notes indexer, admin screen, edits, badge and /version.jso
       const ovHtml = await ov.text();
       expect(ovHtml).toContain("data-releases-flag");
       expect(ovHtml).toContain("1 release failed to index");
+      expect(ovHtml).toContain("Couldn&#39;t download release notes from GitHub (server did not respond).");
+      expect(ovHtml).toContain("Automatic retries stopped. Retry manually.");
+      expect(ovHtml).not.toContain("https://github.com/Al-Ummah-Now/AlUmmahNowUI/releases/download");
+
+      // Arabic /releases failure banner and job rows localize reason, use product name + LTR tag chip, and keep raw error/repo inside View logs
+      const relFailAr = await fetchCms("/releases?lang=ar", { headers: { cookie } });
+      expect(relFailAr.status).toBe(200);
+      const relFailArHtml = await relFailAr.text();
+      expect(relFailArHtml).toContain("تعذّر تنزيل ملاحظات الإصدار (الخادم لم يستجب).");
+      expect(relFailArHtml).toContain("توقّفت إعادة المحاولة التلقائية. أعد المحاولة يدويًا.");
+      const flagMatch = relFailArHtml.match(/<section[^>]*data-releases-flag[\s\S]*?<\/section>/);
+      expect(flagMatch?.[0]).toContain("الموقع");
+      expect(flagMatch?.[0]).not.toContain("AlUmmahNowUI");
+      expect(flagMatch?.[0]).not.toContain("https://");
+      // Raw error and repo metadata remain available inside the LTR logs disclosure
+      expect(relFailArHtml).toContain("Repository: AlUmmahNowUI | Tag: v2026.12.11");
+      expect(relFailArHtml).toContain("HTTP 503");
 
       // Now upstream recovers and admin clicks Retry
       shouldFail = false;
@@ -209,14 +227,26 @@ describe("CMS release notes indexer, admin screen, edits, badge and /version.jso
       const userRow = await env.DB.prepare("SELECT id FROM users WHERE email = ?1").bind("admin2@example.com").first<{ id: number }>();
       expect(await unreadReleaseCount(env.DB, Number(userRow!.id))).toBe(0);
 
-      // Arabic page renders localized strings and RTL
+      // Arabic page renders localized strings, addendum status words, and RTL
       const relAr = await fetchCms("/releases?lang=ar", { headers: { cookie } });
       expect(relAr.status).toBe(200);
       const htmlAr = await relAr.text();
       expect(htmlAr).toContain('dir="rtl"');
       expect(htmlAr).toContain("ملاحظات الإصدار");
       expect(htmlAr).toContain("لم يُكتب الملخص بعد");
+      expect(htmlAr).toContain("منشور");
+      expect(htmlAr).toContain("حلّ محله إصدار أحدث");
       expect(htmlAr).toContain('class="rn-tech" dir="ltr" lang="en"');
+
+      // Rolled-back release puts English rollback reason on its own LTR line labelled «السبب (بالإنجليزية)»
+      await env.DB.prepare(
+         "UPDATE release_notes SET status = 'rolled-back', rollback_reason = 'Cache key mismatch on Arabic search suggestions' WHERE tag = 'v2026.12.11'",
+      ).run();
+      const relRbAr = await fetchCms("/releases?lang=ar", { headers: { cookie } });
+      const htmlRbAr = await relRbAr.text();
+      expect(htmlRbAr).toContain("تم التراجع عنه");
+      expect(htmlRbAr).toContain("السبب (بالإنجليزية)");
+      expect(htmlRbAr).toContain('<span class="rn-ltr-line" dir="ltr" lang="en">Cache key mismatch on Arabic search suggestions</span>');
 
       // Admin edits summary on the backfilled release (rejects invalid Arabic, accepts valid EN+AR, writes audit row)
       const backfilled = (await listReleaseNotes(env.DB)).find((r) => r.tag === "v2026.12.08")!;
@@ -246,6 +276,15 @@ describe("CMS release notes indexer, admin screen, edits, badge and /version.jso
       const afterReindex = (await listReleaseNotes(env.DB)).find((r) => r.id === backfilled.id)!;
       expect(afterReindex.summary_en).toBe("Staff names now appear in revision history.");
       expect(afterReindex.summary_missing).toBe(false);
+   });
+
+   it("classifies raw indexer errors into localized reason codes", () => {
+      expect(classifyIndexError("HTTP 503 from https://github.com/...")).toBe("server_error");
+      expect(classifyIndexError("HTTP 429 from https://github.com/...")).toBe("rate_limited");
+      expect(classifyIndexError("Request timed out")).toBe("timeout");
+      expect(classifyIndexError("fetch failed: ECONNRESET")).toBe("network");
+      expect(classifyIndexError("invalid release-notes.json: unsupported schema")).toBe("invalid_asset");
+      expect(classifyIndexError("something unexpected")).toBe("unknown");
    });
 
    it("serves /version.json without auth with no-store and configured build version", async () => {
