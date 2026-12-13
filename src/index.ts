@@ -60,6 +60,8 @@ import { scopeWhereStaff } from "./lib/scholars/ownership.ts";
 import { applyPrivateHeaders, contentSecurityPolicy, nonce, sameOriginOk } from "./lib/security.ts";
 import { robotsTxtResponse, withCrawlerRules } from "./lib/crawlers.ts";
 import { withReleaseCheck } from "./lib/release-check.ts";
+import { buildVersion } from "./lib/build-version.ts";
+import { enqueueFeedPolls, isReleasePollSlot, processReleaseIndexQueue } from "./lib/release-notes/indexer.ts";
 import { pingIndexNow } from "./lib/indexnow.ts";
 import { pickerRoutes } from "./routes/picker.ts";
 import { previewApi, previewRoutes } from "./routes/preview.ts";
@@ -245,6 +247,20 @@ export function createWorker(deps: Deps): Hono<AppEnv> {
       }
       return c.json(body, body.status === "ok" ? 200 : 503, { "Cache-Control": "no-store" });
    });
+
+   // Tiny no-store build version endpoint for the "New version" reload prompt (AUN-RELEASE-NOTES §5).
+   // Served before session gate / bknd boot with zero D1 queries.
+   app.get("/version.json", (c) =>
+      c.json(
+         { version: buildVersion(c.env), app: "cms" },
+         200,
+         {
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+            "X-Robots-Tag": "noindex, nofollow",
+         },
+      ),
+   );
 
    // Public API: no session, no bknd boot, works even before secrets are set.
    app.route("/api/public/v1", publicApi() as unknown as Hono<AppEnv>);
@@ -476,6 +492,14 @@ export default {
          ctx.waitUntil(checkFeedFormat(env, "cron"));
          // Scholar articles ↔ their channel's community posts: due syncs and retries (docs/SCHOLARS.md §4).
          ctx.waitUntil(syncCommunity(env).catch((error) => log.error("community sync failed", { error: errText(error) })));
+         // Release notes indexer (AUN-RELEASE-NOTES §2): poll public GitHub Atom feeds every 5 minutes
+         // and process due queued/retrying jobs every minute.
+         ctx.waitUntil(
+            (async () => {
+               if (isReleasePollSlot(event.scheduledTime)) await enqueueFeedPolls(env.DB, "cron");
+               await processReleaseIndexQueue(env.DB, fetch);
+            })().catch((error) => log.error("release notes indexer failed", { error: errText(error) })),
+         );
          return;
       }
       // Scholars' primary channels (docs/SCHOLARS.md §7): filled from channel_ids[0] where missing.

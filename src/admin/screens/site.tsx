@@ -189,7 +189,11 @@ export async function siteScreen(v: View, data: Data, locale: "en" | "ar") {
    return (
       <>
          <I18nScript nonce={v.nonce} strings={{ ...rowStrings(v), siteSaved: t.site.saved, socialBad: t.site.socialHelp }} />
-         <PageHead title={t.site.title} intro={t.site.intro} />
+         <PageHead title={t.site.title} intro={t.site.intro}>
+            <a class="btn ghost sm" href="/releases">
+               <Icon name="rocket" size={16} /> {t.nav.releases}
+            </a>
+         </PageHead>
          <div class="toolbar">
             <Seg label={t.common.language} items={(["en", "ar"] as const).map((l) => ({ href: `/site?locale=${l}`, label: t.locales[l], on: l === locale }))} />
          </div>

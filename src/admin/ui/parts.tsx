@@ -13,9 +13,10 @@ import type { View } from "./layout.tsx";
 export function LocalTime(props: { iso: unknown; lang: Lang; class?: string }) {
    const d = toDate(props.iso);
    if (!d) return <span>—</span>;
+   const utc = absolute(d, props.lang);
    return (
-      <time class={props.class} datetime={d.toISOString()} data-local>
-         {absolute(d, props.lang)}
+      <time class={props.class} datetime={d.toISOString()} data-local title={utc}>
+         {utc}
       </time>
    );
 }

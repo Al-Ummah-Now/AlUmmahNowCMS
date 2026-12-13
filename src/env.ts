@@ -43,6 +43,9 @@ export interface Env {
     * A plain string in tests and local runs.
     */
    VIDEOS_INTERNAL_API_KEY?: string | { get(): Promise<string> };
+   /** Build version override (tests / local dev); production uses build-time __APP_VERSION__ or CF_VERSION_METADATA. */
+   APP_VERSION?: string;
+   CF_VERSION_METADATA?: { id?: string; tag?: string; timestamp?: string };
 }
 
 export interface RuntimeConfig {
