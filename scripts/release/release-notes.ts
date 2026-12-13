@@ -74,10 +74,55 @@ export interface MergedPull {
    files: string[];
    labels?: string[];
    security?: boolean;
+   author?: string;
 }
 
 export const CMS_REPO = "AlUmmahNowCMS";
 export const CMS_REPO_URL = `https://github.com/Al-Ummah-Now/${CMS_REPO}`;
+
+const DEPENDABOT_RE = /^(?:app\/)?dependabot(?:\[bot\])?$/i;
+
+export function isDependabotAuthor(author: string | undefined | null): boolean {
+   return Boolean(author && DEPENDABOT_RE.test(author.trim()));
+}
+
+/** Strip HTML comments (such as PR template guidance) before parsing Release note lines. */
+export function stripHtmlComments(raw: string): string {
+   let s = raw;
+   for (;;) {
+      const start = s.indexOf("<!--");
+      if (start < 0) break;
+      const end = s.indexOf("-->", start + 4);
+      if (end < 0) {
+         s = s.slice(0, start);
+         break;
+      }
+      s = s.slice(0, start) + s.slice(end + 3);
+   }
+   return s;
+}
+
+export type ParsedPrReleaseNote =
+   | { kind: "none" }
+   | { kind: "note"; en: string; ar: string }
+   | { kind: "missing"; en?: string; ar?: string };
+
+/** Parse `Release note:` / `Release note (ar):` / `Release note: none` lines from a PR body. */
+export function parseReleaseNoteLines(rawBody: string): ParsedPrReleaseNote {
+   const body = stripHtmlComments(rawBody || "");
+   const enRaw =
+      body.match(/^[ \t]*Release note\s*\(en\):\s*(.+)$/im)?.[1]?.trim() ??
+      body.match(/^[ \t]*Release note:\s*(.+)$/im)?.[1]?.trim() ??
+      "";
+   if (/^none$/i.test(enRaw)) {
+      return { kind: "none" };
+   }
+   const arRaw = body.match(/^[ \t]*Release note\s*\(ar\):\s*(.+)$/im)?.[1]?.trim() ?? "";
+   if (enRaw && arRaw) {
+      return { kind: "note", en: enRaw, ar: arRaw };
+   }
+   return { kind: "missing", ...(enRaw ? { en: enRaw } : {}), ...(arRaw ? { ar: arRaw } : {}) };
+}
 
 const EASTERN_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
@@ -241,25 +286,50 @@ export function isValidArabicSentence(text: string): boolean {
    return true;
 }
 
-export function highlightFromPull(pull: MergedPull): ReleaseHighlight {
+interface CandidateHighlight {
+   highlight: ReleaseHighlight;
+   curated: boolean;
+}
+
+const KIND_PRIORITY: Record<HighlightKind, number> = {
+   new: 0,
+   improved: 1,
+   fixed: 2,
+   security: 3,
+};
+
+export function highlightFromPull(pull: MergedPull): ReleaseHighlight | null {
+   return candidateHighlightFromPull(pull)?.highlight ?? null;
+}
+
+function candidateHighlightFromPull(pull: MergedPull): CandidateHighlight | null {
    if (isSecurityPull(pull)) {
-      return { en: FALLBACK_COPY.security.en, ar: FALLBACK_COPY.security.ar, kind: "security" };
+      return { highlight: { en: FALLBACK_COPY.security.en, ar: FALLBACK_COPY.security.ar, kind: "security" }, curated: true };
    }
+   if (isDependabotAuthor(pull.author)) {
+      return null;
+   }
+   const parsed = parseReleaseNoteLines(pull.body);
+   if (parsed.kind === "none") {
+      return null;
+   }
+
    const kind: HighlightKind = /^feat(?:\([^)]*\))?!?:/i.test(pull.title.trim())
       ? "new"
       : /^fix(?:\([^)]*\))?!?:/i.test(pull.title.trim())
         ? "fixed"
         : "improved";
 
-   const noteEn =
-      pull.body.match(/^Release note\s*\(en\):\s*(.+)$/im)?.[1] ??
-      pull.body.match(/^Release note:\s*(.+)$/im)?.[1] ??
-      pull.title;
-   const noteAr = pull.body.match(/^Release note\s*\(ar\):\s*(.+)$/im)?.[1];
+   if (parsed.kind === "note") {
+      const en = cleanEnglishNote(parsed.en);
+      if (en && isValidArabicSentence(parsed.ar)) {
+         return { highlight: { en, ar: parsed.ar.trim(), kind }, curated: true };
+      }
+   }
 
-   const en = cleanEnglishNote(noteEn) || FALLBACK_COPY[kind].en;
-   const ar = noteAr && isValidArabicSentence(noteAr) ? noteAr.trim() : FALLBACK_COPY[kind].ar;
-   return { en, ar, kind };
+   const enFallback = cleanEnglishNote(parsed.kind === "missing" && parsed.en ? parsed.en : pull.title) || FALLBACK_COPY[kind].en;
+   const arFallback = parsed.kind === "missing" && parsed.ar && isValidArabicSentence(parsed.ar) ? parsed.ar.trim() : FALLBACK_COPY[kind].ar;
+   return { highlight: { en: enFallback, ar: arFallback, kind }, curated: false };
 }
 
 export function dedupeHighlights(items: ReleaseHighlight[]): ReleaseHighlight[] {
@@ -274,6 +344,14 @@ export function dedupeHighlights(items: ReleaseHighlight[]): ReleaseHighlight[] 
    return out;
 }
 
+function selectHighlights(candidates: CandidateHighlight[]): ReleaseHighlight[] {
+   const curated = candidates.filter((c) => c.curated).map((c) => c.highlight);
+   // Never mix generic fallback sentences when curated user-facing notes exist
+   const chosen = curated.length > 0 ? curated : candidates.map((c) => c.highlight);
+   const sorted = [...chosen].sort((a, b) => KIND_PRIORITY[a.kind] - KIND_PRIORITY[b.kind]);
+   return dedupeHighlights(sorted);
+}
+
 function summarize(highlights: ReleaseHighlight[], product: ReleaseProduct): LocalizedText {
    if (highlights.length === 0) {
       return {
@@ -284,10 +362,18 @@ function summarize(highlights: ReleaseHighlight[], product: ReleaseProduct): Loc
    if (highlights.length === 1) {
       return { en: highlights[0].en, ar: highlights[0].ar };
    }
-   const firstNonSec = highlights.find((h) => h.kind !== "security") ?? highlights[0];
+   // Prefer user-facing feat ("new") notes first, then other non-security notes
+   const lead = highlights.find((h) => h.kind === "new") ?? highlights.find((h) => h.kind !== "security") ?? highlights[0];
+   const second = highlights.find((h) => h !== lead && h.kind !== "security");
+   if (second && highlights.length === 2) {
+      return {
+         en: `${lead.en} ${second.en}`,
+         ar: `${lead.ar} ${second.ar}`,
+      };
+   }
    return {
-      en: `${englishSummaryCount(highlights.length, product)} ${firstNonSec.en}`,
-      ar: `${arabicSummaryCount(highlights.length, product)} ${firstNonSec.ar}`,
+      en: `${lead.en} ${englishSummaryCount(highlights.length, product)}`,
+      ar: `${lead.ar} ${arabicSummaryCount(highlights.length, product)}`,
    };
 }
 
@@ -301,16 +387,17 @@ export function buildCmsReleaseNotes(input: {
 }): ReleaseNotesDocument {
    const byProduct = new Map<
       ReleaseProduct,
-      { highlights: ReleaseHighlight[]; technical: ReleaseTechnicalItem[]; migrations: string[] }
+      { candidates: CandidateHighlight[]; technical: ReleaseTechnicalItem[]; migrations: string[] }
    >([
-      ["cms", { highlights: [], technical: [], migrations: [] }],
-      ["www", { highlights: [], technical: [], migrations: [] }],
+      ["cms", { candidates: [], technical: [], migrations: [] }],
+      ["www", { candidates: [], technical: [], migrations: [] }],
    ]);
 
    for (const pull of input.pulls) {
       const security = isSecurityPull(pull);
       const files = pull.files.length ? pull.files : ["src/admin/"];
       const matches = files.flatMap(classifyCmsPath);
+      const candidate = candidateHighlightFromPull(pull);
       for (const product of ["cms", "www"] as const) {
          const areas = [...new Set(matches.filter((m) => m.product === product).map((m) => m.area))];
          if (!areas.length) continue;
@@ -321,7 +408,7 @@ export function buildCmsReleaseNotes(input: {
             url: `${CMS_REPO_URL}/pull/${pull.number}`,
             area: areas.join(", "),
          });
-         bucket.highlights.push(highlightFromPull(pull));
+         if (candidate) bucket.candidates.push(candidate);
       }
    }
 
@@ -341,7 +428,7 @@ export function buildCmsReleaseNotes(input: {
       if (product === "www" && bucket.technical.length === 0 && bucket.migrations.length === 0) {
          continue;
       }
-      const highlights = dedupeHighlights(bucket.highlights);
+      const highlights = selectHighlights(bucket.candidates);
       products.push({
          product,
          summary: summarize(highlights, product),

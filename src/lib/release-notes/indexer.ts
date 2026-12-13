@@ -6,6 +6,7 @@
  * release asset downloads (`release-notes.json`), requiring no GitHub API token.
  */
 import { extractBackfillTechnical, parseAtomFeed, type AtomReleaseEntry } from "./atom.ts";
+import { lookupHistoricalProduct, lookupReleaseHistory } from "./history.ts";
 import { mapJobRow, recomputeProductStatuses, upsertReleaseNote } from "./store.ts";
 import {
    defaultProductForRepo,
@@ -176,7 +177,7 @@ async function runFeedJob(
 
    const entries = [...entriesByTag.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.tag.localeCompare(a.tag));
    const { results: indexedRows } = await db
-      .prepare("SELECT DISTINCT tag FROM release_notes WHERE repo = ?1")
+      .prepare("SELECT DISTINCT tag FROM release_notes WHERE repo = ?1 AND summary_missing = 0")
       .bind(job.repo)
       .all<{ tag: string }>();
    const indexed = new Set(indexedRows.map((r) => r.tag));
@@ -230,7 +231,18 @@ async function runTagJob(
 
       const doc = validated.doc;
       for (const p of doc.products) {
-         const missing = !p.summary.en.trim() && !p.summary.ar.trim();
+         let summaryEn = p.summary.en;
+         let summaryAr = p.summary.ar;
+         let highlights = p.highlights;
+         if (!summaryEn.trim() || !summaryAr.trim()) {
+            const hist = lookupHistoricalProduct(doc.repo, doc.tag, p.product);
+            if (hist) {
+               if (!summaryEn.trim()) summaryEn = hist.summary.en;
+               if (!summaryAr.trim()) summaryAr = hist.summary.ar;
+               if (!highlights.length) highlights = hist.highlights;
+            }
+         }
+         const missing = !summaryEn.trim() && !summaryAr.trim();
          await upsertReleaseNote(
             db,
             {
@@ -244,10 +256,10 @@ async function runTagJob(
                releaseUrl: releaseUrl(doc.repo, doc.tag),
                rollbackUrl: doc.rollbackUrl,
                rollbackReason: doc.rollbackReason,
-               summaryEn: p.summary.en,
-               summaryAr: p.summary.ar,
+               summaryEn,
+               summaryAr,
                summaryMissing: missing,
-               highlights: p.highlights,
+               highlights,
                technical: p.technical,
                migrations: p.migrations,
                deployed: p.deployed,
@@ -261,13 +273,51 @@ async function runTagJob(
       return { logs };
    }
 
-   // 404: older release before release-notes.json existed -> backfill entry labelled "Summary not written"
+   // 404: older release before release-notes.json existed -> prefer checked-in bilingual history over "Summary not written"
    const metaPublished = typeof job.meta?.publishedAt === "string" && !Number.isNaN(Date.parse(job.meta.publishedAt)) ? job.meta.publishedAt : isoNow(now);
    const metaTitle = typeof job.meta?.title === "string" ? job.meta.title : job.tag;
    const metaHtml = typeof job.meta?.contentHtml === "string" ? job.meta.contentHtml : "";
    const technical = extractBackfillTechnical(job.repo, metaHtml, metaTitle);
-   const product = defaultProductForRepo(job.repo);
+   const hist = lookupReleaseHistory(job.repo, job.tag);
 
+   if (hist && hist.products.length > 0) {
+      logs = appendLog(
+         logs,
+         "info",
+         `No release-notes.json (404); applied checked-in history for ${hist.products.map((p) => p.product).join(", ")} (${technical.length} PR link(s))`,
+         now,
+      );
+      for (const hp of hist.products) {
+         await upsertReleaseNote(
+            db,
+            {
+               repo: job.repo,
+               tag: job.tag,
+               product: hp.product,
+               status: "live",
+               publishedAt: metaPublished,
+               previousTag: null,
+               compareUrl: `${repoUrl(job.repo)}/tree/${encodeURIComponent(job.tag)}`,
+               releaseUrl: releaseUrl(job.repo, job.tag),
+               rollbackUrl: null,
+               rollbackReason: null,
+               summaryEn: hp.summary.en,
+               summaryAr: hp.summary.ar,
+               summaryMissing: false,
+               highlights: hp.highlights,
+               technical,
+               migrations: [],
+               deployed: [],
+               source: "backfill",
+            },
+            now,
+         );
+         await recomputeProductStatuses(db, job.repo, hp.product);
+      }
+      return { logs };
+   }
+
+   const product = defaultProductForRepo(job.repo);
    logs = appendLog(logs, "info", `No release-notes.json (404); storing backfill entry for ${product} (${technical.length} PR link(s))`, now);
    await upsertReleaseNote(
       db,

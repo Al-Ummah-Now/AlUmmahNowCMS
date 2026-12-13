@@ -1,0 +1,2784 @@
+{
+  "AlUmmahNowCMS": {
+    "v2026.12.08": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Verified staff display names across timeline change logs and automated end-to-end checks.",
+            "ar": "تأكيد عرض أسماء أعضاء الفريق في سجل تغييرات الخط الزمني مع اختبارات شاملة محدثة."
+          },
+          "highlights": [
+            {
+              "en": "Timeline change history consistently displays each staff member's full display name.",
+              "ar": "يعرض سجل تغييرات الخط الزمني اسم العرض الكامل لكل عضو في الفريق بشكل متسق.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.12.07.2": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Last changes and revision history now show staff members by their display name instead of raw identifiers.",
+            "ar": "تعرض آخر التغييرات وسجل التعديلات أسماء أعضاء الفريق بأسمائهم الظاهرة بدل المعرّفات التقنية."
+          },
+          "highlights": [
+            {
+              "en": "Added stored staff display names to revision history and timeline activity entries.",
+              "ar": "حفظ أسماء العرض لأعضاء الفريق وإظهارها في سجل التعديلات ونشاط الخط الزمني.",
+              "kind": "improved"
+            },
+            {
+              "en": "Backfilled existing history records so older edits show readable staff names.",
+              "ar": "استكمال سجلات التعديلات السابقة لتظهر بأسماء واضحة لأعضاء الفريق.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.12.07": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Security and dependency maintenance updates for the CMS runtime.",
+            "ar": "تحديثات صيانة وأمان للاعتماديات في بيئة تشغيل نظام إدارة المحتوى."
+          },
+          "highlights": [
+            {
+              "en": "Security fix",
+              "ar": "إصلاح أمني",
+              "kind": "security"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.12.06": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Added copy-and-translate tools in the page builder and home timeline, unified CMS error pages, and updated privacy notices.",
+            "ar": "أضفنا أدوات النسخ والترجمة الفورية في منشئ الصفحات والخط الزمني، ووحّدنا صفحات الأخطاء، وحدّثنا إشعارات الخصوصية."
+          },
+          "highlights": [
+            {
+              "en": "Added Copy and translate plus per-field translation controls across page builder blocks.",
+              "ar": "إضافة خيار النسخ والترجمة وأزرار الترجمة الفردية لكل حقل في كتل منشئ الصفحات.",
+              "kind": "new"
+            },
+            {
+              "en": "Added bilingual English and Arabic title editing with direct translation on the home timeline.",
+              "ar": "إضافة تحرير العناوين باللغتين العربية والإنجليزية مع الترجمة المباشرة في الخط الزمني.",
+              "kind": "new"
+            },
+            {
+              "en": "Unified CMS error pages with the platform design and lantern street background.",
+              "ar": "توحيد صفحات أخطاء نظام إدارة المحتوى مع التصميم المعتمد وخلفية شارع الفوانيس.",
+              "kind": "improved"
+            },
+            {
+              "en": "Added support for honoring platform maintenance write-freeze periods safely.",
+              "ar": "دعم الالتزام التلقائي بفترات تجميد الكتابة أثناء الصيانة بأمان.",
+              "kind": "improved"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added bilingual Arabic title overrides on the home timeline and updated privacy policy disclosures.",
+            "ar": "إضافة تخصيص العناوين العربية في الخط الزمني للموقع العام وتحديث تفاصيل سياسة الخصوصية."
+          },
+          "highlights": [
+            {
+              "en": "Home timeline entries now carry dedicated Arabic and English titles without cross-language fallback.",
+              "ar": "تحمل عناصر الخط الزمني عناوين مستقلة بالعربية والإنجليزية دون خلط بين اللغتين.",
+              "kind": "new"
+            },
+            {
+              "en": "Updated privacy policy text to describe optional desktop crash reports and deletion controls.",
+              "ar": "تحديث نص سياسة الخصوصية لتوضيح تقارير الأعطال الاختيارية وخيارات حذفها.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.28.3": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Added the scholar card-post composer with live slide previews, Quran font support, and clear slide-limit guidance.",
+            "ar": "أضفنا محرّر منشورات البطاقات للعلماء مع معاينة فورية لكل شريحة ودعم خط المصحف وإرشادات واضحة لعدد الشرائح."
+          },
+          "highlights": [
+            {
+              "en": "Added a dedicated card-post composer for scholars with full preview of every slide.",
+              "ar": "إضافة محرّر مخصص لمنشورات البطاقات للعلماء مع معاينة كاملة لكل شريحة.",
+              "kind": "new"
+            },
+            {
+              "en": "Added Quran typography support and clearer guidance on card slide limits.",
+              "ar": "إضافة دعم خط المصحف وتوضيح الحد الأقصى للشرائح في البطاقات.",
+              "kind": "improved"
+            },
+            {
+              "en": "Aligned scholar card posting access with creator permissions.",
+              "ar": "مواءمة صلاحيات نشر البطاقات للعلماء مع صلاحيات منشئي المحتوى.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.28.2": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Added Qaf source search and citation tools in the editor alongside security hardening.",
+            "ar": "أضفنا البحث في مصادر قاف وإدراج الاقتباسات داخل المحرّر مع تعزيزات أمنية."
+          },
+          "highlights": [
+            {
+              "en": "Editors can search classical reference sources through Qaf and insert verified citations directly into drafts.",
+              "ar": "إتاحة البحث في مصادر قاف وإدراج الاقتباسات الموثّقة مباشرة داخل المسودات.",
+              "kind": "new"
+            },
+            {
+              "en": "Improved error labels and input validation for Qaf source searches.",
+              "ar": "تحسين رسائل الخطأ والتحقق من المدخلات عند البحث في مصادر قاف.",
+              "kind": "improved"
+            },
+            {
+              "en": "Security fix",
+              "ar": "إصلاح أمني",
+              "kind": "security"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.26.6": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Mapped Content Editor accounts to the CMS editor role and enforced staff passkeys for editor sign-in.",
+            "ar": "ربط حسابات محرّري المحتوى بدور المحرّر في النظام وتفعيل اشتراط مفاتيح المرور لتسجيل دخولهم."
+          },
+          "highlights": [
+            {
+              "en": "Content Editor role grants now map automatically to the CMS editor role.",
+              "ar": "ربط صلاحية محرّر المحتوى تلقائيًا بدور المحرّر في نظام إدارة المحتوى.",
+              "kind": "new"
+            },
+            {
+              "en": "Required staff passkeys for Content Editor sign-ins to protect publishing access.",
+              "ar": "اشتراط استخدام مفاتيح المرور لمحرّري المحتوى لحماية صلاحيات النشر.",
+              "kind": "security"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.26.5": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Restored default header navigation links for sites after the Scholars menu update.",
+            "ar": "استعادة روابط القائمة العلوية الافتراضية للموقع بعد تحديث رابط العلماء."
+          },
+          "highlights": [
+            {
+              "en": "Restored the default site header links using a database-safe migration.",
+              "ar": "استعادة الروابط الافتراضية للقائمة العلوية عبر ترحيل آمن لقاعدة البيانات.",
+              "kind": "fixed"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Ensured default header navigation links appear reliably alongside the Scholars link.",
+            "ar": "ضمان ظهور روابط القائمة العلوية الافتراضية بشكل منتظم إلى جانب رابط العلماء."
+          },
+          "highlights": [
+            {
+              "en": "Fixed missing default header links on freshly seeded sites.",
+              "ar": "إصلاح اختفاء روابط القائمة العلوية الافتراضية في التثبيتات الجديدة.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.26.4": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Scholars can now choose their primary channel directly from their profile settings.",
+            "ar": "أصبح بإمكان العلماء اختيار قناتهم الرئيسية مباشرة من إعدادات ملفهم الشخصي."
+          },
+          "highlights": [
+            {
+              "en": "Added primary channel selection on scholar profiles in the CMS.",
+              "ar": "إضافة خيار تحديد القناة الرئيسية في ملفات العلماء داخل نظام إدارة المحتوى.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.26.3": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Surfaced community sync failures on Overview with a one-click Retry action for admins.",
+            "ar": "إظهار إخفاقات مزامنة منشورات المجتمع في شاشة النظرة العامة مع زر إعادة المحاولة للمشرفين."
+          },
+          "highlights": [
+            {
+              "en": "Overview now flags failed community post sync jobs and lets admins retry them directly.",
+              "ar": "تنبه شاشة النظرة العامة عند تعثّر مزامنة منشورات المجتمع وتتيح للمشرفين إعادة المحاولة فورًا.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.26.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added a Scholars link to the public site's header navigation in English and Arabic.",
+            "ar": "إضافة رابط العلماء إلى القائمة العلوية للموقع العام باللغتين العربية والإنجليزية."
+          },
+          "highlights": [
+            {
+              "en": "Added the Scholars navigation entry to the public header menu in both languages.",
+              "ar": "إضافة عنصر العلماء في القائمة العلوية للموقع باللغتين العربية والإنجليزية.",
+              "kind": "new"
+            }
+          ]
+        },
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Seeded the Scholars header navigation link in CMS navigation settings.",
+            "ar": "إضافة رابط العلماء الافتراضي ضمن إعدادات القوائم في نظام إدارة المحتوى."
+          },
+          "highlights": [
+            {
+              "en": "Added the Scholars link to managed navigation items in English and Arabic.",
+              "ar": "إضافة رابط العلماء إلى عناصر القائمة المُدارة باللغتين العربية والإنجليزية.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.26": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Improved page builder title contrast and retired legacy curated video output.",
+            "ar": "تحسين تباين عناوين منشئ الصفحات وإزالة مخرجات المرئيات المختارة القديمة."
+          },
+          "highlights": [
+            {
+              "en": "Fixed heading contrast in the page builder for clearer readability.",
+              "ar": "إصلاح تباين العناوين في منشئ الصفحات لقراءة أوضح.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Retired legacy curated video endpoints in favor of the unified video library.",
+              "ar": "إيقاف مخرجات المرئيات المختارة القديمة والاعتماد الكامل على مكتبة المرئيات الموحدة.",
+              "kind": "improved"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Retired legacy curated video API output in favor of unified video lists.",
+            "ar": "إيقاف مخرجات المرئيات المختارة القديمة لصالح قوائم المرئيات الموحدة."
+          },
+          "highlights": [
+            {
+              "en": "Removed deprecated curated video payload fields from the public API.",
+              "ar": "إزالة الحقول القديمة للمرئيات المختارة من واجهة الموقع العامة.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.25": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Preserved the last active site theme during temporary outages, raised the configurable AI monthly budget ceiling, and hardened release checks.",
+            "ar": "الاحتفاظ بآخر مظهر نشط للموقع أثناء الانقطاعات المؤقتة، وتوسيع سقف ميزانية المساعد الذكي الشهرية، وتقوية فحوصات النشر."
+          },
+          "highlights": [
+            {
+              "en": "CMS keeps the last known site theme if reading the live theme temporarily fails.",
+              "ar": "يحتفظ نظام إدارة المحتوى بآخر مظهر معروف للموقع عند تعذّر قراءة المظهر مؤقتًا.",
+              "kind": "improved"
+            },
+            {
+              "en": "Raised the technical ceiling for the admin-configurable monthly AI assist budget.",
+              "ar": "رفع السقف التقني لميزانية المساعد الذكي الشهرية القابلة للضبط من المشرفين.",
+              "kind": "improved"
+            },
+            {
+              "en": "Added strict version verification and request timeouts during staged releases.",
+              "ar": "إضافة تحقق صارم من رقم الإصدار ومهل زمنية للطلبات أثناء النشر المرحلي.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.22.2": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Unified the CMS header search and account menu styling with the rest of the platform and refined Arabic text wrapping.",
+            "ar": "توحيد شريط البحث العلوي وقائمة الحساب مع بقية تطبيقات المنصة وتحسين التفاف النصوص العربية."
+          },
+          "highlights": [
+            {
+              "en": "Adopted the shared platform header search bar, menu typography, and mobile menu placement.",
+              "ar": "اعتماد شريط البحث الموحد وخط القوائم وموضع قائمة الحساب على الهواتف.",
+              "kind": "improved"
+            },
+            {
+              "en": "Improved Arabic punctuation, balanced card text wrapping, and mixed-script title alignment.",
+              "ar": "تحسين علامات التنصيص العربية وموازنة التفاف نصوص البطاقات ومحاذاة العناوين متعددة اللغات.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.21": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Security updates for core server and database dependencies.",
+            "ar": "تحديثات أمنية للاعتماديات الأساسية للخادم وقاعدة البيانات."
+          },
+          "highlights": [
+            {
+              "en": "Security fix",
+              "ar": "إصلاح أمني",
+              "kind": "security"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.19.4": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Updated page builder blocks to match the latest frosted-glass panel styling.",
+            "ar": "تحديث كتل منشئ الصفحات لتطابق أحدث تصميم للوحات الزجاجية الشفافة."
+          },
+          "highlights": [
+            {
+              "en": "Synced page builder preview styles with the platform's frosted-glass card layout.",
+              "ar": "مزامنة أنماط معاينة منشئ الصفحات مع تصميم البطاقات الزجاجية المعتمد في الموقع.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.19.3": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Balanced feature-list block rows so odd counts arrange cleanly across rows.",
+            "ar": "موازنة صفوف كتل قوائم المزايا بحيث تتوزع العناصر الفردية بشكل متناسق."
+          },
+          "highlights": [
+            {
+              "en": "Feature-list blocks now keep rows balanced rather than leaving a lone card on the last line.",
+              "ar": "تحافظ كتل قوائم المزايا على توازن الصفوف دون ترك بطاقة منفردة في السطر الأخير.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.19.2": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Standardized Eastern Arabic numerals and proper Arabic plural forms across all CMS screens.",
+            "ar": "توحيد الأرقام العربية المشرقية وصيغ الجمع الصحيحة في جميع شاشات نظام إدارة المحتوى."
+          },
+          "highlights": [
+            {
+              "en": "Formatted every Arabic count, date, and number through one shared Eastern Arabic numeral formatter.",
+              "ar": "تنسيق جميع الأعداد والتواريخ والأرقام العربية عبر منسّق موحّد بالأرقام العربية المشرقية.",
+              "kind": "new"
+            },
+            {
+              "en": "Fixed Arabic plural agreement across lists, flags, and counters.",
+              "ar": "إصلاح مطابقة صيغ الجمع العربية في القوائم والتنبيهات والعدادات.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.19": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Updated the seeded About page copy to match the platform's content-sharing tone.",
+            "ar": "تحديث نص صفحة عن الأمة الآن الافتراضي ليعكس أسلوب منصة مشاركة المحتوى."
+          },
+          "highlights": [
+            {
+              "en": "Refined the About page wording to highlight sharing videos and posts with the community.",
+              "ar": "تحديث صياغة صفحة عن الأمة الآن لإبراز مشاركة المرئيات والمنشورات مع المجتمع.",
+              "kind": "improved"
+            }
+          ]
+        },
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Aligned seeded About page copy with the platform copy tone guide.",
+            "ar": "مواءمة نص صفحة عن الأمة الآن الافتراضي مع دليل أسلوب الكتابة المعتمد."
+          },
+          "highlights": [
+            {
+              "en": "Updated default About copy in the CMS database seed.",
+              "ar": "تحديث النص الافتراضي لصفحة عن الأمة الآن في قاعدة البيانات.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.18.2": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Expanded end-to-end verification for adding blocks and inspecting live previews in the page builder.",
+            "ar": "توسيع الاختبارات الشاملة لإضافة الكتل ومعاينة الصفحات الفورية في منشئ الصفحات."
+          },
+          "highlights": [
+            {
+              "en": "Verified page builder block insertion and live preview checks across staging runs.",
+              "ar": "تأكيد اختبار إضافة الكتل والمعاينة الفورية في منشئ الصفحات قبل النشر.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.18": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Shared the translation glossary with the videos platform and improved the page builder on phones.",
+            "ar": "مشاركة مسرد الترجمة مع منصة المرئيات وتحسين عرض منشئ الصفحات على الهواتف."
+          },
+          "highlights": [
+            {
+              "en": "Added an internal glossary API so translation terms stay consistent across platform tools.",
+              "ar": "إضافة واجهة داخلية لمسرد الترجمة لضمان اتساق المصطلحات عبر أدوات المنصة.",
+              "kind": "new"
+            },
+            {
+              "en": "Made page builder block names and live previews easier to read on narrow phone screens.",
+              "ar": "تحسين وضوح أسماء الكتل والمعاينة الفورية في منشئ الصفحات على شاشات الهواتف.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Updated shared page blocks with accessible video facades and button-only call-to-action support.",
+              "ar": "تحديث كتل الصفحات المشتركة بواجهات مرئيات ميسّرة ودعم أزرار الدعوة للإجراء.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.15.2": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Aligned the CMS header bar to one clean line from small phones up to desktop and added accessibility checks.",
+            "ar": "تنظيم الشريط العلوي ليبقى في سطر واحد متناسق من الهواتف الصغيرة حتى الشاشات الكبيرة مع فحوصات إتاحة."
+          },
+          "highlights": [
+            {
+              "en": "Aligned the CMS header layout, font stack, and mobile drawer toggle with the shared navigation contract.",
+              "ar": "مواءمة تخطيط الشريط العلوي والخطوط وزر القائمة الجانبية على الهواتف مع التصميم الموحد.",
+              "kind": "improved"
+            },
+            {
+              "en": "Added automated accessibility checks on header labels in English and Arabic.",
+              "ar": "إضافة فحوصات آلية لإمكانية الوصول على تسميات الشريط العلوي بالعربية والإنجليزية.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.14.3": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Added structured logging for every staff sign-in outcome to speed up access troubleshooting.",
+            "ar": "إضافة تسجيل منظّم لكل نتيجة تسجيل دخول لتسريع معالجة مشكلات الوصول."
+          },
+          "highlights": [
+            {
+              "en": "Logged sign-in success, access refusals, and passkey prompts cleanly for administrators.",
+              "ar": "تسجيل حالات نجاح تسجيل الدخول ورفض الصلاحيات ومطالبات مفاتيح المرور بوضوح للمشرفين.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.14.2": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Moved the About page into CMS-managed pages and themed the No access screen with clear role names.",
+            "ar": "نقل صفحة عن الأمة الآن إلى الصفحات المُدارة في النظام وتحديث شاشة عدم توفر الصلاحية بأسماء واضحة للأدوار."
+          },
+          "highlights": [
+            {
+              "en": "Seeded the bilingual About page in the CMS so editors can update it directly.",
+              "ar": "إضافة صفحة عن الأمة الآن باللغتين في النظام ليتمكن المحرّرون من تعديلها مباشرة.",
+              "kind": "new"
+            },
+            {
+              "en": "Updated the No access page with platform theming, clear CMS role names, and an account retry action.",
+              "ar": "تحديث شاشة عدم توفر الصلاحية بمظهر المنصة وأسماء الأدوار الواضحة وإعادة محاولة تسجيل الدخول.",
+              "kind": "new"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Enabled the About page to be served directly from CMS content in English and Arabic.",
+            "ar": "إتاحة عرض صفحة عن الأمة الآن مباشرة من محتوى نظام إدارة المحتوى بالعربية والإنجليزية."
+          },
+          "highlights": [
+            {
+              "en": "Published the bilingual About page through the CMS public API.",
+              "ar": "نشر صفحة عن الأمة الآن باللغتين عبر واجهة المحتوى العامة.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.14": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Fixed stale no-access redirects during sign-in, clarified passkey setup instructions, and expanded scholar sitemap data.",
+            "ar": "إصلاح تكرار شاشة عدم الصلاحية عند تسجيل الدخول، وتوضيح إرشادات مفتاح المرور، وتوسيع بيانات خريطة الموقع للعلماء."
+          },
+          "highlights": [
+            {
+              "en": "No-access refusals now display once instead of looping on subsequent sign-in attempts.",
+              "ar": "تظهر رسالة عدم توفر الصلاحية مرة واحدة فقط دون تكرار عند إعادة المحاولة.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Clarified where staff can register a passkey on the passkey-required screen.",
+              "ar": "توضيح مكان إعداد مفتاح المرور في شاشة اشتراط مفتاح المرور.",
+              "kind": "improved"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Included scholar pages and primary channel references in the public sitemap.",
+            "ar": "تضمين صفحات العلماء وروابط قنواتهم الرئيسية في خريطة الموقع العامة."
+          },
+          "highlights": [
+            {
+              "en": "Expanded sitemap data with scholar pages and channel references.",
+              "ar": "توسيع خريطة الموقع لتشمل صفحات العلماء وروابط قنواتهم.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.6": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Enabled staff passkey sign-in, added nightly scholar reference verification, and let editors feature scholar posts on pages.",
+            "ar": "تفعيل تسجيل دخول الفريق بمفاتيح المرور، وإضافة فحص ليلي لروابط العلماء، وإتاحة إضافة منشورات العلماء إلى الصفحات."
+          },
+          "highlights": [
+            {
+              "en": "Added staff passkey verification at CMS sign-in.",
+              "ar": "إضافة التحقق بمفاتيح المرور عند تسجيل دخول الفريق إلى النظام.",
+              "kind": "new"
+            },
+            {
+              "en": "Editors can now add scholar posts directly to curated pages from the Scholar posts list.",
+              "ar": "إتاحة إضافة منشورات العلماء مباشرة إلى الصفحات المختارة من قائمة منشورات العلماء.",
+              "kind": "new"
+            },
+            {
+              "en": "Added nightly sync checks to keep scholar references aligned with published community posts.",
+              "ar": "إضافة فحص ليلي للحفاظ على تطابق مراجع العلماء مع منشورات المجتمع المنشورة.",
+              "kind": "improved"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added site names to link posts and tightened search rate-limit protection.",
+            "ar": "إضافة اسم الموقع المصدر إلى منشورات الروابط وتعزيز الحماية من إساءة استخدام البحث."
+          },
+          "highlights": [
+            {
+              "en": "Link posts now carry the destination site name for clearer preview cards.",
+              "ar": "تحمل منشورات الروابط اسم الموقع المصدر لعرض أوضح في بطاقات المعاينة.",
+              "kind": "new"
+            },
+            {
+              "en": "Added abuse rate limits on scholar and public article search queries.",
+              "ar": "إضافة حدود حماية ضد إساءة الاستخدام في بحث العلماء والمقالات العامة.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.5": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Connected scholar posts to community posts with Write in Studio links and automatic conversion.",
+            "ar": "ربط منشورات العلماء بمنشورات المجتمع مع رابط الكتابة في الاستوديو والتحويل التلقائي."
+          },
+          "highlights": [
+            {
+              "en": "Unified scholar posts with community posts and added direct Write in Studio shortcuts.",
+              "ar": "توحيد منشورات العلماء مع منشورات المجتمع وإضافة اختصارات مباشرة للكتابة في الاستوديو.",
+              "kind": "new"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Published scholar community post references through the public content API.",
+            "ar": "إتاحة مراجع منشورات العلماء عبر واجهة المحتوى العامة للموقع."
+          },
+          "highlights": [
+            {
+              "en": "Synced post schema support so scholar community posts display seamlessly on the site.",
+              "ar": "مزامنة بنية المنشورات لتظهر منشورات العلماء بسلاسة في الموقع العام.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.4": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Added slug redirect history for renamed posts and pages, automatic IndexNow search engine pings, and smarter popup placement.",
+            "ar": "أضفنا سجل العناوين السابقة للصفحات والمقالات المعاد تسميتها، وإشعارات الفهرسة التلقائية، وتحسين موضع القوائم المنبثقة."
+          },
+          "highlights": [
+            {
+              "en": "Renaming a post or page now records its old URL so visitors are redirected automatically.",
+              "ar": "حفظ العنوان السابق تلقائيًا عند تغيير اسم أي مقال أو صفحة لتحويل الزوار بسلاسة.",
+              "kind": "new"
+            },
+            {
+              "en": "Publishing or updating content notifies search engines automatically via IndexNow.",
+              "ar": "إرسال إشعارات تلقائية لمحركات البحث عند نشر أو تحديث المقالات والصفحات.",
+              "kind": "new"
+            },
+            {
+              "en": "Popups and dropdown menus now open upwards when there is not enough room below.",
+              "ar": "تُفتح القوائم المنبثقة للأعلى تلقائيًا عند ضيق المساحة أسفلها.",
+              "kind": "fixed"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Exposed renamed article and page redirect history and automatic search indexing notifications.",
+            "ar": "إتاحة سجل التحويلات للمقالات والصفحات المعاد تسميتها وإشعارات الفهرسة التلقائية."
+          },
+          "highlights": [
+            {
+              "en": "Public API now resolves previous addresses of renamed posts and pages for clean redirects.",
+              "ar": "تتعرف الواجهة العامة على العناوين السابقة للمقالات والصفحات لتحويل الزوار تلقائيًا.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.3": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Switched video snapshots to permanent thumbnail URLs, standardized Arabic video terminology, and prevented search indexing of admin pages.",
+            "ar": "اعتماد روابط دائمة لصور المرئيات المصغّرة، وتوحيد مصطلح المرئيات بالعربية، ومنع فهرسة صفحات لوحة التحكم."
+          },
+          "highlights": [
+            {
+              "en": "Video snapshots now store stable thumbnail URLs instead of expiring signed links.",
+              "ar": "حفظ روابط دائمة للصور المصغّرة للمرئيات بدل الروابط الموقّعة المؤقتة.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Standardized Arabic admin and video picker labels to use «مرئي/مرئيات».",
+              "ar": "توحيد التسميات العربية في لوحة التحكم ومنتقي المرئيات باستخدام مصطلح «مرئي» و«مرئيات».",
+              "kind": "improved"
+            },
+            {
+              "en": "Added robots rules and noindex headers on CMS admin routes while keeping public media accessible.",
+              "ar": "منع محركات البحث من فهرسة صفحات لوحة التحكم مع إبقاء الوسائط العامة متاحة.",
+              "kind": "fixed"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Served stable, non-expiring video thumbnail URLs to the public site.",
+            "ar": "تقديم روابط صور مصغّرة مستقرة وغير منتهية الصلاحية للمرئيات على الموقع العام."
+          },
+          "highlights": [
+            {
+              "en": "Eliminated broken video thumbnails caused by expired signed media URLs.",
+              "ar": "إنهاء مشكلة تعطل صور المرئيات المصغّرة الناتجة عن انتهاء صلاحية الروابط المؤقتة.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.2": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Polished the Fawanees lantern-street theme background across CMS cards and mobile lists.",
+            "ar": "تحسين مظهر خلفية شارع الفوانيس عبر بطاقات لوحة التحكم وقوائم الهواتف."
+          },
+          "highlights": [
+            {
+              "en": "Made cards and panels opaque over the lantern street background so text keeps strong contrast.",
+              "ar": "جعل البطاقات واللوحات معتمة فوق خلفية شارع الفوانيس للحفاظ على وضوح النصوص.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Added breathing room in phone lists so lantern garlands remain visible while scrolling.",
+              "ar": "إضافة فواصل مريحة في قوائم الهواتف لتبقى الفوانيس ظاهرة بجمال أثناء التمرير.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Adopted the shared platform header and account menu with per-app favicons and lazy icon loading.",
+            "ar": "اعتماد الشريط العلوي الموحد وقائمة الحساب مع أيقونات التطبيقات والتحميل المؤجل للأيقونات."
+          },
+          "highlights": [
+            {
+              "en": "Synced the CMS header and account switcher with the unified navigation across Al Ummah Now.",
+              "ar": "مزامنة الشريط العلوي ومبدّل الحسابات مع شريط التنقل الموحد في المنصة.",
+              "kind": "new"
+            },
+            {
+              "en": "Fixed RTL alignment of account names and menu descriptions.",
+              "ar": "إصلاح محاذاة أسماء الحسابات وأوصاف القائمة في الواجهة العربية.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Loaded app switcher icons lazily as separate files for faster page loads.",
+              "ar": "تحميل أيقونات مبدّل التطبيقات بشكل مؤجل لتسريع فتح الصفحات.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.12.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added video dimensions and localized channel names to public video snapshots.",
+            "ar": "إضافة أبعاد المرئيات وأسماء القنوات المترجمة إلى لقطات المرئيات العامة."
+          },
+          "highlights": [
+            {
+              "en": "Video snapshots now include aspect ratio dimensions and channel names in both English and Arabic.",
+              "ar": "تتضمن لقطات المرئيات الآن أبعاد العرض وأسماء القنوات بالعربية والإنجليزية.",
+              "kind": "new"
+            }
+          ]
+        },
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Stored video dimensions and localized channel names in CMS video snapshots.",
+            "ar": "حفظ أبعاد المرئيات وأسماء القنوات باللغتين في لقطات المرئيات داخل النظام."
+          },
+          "highlights": [
+            {
+              "en": "Expanded video snapshots to record width, height, and bilingual channel titles.",
+              "ar": "توسيع لقطات المرئيات لتسجيل العرض والارتفاع وعنوان القناة باللغتين.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.12": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Unified staff display names across the CMS, updated the Arabic plural for videos, and synced light-mode Fanous tokens.",
+            "ar": "توحيد قواعد أسماء العرض للفريق، وتحديث الجمع العربي للمرئيات، ومزامنة ألوان الوضع الفاتح."
+          },
+          "highlights": [
+            {
+              "en": "Applied one display-name rule everywhere: display name, then first and last name, then email.",
+              "ar": "تطبيق قاعدة موحدة لأسماء العرض في كل الشاشات مع قصر المعرّفات على القنوات فقط.",
+              "kind": "new"
+            },
+            {
+              "en": "Updated the Arabic plural for videos across the CMS to «المرئيات».",
+              "ar": "توحيد الجمع العربي للمرئيات في جميع شاشات النظام ليصبح «المرئيات».",
+              "kind": "fixed"
+            },
+            {
+              "en": "Synced Fanous light-theme design tokens for cleaner contrast.",
+              "ar": "مزامنة ألوان الوضع الفاتح لتحسين التباين والوضوح.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.11.6": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Replaced CMS browser tab icons with sharp exact-size PNG icons.",
+            "ar": "استبدال أيقونات التبويب في المتصفح بأيقونات واضحة بأحجام دقيقة."
+          },
+          "highlights": [
+            {
+              "en": "Switched to exact-size PNG tab icons framed from the official lantern mark.",
+              "ar": "اعتماد أيقونات تبويب نقطية واضحة بأحجام دقيقة مأخوذة من شعار الفانوس الرسمي.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.11.5": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Added translation flagging, selection re-translation, and a shared translation glossary for editors.",
+            "ar": "أضفنا الإبلاغ عن أخطاء الترجمة وإعادة ترجمة العبارات المحددة ومسرد ترجمة مشترك للمحرّرين."
+          },
+          "highlights": [
+            {
+              "en": "Editors can highlight any word or sentence in a translation to flag an issue and suggest a fix.",
+              "ar": "إتاحة تحديد أي كلمة أو جملة في الترجمة للإبلاغ عن خطأ واقتراح التصحيح المناسب.",
+              "kind": "new"
+            },
+            {
+              "en": "Added selection re-translation and a glossary so preferred terms apply automatically to future translations.",
+              "ar": "إضافة إعادة ترجمة الجزء المحدد ومسرد للمصطلحات المعتمدة لتُستخدم تلقائيًا في الترجمات اللاحقة.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.11.4": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Added curated and filter list pages, a dedicated CMS video library, channels on the timeline, and instant video picker results.",
+            "ar": "أضفنا صفحات القوائم المختارة وصفحات التصفية، ومكتبة المرئيات، والقنوات في الخط الزمني، وفتح منتقي المرئيات بمحتوى فوري."
+          },
+          "highlights": [
+            {
+              "en": "Editors can create curated list pages and automatic filter pages over published articles and videos.",
+              "ar": "إتاحة إنشاء صفحات قوائم مختارة وصفحات تصفية تلقائية للمقالات والمرئيات المنشورة.",
+              "kind": "new"
+            },
+            {
+              "en": "Added the CMS video library and support for placing channels on the home timeline.",
+              "ar": "إضافة مكتبة المرئيات وإمكانية إدراج القنوات ضمن الخط الزمني الرئيسي.",
+              "kind": "new"
+            },
+            {
+              "en": "The video picker now opens immediately with recent public videos before typing.",
+              "ar": "يفتح منتقي المرئيات فورًا بأحدث المرئيات العامة قبل البدء بالكتابة.",
+              "kind": "improved"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Served curated list pages, filter pages, and channel cards through the public content API.",
+            "ar": "تقديم صفحات القوائم المختارة وصفحات التصفية وبطاقات القنوات عبر واجهة الموقع العامة."
+          },
+          "highlights": [
+            {
+              "en": "Published curated lists, filtered content pages, and timeline channel entries to the public site.",
+              "ar": "نشر القوائم المختارة وصفحات التصفية وعناصر القنوات في الخط الزمني للموقع العام.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.11.3": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Arabic post and page titles now generate short, readable English URL addresses automatically.",
+            "ar": "توليد عناوين روابط إنجليزية قصيرة وواضحة تلقائيًا للمقالات والصفحات ذات العناوين العربية."
+          },
+          "highlights": [
+            {
+              "en": "Arabic titles automatically derive clean English slugs from linked English titles, translation, or transliteration.",
+              "ar": "اشتقاق روابط قصيرة وواضحة تلقائيًا للعناوين العربية من العنوان الإنجليزي أو الترجمة أو النقحرة.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.11.2": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Fixed automatic URL slug generation from titles and clarified home timeline empty states.",
+            "ar": "إصلاح توليد الروابط التلقائي من العناوين وتوضيح رسائل الحالة الفارغة في الخط الزمني."
+          },
+          "highlights": [
+            {
+              "en": "New posts and pages now reliably generate their URL address from the title.",
+              "ar": "توليد عنوان الرابط تلقائيًا من عنوان المقال أو الصفحة بشكل موثوق.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Clarified empty-state messages on the home timeline so each case explains the exact next step.",
+              "ar": "توضيح رسائل الحالة الفارغة في الخط الزمني لتشرح الخطوة التالية بدقة.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.11": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Fixed long list titles overflowing behind status badges and improved CI browser setup reliability.",
+            "ar": "إصلاح تداخل العناوين الطويلة مع شارات الحالة في القوائم وتحسين موثوقية اختبارات المتصفح."
+          },
+          "highlights": [
+            {
+              "en": "Long article and page titles now truncate cleanly before reaching the status badge.",
+              "ar": "اقتصاص العناوين الطويلة في القوائم بأناقة قبل وصولها إلى شارة الحالة.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10.8": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Restricted staging end-to-end verification to dedicated seeded test accounts.",
+            "ar": "قصر اختبارات بيئة التجربة قبل النشر على حسابات الاختبار المخصصة."
+          },
+          "highlights": [
+            {
+              "en": "Isolated staging automated sign-in checks to managed test accounts.",
+              "ar": "عزل فحوصات تسجيل الدخول الآلية في بيئة التجربة داخل حسابات اختبار مخصصة.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10.7": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Added automatic home timeline rebuilds on format updates, scholar profiles, the lantern favicon, and browser-scoped sign-out.",
+            "ar": "أضفنا إعادة البناء التلقائية للخط الزمني عند تغيّر التنسيق، وصفحات العلماء، وأيقونة الفانوس، وتسجيل الخروج الآمن للجلسة."
+          },
+          "highlights": [
+            {
+              "en": "The home timeline now rebuilds itself automatically whenever its published format changes.",
+              "ar": "يعيد الخط الزمني بناء نفسه تلقائيًا عند تحديث تنسيق النشر.",
+              "kind": "new"
+            },
+            {
+              "en": "Added scholar pages and the writer role so scholars can manage their own posts.",
+              "ar": "إضافة صفحات العلماء ودور الكاتب لتمكين العلماء من إدارة منشوراتهم.",
+              "kind": "new"
+            },
+            {
+              "en": "Fixed sign-out so signing out ends only the current browser session without disrupting other devices.",
+              "ar": "إصلاح تسجيل الخروج ليُنهي جلسة المتصفح الحالي فقط دون التأثير على الأجهزة الأخرى.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Updated the CMS tab icon to the official lantern artwork.",
+              "ar": "تحديث أيقونة التبويب في نظام إدارة المحتوى إلى شعار الفانوس الرسمي.",
+              "kind": "improved"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Published scholar profiles and automatic timeline feed format rebuilds for the public site.",
+            "ar": "إتاحة ملفات العلماء وإعادة البناء التلقائية لخلاصة الخط الزمني في الموقع العام."
+          },
+          "highlights": [
+            {
+              "en": "Exposed scholar directory and profile data through the CMS public API.",
+              "ar": "تقديم دليل العلماء وصفحاتهم عبر واجهة المحتوى العامة للموقع.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10.6": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Added 30-day soft delete with restore, live autocomplete in search boxes, and admin-configurable AI providers with a monthly budget stop.",
+            "ar": "أضفنا الحذف الآمن مع الاستعادة لمدة ثلاثين يومًا، والإكمال التلقائي الفوري في البحث، وإعداد مزوّدي المساعد الذكي مع حد شهري للميزانية."
+          },
+          "highlights": [
+            {
+              "en": "Deleted items now go to Recently deleted for 30 days where admins can restore them before permanent cleanup.",
+              "ar": "تنتقل العناصر المحذوفة إلى المحذوفات الأخيرة لمدة ثلاثين يومًا مع إمكانية استعادتها قبل الحذف النهائي.",
+              "kind": "new"
+            },
+            {
+              "en": "Added live autocomplete suggestions to CMS search boxes and fixed duplicate entries in pickers.",
+              "ar": "إضافة اقتراحات فورية أثناء الكتابة في مربعات البحث وإصلاح تكرار النتائج في المنتقي.",
+              "kind": "new"
+            },
+            {
+              "en": "Admins can configure AI writing assist providers and set a monthly budget stop.",
+              "ar": "إتاحة إعداد مزوّدي المساعد الذكي وتحديد حد أقصى شهري للميزانية من قِبل المشرفين.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10.5": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Moved AI writing assist to Cloudflare Workers AI, renamed News to Articles, and added public article search and card-slide previews.",
+            "ar": "نقلنا المساعد الذكي للتشغيل المدمج، وغيّرنا تسمية الأخبار إلى المقالات، وأضفنا البحث في المقالات ومعاينة شرائح البطاقات."
+          },
+          "highlights": [
+            {
+              "en": "Moved AI writing assist onto Workers AI with clear separate labels for suggested fields.",
+              "ar": "تشغيل المساعد الذكي عبر الخدمة المدمجة مع تسميات واضحة ومستقلة للحقول المقترحة.",
+              "kind": "improved"
+            },
+            {
+              "en": "Renamed the News section to Articles across the CMS and public API.",
+              "ar": "تغيير تسمية قسم الأخبار إلى المقالات في نظام إدارة المحتوى والواجهة العامة.",
+              "kind": "improved"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added live search suggestions and full article search, plus multi-slide card post previews on the site.",
+            "ar": "إضافة اقتراحات البحث الفوري والبحث الكامل في المقالات ومعاينة شرائح منشورات البطاقات في الموقع."
+          },
+          "highlights": [
+            {
+              "en": "Added instant search suggestions and full-text search over published articles.",
+              "ar": "إضافة اقتراحات البحث الفورية والبحث الكامل في المقالات المنشورة.",
+              "kind": "new"
+            },
+            {
+              "en": "Article summaries now carry card post slides for inline reading on the site.",
+              "ar": "تضمين شرائح منشورات البطاقات في ملخصات المقالات للقراءة المباشرة على الموقع.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10.4": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Added a confirmation dialog when leaving during an active upload and fixed home timeline status text wrapping.",
+            "ar": "إضافة رسالة تأكيد عند مغادرة الصفحة أثناء رفع ملف وإصلاح التفاف نص حالة الخط الزمني."
+          },
+          "highlights": [
+            {
+              "en": "Editors are warned before leaving a page while an image upload is still in progress.",
+              "ar": "تنبيه المحرّرين قبل مغادرة الصفحة أثناء استمرار رفع صورة.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Fixed squeezed status text layout on the Home timeline screen.",
+              "ar": "إصلاح ضيق عرض نص حالة النشر في شاشة الخط الزمني.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10.3": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Launched AI writing assist for editors, the managed home timeline feed, page blocks, card posts, scheduled publishing, and revision history.",
+            "ar": "أطلقنا المساعد الذكي للكتابة، وإدارة الخط الزمني للموقع، ومنشئ الصفحات بالكتل، ومنشورات البطاقات، والنشر المجدول، وسجل التعديلات."
+          },
+          "highlights": [
+            {
+              "en": "Added suggestion-only AI writing assist for translation, SEO copy, and pre-publish checks.",
+              "ar": "إضافة المساعد الذكي للاقتراحات فقط في الترجمة ونصوص محركات البحث وفحص ما قبل النشر.",
+              "kind": "new"
+            },
+            {
+              "en": "Added the CMS-managed home timeline published to edge storage for fast public reads.",
+              "ar": "إضافة شاشة الخط الزمني المُدار من النظام والمنشور للتخزين السريع للموقع العام.",
+              "kind": "new"
+            },
+            {
+              "en": "Added clear conflict messages when a page or post URL address is already taken.",
+              "ar": "عرض رسالة واضحة عند محاولة استخدام عنوان رابط مستخدم مسبقًا لمقال أو صفحة.",
+              "kind": "fixed"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Published the CMS-managed home timeline feed, page builder blocks, and responsive image variants for the public site.",
+            "ar": "نشر خلاصة الخط الزمني المُدارة من النظام وكتل الصفحات وأحجام الصور المتجاوبة للموقع العام."
+          },
+          "highlights": [
+            {
+              "en": "Enabled edge-published home timeline feeds combining posts and videos.",
+              "ar": "تفعيل نشر خلاصة الخط الزمني التي تجمع المقالات والمرئيات بسرعة عالية.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10.2": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Enabled spell checking on prose fields and fixed legacy video thumbnail handling in the picker.",
+            "ar": "تفعيل التدقيق الإملائي في حقول الكتابة وإصلاح عرض الصور المصغّرة للمرئيات القديمة في المنتقي."
+          },
+          "highlights": [
+            {
+              "en": "Enabled browser spell checking on prose inputs while keeping URLs and code fields untouched.",
+              "ar": "تفعيل التدقيق الإملائي في الحقول النصية مع إيقافه في حقول الروابط والعناوين.",
+              "kind": "new"
+            },
+            {
+              "en": "Fixed legacy video thumbnails in the video picker and tightened URL normalization.",
+              "ar": "إصلاح عرض الصور المصغّرة للمرئيات القديمة في المنتقي وتأمين تطبيع الروابط.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Polished button icons and empty-state styling across CMS admin screens.",
+            "ar": "تحسين أيقونات الأزرار وتنسيق الحالات الفارغة في شاشات لوحة التحكم."
+          },
+          "highlights": [
+            {
+              "en": "Fixed icon color contrast on empty-state action buttons.",
+              "ar": "إصلاح تباين ألوان الأيقونات في أزرار الحالات الفارغة.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.09.3": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Made staging sitemap contract tests self-contained when running against an empty database.",
+            "ar": "جعل اختبارات خريطة الموقع في بيئة التجربة مستقلة وتعمل على قاعدة بيانات فارغة."
+          },
+          "highlights": [
+            {
+              "en": "Improved automated sitemap contract verification during staging releases.",
+              "ar": "تحسين التحقق الآلي من عقد خريطة الموقع أثناء النشر في بيئة التجربة.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.09.2": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Launched our custom themed CMS admin screens on top of bknd, retired the default admin UI, and added automatic video snapshot refreshes.",
+            "ar": "أطلقنا شاشات إدارة المحتوى المصممة خصيصًا، وأنهينا الواجهة الافتراضية القديمة، وأضفنا التحديث التلقائي للقطات المرئيات."
+          },
+          "highlights": [
+            {
+              "en": "Launched bespoke editorial screens for Pages, Posts, Navigation, Videos, Site settings, and Library.",
+              "ar": "إطلاق شاشات تحرير مخصصة للصفحات والمقالات والقوائم والمرئيات وإعدادات الموقع والمكتبة.",
+              "kind": "new"
+            },
+            {
+              "en": "Added optimistic conflict checking on saves and prevented media uploads from overwriting existing files.",
+              "ar": "إضافة التحقق من تعارض التعديلات عند الحفظ ومنع استبدال ملفات الوسائط الموجودة.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Added scheduled snapshot refreshes so the public site renders featured videos without per-item lookups.",
+              "ar": "إضافة تحديث مجدول للقطات المرئيات ليعرض الموقع العام المرئيات بسرعة دون استعلامات متكررة.",
+              "kind": "new"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added refreshed video snapshots and verified the public API contract used by the site.",
+            "ar": "إضافة تحديثات دورية للقطات المرئيات والتحقق الآلي من عقد الواجهة العامة للموقع."
+          },
+          "highlights": [
+            {
+              "en": "Public API now serves refreshed video snapshots for faster home and videos pages.",
+              "ar": "تقدم الواجهة العامة لقطات مرئيات محدثة لتسريع الصفحة الرئيسية وصفحة المرئيات.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.09": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Improved SSO account switching, silent re-authentication, and repository security checks.",
+            "ar": "تحسين تبديل الحسابات وإعادة المصادقة الصامتة وتعزيز فحوصات أمان المستودع."
+          },
+          "highlights": [
+            {
+              "en": "Added account chooser and silent re-authentication support during CMS sign-in.",
+              "ar": "إضافة منتقي الحسابات ودعم إعادة المصادقة الصامتة عند تسجيل الدخول.",
+              "kind": "new"
+            },
+            {
+              "en": "Cleared stale CMS sessions when a new sign-in attempt does not complete.",
+              "ar": "إنهاء الجلسة السابقة عند عدم اكتمال محاولة تسجيل دخول جديدة.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.08": {
+      "products": [
+        {
+          "product": "cms",
+          "summary": {
+            "en": "Initial production release of Al Ummah Now CMS with SSO access control, public content API, and video picker.",
+            "ar": "الإصدار الإنتاجي الأول لنظام إدارة المحتوى مع تسجيل الدخول الموحد وواجهة المحتوى العامة ومنتقي المرئيات."
+          },
+          "highlights": [
+            {
+              "en": "Launched the CMS backend on Cloudflare Workers with SSO role mapping and public read API.",
+              "ar": "إطلاق الواجهة الخلفية لنظام إدارة المحتوى مع ربط صلاحيات الدخول الموحد وواجهة القراءة العامة.",
+              "kind": "new"
+            },
+            {
+              "en": "Added the video picker and automated staged production release pipeline.",
+              "ar": "إضافة منتقي المرئيات ومسار النشر الإنتاجي المرحلي الآلي.",
+              "kind": "new"
+            }
+          ]
+        },
+        {
+          "product": "www",
+          "summary": {
+            "en": "Initial public content API powering pages, articles, navigation, and featured videos on the site.",
+            "ar": "الإصدار الأول لواجهة المحتوى العامة التي تزوّد الموقع بالصفحات والمقالات والقوائم والمرئيات."
+          },
+          "highlights": [
+            {
+              "en": "Launched public content endpoints for bilingual pages, articles, and featured videos.",
+              "ar": "إطلاق نقاط الواجهة العامة للصفحات والمقالات والمرئيات باللغتين العربية والإنجليزية.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "AlUmmahNowUI": {
+    "v2026.12.10": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Tightened session checks so signed-in sessions re-verify every five minutes and honor sign-outs promptly.",
+            "ar": "تعزيز التحقق من الجلسات لإعادة فحصها كل خمس دقائق والاستجابة السريعة لتسجيل الخروج."
+          },
+          "highlights": [
+            {
+              "en": "Signed-in sessions on the public site now re-check with authentication every five minutes.",
+              "ar": "إعادة التحقق من جلسات المستخدمين المسجّلين كل خمس دقائق لضمان حداثة الحالة.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Preserved refreshed session claims while rejecting revoked sessions immediately.",
+              "ar": "الاحتفاظ ببيانات الجلسة المحدّثة مع رفض الجلسات الملغاة فورًا.",
+              "kind": "security"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.12.07": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Dependency maintenance update refreshing workspace packages for the public site.",
+            "ar": "تحديث صيانة للاعتماديات وحزم مساحة العمل الخاصة بالموقع العام."
+          },
+          "highlights": [
+            {
+              "en": "Refreshed lockfile dependencies to keep runtime packages current.",
+              "ar": "تحديث ملف الاعتماديات للحفاظ على حداثة حزم التشغيل.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.12.06": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Enabled channel design styling on scholar sites and moved deployments to the dedicated account.",
+            "ar": "تفعيل عرض تصميم القناة على مواقع العلماء ونقل النشر إلى الحساب المخصص."
+          },
+          "highlights": [
+            {
+              "en": "Scholar sites now reflect each channel's own visual design.",
+              "ar": "تعكس مواقع العلماء الآن التصميم المرئي الخاص بكل قناة.",
+              "kind": "new"
+            },
+            {
+              "en": "Switched Cloudflare deployment workflows to the dedicated platform account.",
+              "ar": "توجيه مسارات النشر السحابي إلى حساب المنصة المخصص.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.12.04.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Isolated Apps download catalogue fixture checks from live deployed end-to-end tests.",
+            "ar": "فصل اختبارات بيانات دليل التطبيقات عن اختبارات الموقع المنشور."
+          },
+          "highlights": [
+            {
+              "en": "Separated download catalogue fixture verification so release smoke tests stay reliable.",
+              "ar": "فصل فحوصات بيانات دليل التطبيقات للحفاظ على استقرار اختبارات ما قبل النشر.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.12.04": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added the Continue watching strip for signed-in visitors, launched the Apps download page with OS detection, and updated privacy disclosures.",
+            "ar": "أضفنا شريط متابعة المشاهدة للزوار المسجّلين، وأطلقنا صفحة تنزيل التطبيقات مع التعرّف على نظام التشغيل، وحدّثنا نصوص الخصوصية."
+          },
+          "highlights": [
+            {
+              "en": "Signed-in viewers now see a Continue watching row right on the home page.",
+              "ar": "يظهر للزوار المسجّلين شريط متابعة المشاهدة مباشرة في الصفحة الرئيسية.",
+              "kind": "new"
+            },
+            {
+              "en": "Added the public Apps download page with automatic operating system detection and platform icons.",
+              "ar": "إضافة صفحة تنزيل التطبيقات مع التعرّف التلقائي على نظام التشغيل وأيقونات المنصات.",
+              "kind": "new"
+            },
+            {
+              "en": "Updated bundled privacy pages to cover optional desktop crash reporting.",
+              "ar": "تحديث صفحات الخصوصية المدمجة لتوضيح تقارير الأعطال الاختيارية لتطبيق سطح المكتب.",
+              "kind": "improved"
+            },
+            {
+              "en": "Added maintenance write-freeze support across the public site and scholar sites.",
+              "ar": "إضافة دعم تجميد الكتابة أثناء الصيانة في الموقع العام ومواقع العلماء.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.28.3": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Improved designed community cards on scholar sites with full slide rendering and cleaner article markup.",
+            "ar": "تحسين عرض بطاقات المجتمع المصممة في مواقع العلماء مع عرض جميع الشرائح وتنسيق أدق للمقالات."
+          },
+          "highlights": [
+            {
+              "en": "Scholar sites now render all slides of designed community cards and full verse citations.",
+              "ar": "عرض جميع شرائح بطاقات المجتمع المصممة والنص الكامل للاقتباسات في مواقع العلماء.",
+              "kind": "new"
+            },
+            {
+              "en": "Isolated card post styles so they never alter standard article markup.",
+              "ar": "عزل أنماط منشورات البطاقات بحيث لا تؤثر على تنسيق المقالات العادية.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.28.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added cited Qaf quotation rendering on scholar posts alongside security hardening.",
+            "ar": "إضافة عرض اقتباسات قاف الموثّقة في منشورات العلماء مع تعزيزات أمنية."
+          },
+          "highlights": [
+            {
+              "en": "Scholar posts now render formatted Qaf source quotations with clear citations.",
+              "ar": "عرض اقتباسات مصادر قاف منسّقة مع توثيقها الكامل في منشورات العلماء.",
+              "kind": "new"
+            },
+            {
+              "en": "Security fix",
+              "ar": "إصلاح أمني",
+              "kind": "security"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.26.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Unified scholar site posts on shared rendering components and polished post action buttons.",
+            "ar": "توحيد عرض منشورات مواقع العلماء عبر المكونات المشتركة وتحسين أزرار التفاعل."
+          },
+          "highlights": [
+            {
+              "en": "Scholar site posts now use the same shared render components as the main public site.",
+              "ar": "تعتمد منشورات مواقع العلماء الآن على نفس مكونات العرض المشتركة في الموقع العام.",
+              "kind": "improved"
+            },
+            {
+              "en": "Polished spacing and contrast on scholar post action buttons.",
+              "ar": "تحسين المسافات والتباين في أزرار التفاعل لمنشورات العلماء.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.26": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Fixed text direction on borrowed-language articles, documented report privacy, and hardened staged release verification.",
+            "ar": "إصلاح اتجاه النص في المقالات المعروضة بلغة بديلة، وتوثيق خصوصية البلاغات، وتعزيز فحوصات النشر."
+          },
+          "highlights": [
+            {
+              "en": "Fixed LTR/RTL text direction when displaying an article in the alternate language.",
+              "ar": "إصلاح اتجاه النص عند عرض مقال باللغة البديلة.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Added strict version checks and timeouts during pre-traffic release verification.",
+              "ar": "إضافة فحوصات رقم الإصدار والمهل الزمنية أثناء التحقق قبل توجيه الزوار.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.24": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Published Privacy Policy and Terms of Service pages with clear account deletion and 30-day data purge explanations.",
+            "ar": "نشر صفحتي سياسة الخصوصية وشروط الاستخدام مع توضيح حذف الحساب وحذف البيانات خلال ثلاثين يومًا."
+          },
+          "highlights": [
+            {
+              "en": "Added bilingual Privacy Policy and Terms of Service pages linked from the site footer.",
+              "ar": "إضافة صفحتي سياسة الخصوصية وشروط الاستخدام باللغتين وربطهما في تذييل الموقع.",
+              "kind": "new"
+            },
+            {
+              "en": "Aligned account deletion, session revocation, and 30-day purge wording across both legal pages.",
+              "ar": "توحيد صياغة حذف الحساب وإنهاء الجلسات والحذف النهائي خلال ثلاثين يومًا بين الصفحتين.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.23.3": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Published the Sign-in API reference, interactive request builder, and token inspector on the developer site.",
+            "ar": "نشر مرجع واجهة تسجيل الدخول وأداة بناء الطلبات وفاحص الرموز في موقع المطوّرين."
+          },
+          "highlights": [
+            {
+              "en": "Added Sign-in API documentation and interactive developer tools for native, TV, and web integrations.",
+              "ar": "إضافة توثيق واجهة تسجيل الدخول وأدوات المطوّرين التفاعلية لتطبيقات الهواتف والتلفاز والويب.",
+              "kind": "new"
+            },
+            {
+              "en": "Fixed Arabic bidirectional rendering for paths and footer host names.",
+              "ar": "إصلاح اتجاه المسارات وأسماء النطاقات في التذييل ضمن الصفحات العربية.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.23.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Refined Arabic grammar and cost-conscious wording across the developer site.",
+            "ar": "تحسين الصياغة العربية وتوضيح تفاصيل التكلفة في موقع المطوّرين."
+          },
+          "highlights": [
+            {
+              "en": "Fixed Arabic gender agreement and simplified cost explanations on developer pages.",
+              "ar": "إصلاح المطابقة النحوية وتبسيط شرح التكلفة في صفحات موقع المطوّرين.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.23": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added responsive system design diagrams with a full-screen viewer on the developer site.",
+            "ar": "إضافة رسوم توضيحية متجاوبة لتصميم النظام مع عارض بملء الشاشة في موقع المطوّرين."
+          },
+          "highlights": [
+            {
+              "en": "Made architecture diagrams responsive with an accessible full-screen viewer and clean mobile wrapping.",
+              "ar": "جعل رسوم البنية التقنية متجاوبة مع عارض بملء الشاشة والتفاف سليم على الهواتف.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.22.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Polished system design diagrams, Arabic badges, and responsive layout spacing across the developer site.",
+            "ar": "تحسين رسوم تصميم النظام والشارات العربية وتناسق التخطيط في موقع المطوّرين."
+          },
+          "highlights": [
+            {
+              "en": "Improved Arabic badge typography, label placement, and phone diagram readability.",
+              "ar": "تحسين خطوط الشارات العربية ومواضع التسميات ووضوح الرسوم على الهواتف.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.22": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Applied the Arabic number and comma formatting rules and improved search result highlighting and spacing.",
+            "ar": "تطبيق قواعد الأرقام والفواصل العربية وتحسين تمييز نتائج البحث وتباعدها."
+          },
+          "highlights": [
+            {
+              "en": "Applied compact Arabic counts, ungrouped Eastern Arabic numerals, and Arabic comma separators across the site.",
+              "ar": "تطبيق الأعداد المختصرة والأرقام العربية دون فواصل آلاف والفاصلة العربية «،» في أنحاء الموقع.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Improved spacing around highlighted terms and headings on the search results page.",
+              "ar": "تحسين التباعد حول الكلمات المميزة والعناوين في صفحة نتائج البحث.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.21": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Security updates for framework and Cloudflare runtime dependencies.",
+            "ar": "تحديثات أمنية لإطار العمل واعتماديات بيئة التشغيل."
+          },
+          "highlights": [
+            {
+              "en": "Security fix",
+              "ar": "إصلاح أمني",
+              "kind": "security"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.19.6": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Hardened developer site release verification to wait for fresh edge deploys and verify every built page.",
+            "ar": "تعزيز التحقق من نشر موقع المطوّرين للتأكد من وصول النسخة الجديدة واكتمال كل الصفحات."
+          },
+          "highlights": [
+            {
+              "en": "Release smoke checks now verify every expected page before completing.",
+              "ar": "التحقق من وجود كل الصفحات المطلوبة في الحزمة المبنية قبل إتمام النشر.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.19.5": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Removed inline styles from developer site diagrams to meet strict CSP and refined Arabic pricing labels.",
+            "ar": "إزالة الأنماط المضمّنة من رسوم موقع المطوّرين للامتثال لسياسة الأمان وتحسين عرض الأسعار بالعربية."
+          },
+          "highlights": [
+            {
+              "en": "Updated diagrams to work under strict Content Security Policy with zero inline styles.",
+              "ar": "تحديث الرسوم التوضيحية للعمل تحت سياسة أمان المحتوى الصارمة دون أنماط مضمّنة.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Gave Arabic currency tiles comfortable spacing and aligned diagram numbers with the shared formatter.",
+              "ar": "منح بطاقات الأسعار العربية مساحة مريحة وتوحيد أرقام الرسوم عبر المنسّق المشترك.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.19.4": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Updated frosted-glass panels and synced Fanous theme and page-block tokens across the public site and scholar sites.",
+            "ar": "تحديث اللوحات الزجاجية الشفافة ومزامنة رموز المظهر وكتل الصفحات عبر الموقع العام ومواقع العلماء."
+          },
+          "highlights": [
+            {
+              "en": "Applied updated frosted-glass panel surfaces and crisp menu borders across light and dark modes.",
+              "ar": "تطبيق اللوحات الزجاجية المحدّثة وحواف القوائم الواضحة في الوضعين الفاتح والداكن.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.19.3": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Eliminated horizontal scrolling over the lantern street and balanced the About page's feature grid.",
+            "ar": "إزالة التمرير الأفقي فوق خلفية شارع الفوانيس وموازنة شبكة المزايا في صفحة عن الأمة الآن."
+          },
+          "highlights": [
+            {
+              "en": "Fixed horizontal overflow caused by decorative street elements on narrow screens.",
+              "ar": "إصلاح التمرير الجانبي الناتج عن عناصر الخلفية الزخرفية على الشاشات الضيقة.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Balanced the five feature items on the About page into clean rows.",
+              "ar": "ترتيب مزايا صفحة عن الأمة الآن في صفوف متناسقة.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.19.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Standardized Eastern Arabic numerals, Arabic plural counts, and bidirectional poll option formatting across all sites.",
+            "ar": "توحيد الأرقام العربية المشرقية وصيغ الجمع وعزل النصوص متعددة الاتجاهات في جميع المواقع."
+          },
+          "highlights": [
+            {
+              "en": "Formatted every Arabic number, count, and date through one shared Eastern Arabic numeral formatter.",
+              "ar": "تنسيق كل الأرقام والأعداد والتواريخ العربية عبر منسّق موحّد بالأرقام العربية المشرقية.",
+              "kind": "new"
+            },
+            {
+              "en": "Isolated mixed-language poll options and scholar posts so English text renders cleanly inside Arabic pages.",
+              "ar": "عزل خيارات الاستطلاعات ومنشورات العلماء متعددة اللغات لتظهر النصوص الإنجليزية بوضوح داخل الصفحات العربية.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.19": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Updated the built-in About page copy to match the platform's content-sharing tone.",
+            "ar": "تحديث نص صفحة عن الأمة الآن المدمج ليعكس أسلوب منصة مشاركة المحتوى."
+          },
+          "highlights": [
+            {
+              "en": "Aligned fallback About wording with the CMS copy on sharing videos and posts.",
+              "ar": "مواءمة النص الاحتياطي لصفحة عن الأمة الآن مع نص مشاركة المرئيات والمنشورات.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.18.4": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Hid unconfigured optional features cleanly, fixed header wordmark clipping, and localized Arabic dates and durations.",
+            "ar": "إخفاء المزايا الاختيارية غير المفعّلة بوضوح، وإصلاح قص شعار الموقع، وتعريب التواريخ والمدد الزمنية."
+          },
+          "highlights": [
+            {
+              "en": "Disabled or unconfigured optional features now remain invisible with watch-only hero copy when sign-in is off.",
+              "ar": "تبقى المزايا الاختيارية المعطّلة غير ظاهرة مع صياغة مناسبة للواجهة عند إيقاف تسجيل الدخول.",
+              "kind": "new"
+            },
+            {
+              "en": "Fixed Arabic post dates, video durations, and footer years to show Eastern Arabic numerals.",
+              "ar": "عرض تواريخ المنشورات ومدد المرئيات وسنة التذييل بالأرقام العربية المشرقية.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Prevented the site wordmark from clipping on narrow screens.",
+              "ar": "منع قص اسم الموقع في الشريط العلوي على الشاشات الضيقة.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.18.3": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Moved environment badges out of the mobile header row so the Arabic wordmark stays visible on phones.",
+            "ar": "نقل شارة البيئة خارج صف الشريط العلوي على الهواتف ليبقى اسم الموقع العربي ظاهرًا بالكامل."
+          },
+          "highlights": [
+            {
+              "en": "Kept the Arabic site wordmark fully visible on all phone widths.",
+              "ar": "الحفاظ على ظهور اسم الموقع العربي كاملًا على جميع مقاسات الهواتف.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.18.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Eliminated horizontal scrolling in Arabic on narrow phones across the header and footer newsletter form.",
+            "ar": "إزالة التمرير الأفقي في الواجهة العربية على الهواتف الضيقة في الشريط العلوي ونموذج النشرة البريدية."
+          },
+          "highlights": [
+            {
+              "en": "Fixed Arabic mobile overflow in the header bar and footer newsletter sign-up.",
+              "ar": "إصلاح التمرير الجانبي في الشريط العلوي ونموذج الاشتراك في النشرة على الهواتف.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.18": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added newsletter sign-up with double opt-in, switched pages to the shared page-builder renderer, and added large social share cards.",
+            "ar": "أضفنا الاشتراك في النشرة البريدية بالتأكيد المزدوج، واعتمدنا عارض منشئ الصفحات الموحّد، وبطاقات المشاركة الاجتماعية الكبيرة."
+          },
+          "highlights": [
+            {
+              "en": "Visitors can subscribe, confirm, and unsubscribe from the Al Ummah Now newsletter directly on the site.",
+              "ar": "إتاحة الاشتراك في النشرة البريدية وتأكيده وإلغائه مباشرة عبر الموقع.",
+              "kind": "new"
+            },
+            {
+              "en": "Pages on the public site and scholar sites now render through the shared page-builder renderer.",
+              "ar": "عرض صفحات الموقع العام ومواقع العلماء عبر عارض منشئ الصفحات الموحد.",
+              "kind": "new"
+            },
+            {
+              "en": "Added large social preview cards and unified the one-line header across all web properties.",
+              "ar": "إضافة بطاقات معاينة كبيرة عند المشاركة وتوحيد الشريط العلوي في سطر واحد.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.14.9": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Moved the developer site's feature registry sync step into its own release job.",
+            "ar": "نقل خطوة مزامنة سجل المزايا في موقع المطوّرين إلى مهمة النشر الخاصة به."
+          },
+          "highlights": [
+            {
+              "en": "Separated developer site feature registry generation from the main site build.",
+              "ar": "فصل توليد سجل المزايا لموقع المطوّرين عن بناء الموقع الرئيسي.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.14.8": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Launched the developer site with feature statuses sourced from the wiki registry and unified light and dark headers.",
+            "ar": "إطلاق موقع المطوّرين مع حالات المزايا المستمدة من السجل الرسمي وشريط علوي موحد للوضعين الفاتح والداكن."
+          },
+          "highlights": [
+            {
+              "en": "Launched alummahnow.dev with live feature statuses backed by the feature registry.",
+              "ar": "إطلاق موقع المطوّرين بحالات المزايا المحدثة من سجل المزايا الرسمي.",
+              "kind": "new"
+            },
+            {
+              "en": "Shared the unified header, logo, and light/dark mode toggle across www and the developer site.",
+              "ar": "توحيد الشريط العلوي والشعار ومبدّل الوضع الفاتح والداكن مع الموقع العام.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.14.7": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Connected the About page to CMS content and placed article and page bodies on frosted reading panels over the lantern street.",
+            "ar": "ربط صفحة عن الأمة الآن بمحتوى نظام إدارة المحتوى ووضع نصوص الصفحات والمقالات على لوحات قراءة مريحة فوق شارع الفوانيس."
+          },
+          "highlights": [
+            {
+              "en": "The About page now renders directly from CMS content with automatic fallback snapshots.",
+              "ar": "تعرض صفحة عن الأمة الآن محتواها مباشرة من نظام إدارة المحتوى مع نسخة احتياطية تلقائية.",
+              "kind": "new"
+            },
+            {
+              "en": "Placed CMS page and article bodies on a soft frosted reading surface for comfortable legibility.",
+              "ar": "وضع نصوص الصفحات والمقالات على سطح قراءة مريح لزيادة وضوح القراءة.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.14.6": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Pointed scholar page canonical links to each scholar's live site and added complete per-host sitemaps.",
+            "ar": "توجيه الروابط الأساسية لصفحات العلماء إلى مواقعهم المنشورة وإضافة خرائط موقع كاملة لكل نطاق."
+          },
+          "highlights": [
+            {
+              "en": "Scholar pages now hand canonical metadata to the scholar's dedicated site when live.",
+              "ar": "توجيه الرابط الأساسي في ترويسة صفحات العلماء إلى الموقع الخاص بكل عالم عند نشره.",
+              "kind": "new"
+            },
+            {
+              "en": "Added complete per-host sitemaps with accurate language alternates.",
+              "ar": "إضافة خرائط موقع كاملة لكل نطاق مع روابط اللغات البديلة بدقة.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.14.5": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Switched the Fawanees lantern street to pre-made image tiles and tightened Android app link verification.",
+            "ar": "تحويل خلفية شارع الفوانيس إلى شرائح صور جاهزة وتشديد التحقق من روابط تطبيق الهواتف."
+          },
+          "highlights": [
+            {
+              "en": "Upgraded the Fawanees background to crisp pre-rendered image tiles with a lighter timeline frost.",
+              "ar": "ترقية خلفية شارع الفوانيس إلى شرائح صور واضحة مع خلفية أخف للخط الزمني.",
+              "kind": "new"
+            },
+            {
+              "en": "Restricted production app-link verification to official signed builds.",
+              "ar": "قصر التحقق من روابط التطبيقات في الإنتاج على النسخ الرسمية الموقّعة فقط.",
+              "kind": "security"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.14.4": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Attached custom domains before pre-traffic release verification and stabilized timeline screenshot tests.",
+            "ar": "ربط النطاقات المخصصة قبل فحوصات ما قبل التوجيه وتحسين استقرار اختبارات الخط الزمني."
+          },
+          "highlights": [
+            {
+              "en": "Ensured custom domains are attached before running pre-traffic release checks.",
+              "ar": "التأكد من ربط النطاقات المخصصة قبل تشغيل فحوصات الإصدار.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.14.3": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Served the root home page directly in the visitor's preferred language without a redirect and added passkey domain files.",
+            "ar": "عرض الصفحة الرئيسية مباشرة بلغة الزائر دون إعادة توجيه وإضافة ملفات نطاق مفاتيح المرور."
+          },
+          "highlights": [
+            {
+              "en": "Removed the extra redirect on the home page by serving the visitor's preferred language directly.",
+              "ar": "إلغاء إعادة التوجيه الإضافية في الصفحة الرئيسية وعرضها فورًا بلغة الزائر.",
+              "kind": "improved"
+            },
+            {
+              "en": "Published passkey domain verification files on the apex domain and cleaned up error-page SEO tags.",
+              "ar": "نشر ملفات التحقق من نطاق مفاتيح المرور وتنظيف وسوم الفهرسة في صفحات الأخطاء.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.14.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added custom-domain scholar sites, link preview site names, and a footer Help link.",
+            "ar": "إضافة النطاقات الخاصة لمواقع العلماء، وأسماء المواقع في بطاقات الروابط، ورابط المساعدة في التذييل."
+          },
+          "highlights": [
+            {
+              "en": "Enabled scholar sites with custom domains, home blocks, SEO metadata, and path redirects.",
+              "ar": "تفعيل مواقع العلماء بنطاقاتها الخاصة وكتل الصفحة الرئيسية والتحويلات.",
+              "kind": "new"
+            },
+            {
+              "en": "Displayed destination site names on link preview cards and added the Help link in the footer.",
+              "ar": "إظهار اسم الموقع المصدر على بطاقات الروابط وإضافة رابط المساعدة في التذييل.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.9": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Enabled inline playback for Shorts on the home timeline and simplified the About page introduction.",
+            "ar": "تفعيل تشغيل المقاطع القصيرة مباشرة داخل الخط الزمني وتبسيط مقدمة صفحة عن الأمة الآن."
+          },
+          "highlights": [
+            {
+              "en": "Clicking a Short on the timeline now plays it inline with an option to open the Shorts viewer.",
+              "ar": "النقر على مقطع قصير في الخط الزمني يشغّله مباشرة في موضعه مع خيار فتح عارض المقاطع القصيرة.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Simplified the About page introduction and overview list.",
+              "ar": "تبسيط مقدمة صفحة عن الأمة الآن وقائمة ما يقدمه الموقع.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.8": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Launched the scholar sites Worker, shared rendering package, and full rendering of scholar community posts.",
+            "ar": "إطلاق خدمة مواقع العلماء وحزمة العرض المشتركة وعرض جميع أنواع منشورات العلماء."
+          },
+          "highlights": [
+            {
+              "en": "Added the scholar sites Worker and shared rendering library for consistent themes and cards.",
+              "ar": "إضافة خدمة مواقع العلماء وحزمة العرض المشتركة لتوحيد المظهر والبطاقات.",
+              "kind": "new"
+            },
+            {
+              "en": "Public site now renders every kind of scholar community post.",
+              "ar": "يعرض الموقع العام الآن جميع أنواع منشورات العلماء من منشورات المجتمع.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.7": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added permanent redirects for renamed articles and pages, updated the site tagline, and improved popup positioning.",
+            "ar": "إضافة التحويلات الدائمة للمقالات والصفحات المعاد تسميتها، وتحديث شعار الموقع اللفظي، وتحسين موضع القوائم المنبثقة."
+          },
+          "highlights": [
+            {
+              "en": "Old addresses of renamed articles and pages now redirect visitors permanently to the new URL.",
+              "ar": "تحويل العناوين القديمة للمقالات والصفحات المعاد تسميتها تلقائيًا إلى العنوان الجديد.",
+              "kind": "new"
+            },
+            {
+              "en": "Updated the site tagline to \"Share what matters to the Ummah\" and published the IndexNow key file.",
+              "ar": "تحديث العبارة التعريفية للموقع ونشر ملف التحقق لفهرسة محركات البحث.",
+              "kind": "improved"
+            },
+            {
+              "en": "Header menus now open upwards when there is not enough space below.",
+              "ar": "تُفتح القوائم المنبثقة للأعلى تلقائيًا عند ضيق المساحة أسفلها.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.6": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Simplified theme switching to Light and Dark, prevented header search overflow on small phones, and refreshed site copy.",
+            "ar": "تبسيط مبدّل المظهر إلى فاتح وداكن، ومنع اتساع البحث العلوي على الهواتف الصغيرة، وتحديث صياغة الموقع."
+          },
+          "highlights": [
+            {
+              "en": "Replaced the three-way theme picker with a simple Light/Dark toggle and kept popups inside the viewport.",
+              "ar": "تبديل فوري بين الوضع الفاتح والداكن مع إبقاء القوائم داخل حدود الشاشة.",
+              "kind": "new"
+            },
+            {
+              "en": "Fixed header search width on small phones and updated site wording to reflect content sharing.",
+              "ar": "إصلاح عرض مربع البحث على الهواتف الصغيرة وتحديث صياغة الموقع لتعكس مشاركة المحتوى.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.5": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Made the account menu surface opaque with clear divider lines in every theme.",
+            "ar": "جعل خلفية قائمة الحساب معتمة بوضوح مع خطوط فاصلة واضحة في كل المظاهر."
+          },
+          "highlights": [
+            {
+              "en": "Updated the account menu panel so borders and text remain sharp over any page background.",
+              "ar": "تحديث لوحة قائمة الحساب لتبقى الحدود والنصوص واضحة فوق أي خلفية.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.4": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Switched video thumbnails, structured data, and share images to permanent non-expiring URLs.",
+            "ar": "اعتماد روابط دائمة للصور المصغّرة للمرئيات والبيانات المنظّمة وصور المشاركة."
+          },
+          "highlights": [
+            {
+              "en": "Ensured markup, structured data, and link preview images never use expiring signed media URLs.",
+              "ar": "ضمان استخدام روابط دائمة للصور المصغّرة وصور المشاركة بدل الروابط المؤقتة.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.3": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Standardized Arabic video labels to «مرئي/مرئيات» and displayed channel names in the active page language.",
+            "ar": "توحيد التسمية العربية للمرئيات وإظهار أسماء القنوات بلغة الصفحة النشطة."
+          },
+          "highlights": [
+            {
+              "en": "Updated timeline labels in Arabic to use «مرئي» and «مرئيات» consistently.",
+              "ar": "تحديث تسميات الخط الزمني بالعربية لتستخدم «مرئي» و«مرئيات» باتساق.",
+              "kind": "improved"
+            },
+            {
+              "en": "Videos and Shorts now display each channel's name in the viewer's chosen language.",
+              "ar": "عرض اسم القناة بلغة الصفحة المختارة للمرئيات والمقاطع القصيرة.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added the Fawanees lantern-street atmosphere and approved palette to the public site.",
+            "ar": "إضافة خلفية شارع الفوانيس ولوحة الألوان المعتمدة إلى الموقع العام."
+          },
+          "highlights": [
+            {
+              "en": "Launched the Fawanees lantern street backdrop and refined palette across public pages.",
+              "ar": "إطلاق خلفية شارع الفوانيس ولوحة الألوان المعتمدة في صفحات الموقع العام.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.13": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Adopted the shared platform header and account menu with app icons and allowed video poster media hosts.",
+            "ar": "اعتماد الشريط العلوي الموحد وقائمة الحساب مع أيقونات التطبيقات وإتاحة عرض صور المرئيات من خوادم الوسائط."
+          },
+          "highlights": [
+            {
+              "en": "Unified the public site header and account switcher with the rest of the platform.",
+              "ar": "توحيد الشريط العلوي ومبدّل الحسابات مع بقية تطبيقات المنصة.",
+              "kind": "new"
+            },
+            {
+              "en": "Allowed R2 media hosts in the image security policy so video posters load reliably.",
+              "ar": "تحديث سياسة الصور للسماح بعرض صور المرئيات من خوادم الوسائط بسلاسة.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Fixed RTL alignment of account names and menu rows in Arabic.",
+              "ar": "إصلاح محاذاة أسماء الحسابات وصفوف القائمة في الواجهة العربية.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.12.6": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Redesigned home timeline posts with borderless media, stacked card decks, hover previews, inline video playback with sound, and a Shorts viewer.",
+            "ar": "إعادة تصميم منشورات الخط الزمني بعرض وسائط بلا إطارات، ومجموعات بطاقات متراكبة، ومعاينات عند التمرير، وتشغيل فوري بالصوت، وعارض للمقاطع القصيرة."
+          },
+          "highlights": [
+            {
+              "en": "One click plays a timeline video in place with sound, and one tap opens a Short ready to play.",
+              "ar": "نقرة واحدة تشغّل المرئي في موضعه بالصوت، ولمسة واحدة تفتح المقطع القصير جاهزًا للتشغيل.",
+              "kind": "new"
+            },
+            {
+              "en": "Displayed card posts as a stacked deck and added hover previews on video cards.",
+              "ar": "عرض منشورات البطاقات كمجموعة شرائح متراكبة مع معاينة عند تمرير المؤشر فوق المرئيات.",
+              "kind": "new"
+            },
+            {
+              "en": "Simplified timeline posts to focus cleanly on the media without heavy card borders.",
+              "ar": "تبسيط عرض منشورات الخط الزمني لإبراز الوسائط مباشرة دون إطارات مزدحمة.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.12.5": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Prevented transient authentication hiccups from signing active tabs out.",
+            "ar": "منع انقطاعات المصادقة العابرة من تسجيل خروج التبويبات النشطة."
+          },
+          "highlights": [
+            {
+              "en": "A brief authentication hiccup no longer leaves a signed-in visitor stuck signed out until reopening the tab.",
+              "ar": "لم تعد الأعطال العابرة في خدمة المصادقة تُظهر الزائر المسجّل كغير مسجّل حتى إغلاق التبويب.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.12.4": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Displayed profile names instead of email addresses in the header, matched video frames to their real shape, and started videos with sound on click.",
+            "ar": "إظهار الاسم الشخصي بدل البريد الإلكتروني في الشريط العلوي، وملاءمة إطارات المرئيات لأبعادها الحقيقية، وتشغيلها بالصوت عند النقر."
+          },
+          "highlights": [
+            {
+              "en": "The header now displays the viewer's profile name rather than their email address or handle.",
+              "ar": "يعرض الشريط العلوي الآن الاسم الشخصي للزائر بدل البريد الإلكتروني.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Timeline video frames now match each video's natural aspect ratio and play with sound when clicked.",
+              "ar": "تتكيف إطارات المرئيات مع أبعادها الحقيقية وتعمل بالصوت عند النقر عليها.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.12.3": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Updated the Arabic plural for videos across the public site to «المرئيات».",
+            "ar": "توحيد الجمع العربي للمرئيات في الموقع العام ليصبح «المرئيات»."
+          },
+          "highlights": [
+            {
+              "en": "Standardized Arabic video labels to «المرئيات».",
+              "ar": "اعتماد تسمية «المرئيات» في جميع مواضع الموقع العربي.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.12.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Made the home hero follow Light and Dark modes and tailored the signed-in hero for returning viewers.",
+            "ar": "جعل واجهة الصفحة الرئيسية تتبع الوضعين الفاتح والداكن وتخصيصها للزوار المسجّلين."
+          },
+          "highlights": [
+            {
+              "en": "The home hero now adapts cleanly to Light and Dark modes while keeping the header crisp.",
+              "ar": "تتكيف واجهة الصفحة الرئيسية الآن مع الوضعين الفاتح والداكن مع بقاء الشريط العلوي واضحًا.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Signed-in viewers see their account actions instead of sign-up prompts.",
+              "ar": "يرى الزوار المسجّلون خيارات حسابهم بدل دعوات إنشاء الحساب.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.12": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Connected the public site to all four Fanous themes selected by admins in both Light and Dark modes.",
+            "ar": "ربط الموقع العام بالمظاهر الأربعة المعتمدة التي يختارها المشرفون في الوضعين الفاتح والداكن."
+          },
+          "highlights": [
+            {
+              "en": "The public site now follows the admin-chosen Fanous site theme server-side with no flash on first paint.",
+              "ar": "يتبع الموقع العام الآن المظهر الذي يختاره المشرفون مباشرة منذ اللحظة الأولى لتحميل الصفحة.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.11.3": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Updated production browser tab icons to exact-size PNGs and aligned the built-in Videos page title.",
+            "ar": "تحديث أيقونات التبويب إلى صور نقطية دقيقة الأحجام وتوحيد عنوان صفحة المرئيات."
+          },
+          "highlights": [
+            {
+              "en": "Switched browser tab icons to exact-size PNG assets and added a brand logo asset for emails.",
+              "ar": "اعتماد أيقونات تبويب نقطية واضحة وإضافة نسخة من الشعار لرسائل البريد.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Matched the fallback Videos page title to the CMS heading in English and Arabic.",
+              "ar": "مواءمة العنوان الاحتياطي لصفحة المرئيات مع عنوانها في نظام إدارة المحتوى باللغتين.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.11.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Unified the home feed into one stream, connected Videos and Articles to CMS list pages, and added channel cards.",
+            "ar": "توحيد الصفحة الرئيسية في خط زمني واحد، وربط صفحتي المرئيات والمقالات بقوائم النظام، وإضافة بطاقات القنوات."
+          },
+          "highlights": [
+            {
+              "en": "Simplified the home page to one unified timeline and powered the Videos and Articles pages from CMS lists.",
+              "ar": "توحيد الصفحة الرئيسية في قائمة واحدة وربط صفحتي المرئيات والمقالات بقوائم نظام إدارة المحتوى.",
+              "kind": "new"
+            },
+            {
+              "en": "Added channel cards to the timeline and list pages.",
+              "ar": "إضافة بطاقات القنوات إلى الخط الزمني وصفحات القوائم.",
+              "kind": "new"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.11": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Launched the Scholars directory, scholar pages, bylines, scholar search, and refreshed favicons.",
+            "ar": "أطلقنا دليل العلماء وصفحاتهم وتوقيعات الكتّاب والبحث عن العلماء مع أيقونات محدثة للموقع."
+          },
+          "highlights": [
+            {
+              "en": "Added the Scholars directory, individual scholar pages, article bylines, search, sitemap, and RSS entries.",
+              "ar": "إضافة دليل العلماء وصفحاتهم وتوقيعات المقالات والبحث عنها وإدراجها في خريطة الموقع والخلاصة.",
+              "kind": "new"
+            },
+            {
+              "en": "Updated site favicons to crisp true-colour icons cropped from the official logo.",
+              "ar": "تحديث أيقونات الموقع إلى نسخ واضحة بالألوان الكاملة مأخوذة من الشعار الرسمي.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10.5": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Fixed cross-app sign-out from the public site and kept Arabic visitors in Arabic during sign-in.",
+            "ar": "إصلاح تسجيل الخروج الموحد من الموقع العام والإبقاء على الواجهة العربية عند تسجيل الدخول."
+          },
+          "highlights": [
+            {
+              "en": "Signing out from the public site now signs out across all linked apps cleanly.",
+              "ar": "يُنهي تسجيل الخروج من الموقع العام الجلسة عبر جميع التطبيقات المرتبطة بسلاسة.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Arabic pages now open the sign-in screen in Arabic.",
+              "ar": "تفتح صفحات الموقع العربية شاشة تسجيل الدخول باللغة العربية.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10.4": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Launched block-built pages, inline card posts, live autocomplete search, Articles URLs, and in-app sign-out confirmation.",
+            "ar": "أطلقنا الصفحات المبنية بالكتل، وقراءة منشورات البطاقات مباشرة، والبحث الفوري، وروابط المقالات الجديدة، وتأكيد تسجيل الخروج داخل التطبيق."
+          },
+          "highlights": [
+            {
+              "en": "Added rendering for CMS page-builder blocks and inline reading for multi-slide card posts.",
+              "ar": "إضافة عرض الصفحات المبنية بالكتل وقراءة منشورات البطاقات متعددة الشرائح مباشرة.",
+              "kind": "new"
+            },
+            {
+              "en": "Added live autocomplete search in the header and a dedicated search page.",
+              "ar": "إضافة مربع البحث بالاقتراحات الفورية في الشريط العلوي وصفحة بحث مستقلة.",
+              "kind": "new"
+            },
+            {
+              "en": "Renamed News to Articles with automatic permanent redirects from old URLs.",
+              "ar": "تغيير قسم الأخبار إلى المقالات مع تحويل دائم وتلقائي من الروابط القديمة.",
+              "kind": "new"
+            },
+            {
+              "en": "Added an in-app confirmation dialog for signing out and refreshed site favicons.",
+              "ar": "إضافة نافذة تأكيد داخل التطبيق عند تسجيل الخروج وتحديث أيقونات الموقع.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10.3": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Launched the public home timeline read from edge storage and strengthened release health checks.",
+            "ar": "إطلاق الخط الزمني العام المقروء من التخزين الطرفي وتقوية فحوصات الجاهزية قبل النشر."
+          },
+          "highlights": [
+            {
+              "en": "Added the home timeline showing recent posts and videos published from the CMS.",
+              "ar": "إضافة الخط الزمني الرئيسي لعرض أحدث المقالات والمرئيات المنشورة من نظام إدارة المحتوى.",
+              "kind": "new"
+            },
+            {
+              "en": "Required three consecutive healthy responses before promoting a new release candidate.",
+              "ar": "اشتراط ثلاث استجابات سليمة متتالية قبل ترقية أي إصدار جديد.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added responsive AVIF/WebP images, CMS draft previews, and version-keyed HTML edge caching.",
+            "ar": "أضفنا الصور المتجاوبة الحديثة، ومعاينة مسودات نظام إدارة المحتوى، وربط التخزين المؤقت برقم الإصدار."
+          },
+          "highlights": [
+            {
+              "en": "Enabled responsive AVIF and WebP images for faster page loading.",
+              "ar": "تفعيل الصور المتجاوبة بالصيغ الحديثة لتسريع تحميل الصفحات.",
+              "kind": "new"
+            },
+            {
+              "en": "Editors can now preview unpublished and scheduled CMS drafts directly on the site.",
+              "ar": "إتاحة معاينة المسودات والمقالات المجدولة مباشرة على الموقع دون فهرستها.",
+              "kind": "new"
+            },
+            {
+              "en": "Keyed edge HTML cache entries by Worker version so deploys never serve mismatched stylesheets.",
+              "ar": "ربط التخزين المؤقت للصفحات برقم الإصدار لمنع تقديم صفحات بأنماط غير متطابقة بعد النشر.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.10": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added Light and Dark themes, the Contact us page, and smoother snapshot-backed edge rendering.",
+            "ar": "أضفنا الوضعين الفاتح والداكن، وصفحة اتصل بنا، وتحسينات في التخزين المؤقت ولقطات المحتوى."
+          },
+          "highlights": [
+            {
+              "en": "Added Light and Dark color schemes using the Fanous palette.",
+              "ar": "إضافة الوضعين الفاتح والداكن باستخدام لوحة الألوان المعتمدة.",
+              "kind": "new"
+            },
+            {
+              "en": "Added the Contact us page in English and Arabic.",
+              "ar": "إضافة صفحة اتصل بنا باللغتين العربية والإنجليزية.",
+              "kind": "new"
+            },
+            {
+              "en": "Rendered featured videos from cached CMS snapshots and collapsed duplicate background refreshes.",
+              "ar": "عرض المرئيات المختارة من اللقطات المخزنة مؤقتًا وتقليل التحديثات المكررة في الخلفية.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.09.2": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Retagged release to confirm automated production promotion after the version-deploy retry fix.",
+            "ar": "إعادة وسم الإصدار لتأكيد نجاح الترقية الآلية إلى الإنتاج بعد إصلاح إعادة المحاولة."
+          },
+          "highlights": [
+            {
+              "en": "Verified automated staged deployment and promotion workflow.",
+              "ar": "تأكيد عمل مسار النشر المرحلي والترقية الآلية إلى الإنتاج.",
+              "kind": "improved"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.09.1": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Added retries during deployment while Cloudflare propagates newly uploaded Worker versions.",
+            "ar": "إضافة إعادة محاولة تلقائية أثناء النشر ريثما تنتشر النسخة المرفوعة حديثًا."
+          },
+          "highlights": [
+            {
+              "en": "Retried version deployment automatically when a newly uploaded version takes a moment to register.",
+              "ar": "إعادة محاولة النشر تلقائيًا عند استغراق تسجيل الإصدار الجديد بضع لحظات.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.09": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Connected cross-app sign-in and sign-out on the public site and added repository security checks.",
+            "ar": "ربط تسجيل الدخول والخروج الموحّد في الموقع العام وإضافة فحوصات أمان المستودع."
+          },
+          "highlights": [
+            {
+              "en": "Visitors signed in on another Al Ummah Now app now appear signed in on the public site automatically.",
+              "ar": "يظهر الزوار المسجّلون في أي تطبيق آخر للمنصة بحالة مسجّل الدخول تلقائيًا في الموقع العام.",
+              "kind": "fixed"
+            },
+            {
+              "en": "Connected sign-out to walk the platform's full logout chain.",
+              "ar": "ربط تسجيل الخروج بسلسلة إنهاء الجلسات الموحدة في المنصة.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    },
+    "v2026.11.08": {
+      "products": [
+        {
+          "product": "www",
+          "summary": {
+            "en": "Initial production release of www.alummahnow.net in English and Arabic with localized video titles and staged deploys.",
+            "ar": "الإصدار الإنتاجي الأول لموقع الأمة الآن باللغتين العربية والإنجليزية مع عناوين المرئيات المعرّبة والنشر المرحلي."
+          },
+          "highlights": [
+            {
+              "en": "Launched the bilingual public website on Cloudflare Workers with CMS content integration.",
+              "ar": "إطلاق الموقع العام باللغتين العربية والإنجليزية وربطه بمحتوى نظام إدارة المحتوى.",
+              "kind": "new"
+            },
+            {
+              "en": "Displayed localized Arabic video titles and established tag-based production releases.",
+              "ar": "عرض عناوين المرئيات المعرّبة واعتماد مسار النشر الإنتاجي عبر الوسوم.",
+              "kind": "fixed"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
