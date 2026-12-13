@@ -4,6 +4,7 @@
 browser (staff) ──► cms.alummahnow.net  (Worker al-ummah-now-cms)
                       │  src/index.ts — Hono wrapper
                       ├─ /healthz                     liveness (+ ?deep=1: config, D1, version id)
+                      ├─ /version.json                tiny no-store build version for the reload prompt (docs/RELEASE_NOTES.md)
                       ├─ /api/public/v1/*             public read API (D1 SQL, published rows only) ◄── www (service binding CMS)
                       ├─ /api/preview/v1/:kind/:id    one row, any status, with a preview token     ◄── www /preview (no-store)
                       ├─ /preview/:kind/:id           staff: mint a 30-min token → 303 www/preview  ┐ session required
@@ -46,6 +47,7 @@ browser (staff) ──► cms.alummahnow.net  (Worker al-ummah-now-cms)
 | `src/lib/security.ts`, `src/lib/paths.ts` | CSP with per-response nonce, no-store/noindex, CSRF Origin check, blocked bknd routes, retired bknd admin paths (`isRetiredBkndAdminPath`), upload policy (jpeg/png/webp/avif ≤ 10 MB). |
 | `src/lib/variants/` | Image variants (CMS-10, docs/PUBLIC_API.md "Image variants"): `plan.ts` widths/formats/R2 keys, `jobs.ts` queue consumer + D1 `media_variants` state + cron sweep, `codecs.ts` WASM codecs (fresh instance per call, decode read in place), `resize.ts` streaming area resize, `png.ts`, `probe.ts` header size + EXIF orientation. |
 | `src/lib/ai/*`, `src/admin/ai-api.ts`, `src/admin/ui/ai.tsx`, `src/admin/client/ai.ts` | AI writing assist (`docs/AI_ASSIST_SPEC.md`): translate en↔ar, SEO copy, pre-publish checks as queued, deduped, rate-limited jobs; usage log for the cost dashboard. Providers are pluggable (`src/lib/ai/providers/*`: Workers AI + one generic HTTP adapter configured as data on `/ai-settings`, `docs/AI_PROVIDERS.md`), with a fallback and a monthly budget stop. |
+| `src/lib/release-notes/*`, `src/admin/screens/releases.tsx`, `src/admin/releases-api.ts`, `src/admin/client/version-prompt.ts` | Release notes & reload prompt (`docs/RELEASE_NOTES.md`): D1 queued Atom/asset indexer for `AlUmmahNowCMS` + `AlUmmahNowUI` with retry, backoff, DLQ flagging & logs, `/releases` screen with EN/AR audited summary edits, per-user unread badge, `/version.json`, and Bunny-style reload bar. |
 | `scripts/` | Schema check, migration guard, wrangler config check, secrets manifest/check, release (promote/smoke/rollback). |
 
 ## bknd specifics worth knowing (0.21.0)

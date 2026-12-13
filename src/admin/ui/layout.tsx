@@ -11,7 +11,7 @@ import { Autocomplete, comboboxProps } from "./autocomplete.tsx";
 import { LeaveDialog, LinkDialog } from "./dialogs.tsx";
 import { appLinks, type AppLinkId } from "../../lib/app-links.ts";
 import { absolute } from "../format.ts";
-import { pluralTemplates } from "../../lib/format.ts";
+import { formatNumber, pluralTemplates } from "../../lib/format.ts";
 import { SEARCH_ICON_SVG, drawerToggleHtml, headerBrandHtml, headerSearchBackHtml, headerSearchOpenHtml, headerSitePrefsHtml, withQuery } from "../../lib/header.ts";
 
 export interface View {
@@ -39,6 +39,10 @@ export interface View {
    passkey?: { deadline: number; setupUrl: string } | null;
    /** The Fawanees street's tile variant (1-4) for this response, sent as <html data-fanous-street-variant>. */
    streetVariant?: number;
+   /** Build version embedded in <meta name="app-version"> for the "New version" reload bar (AUN-RELEASE-NOTES §5). */
+   appVersion?: string;
+   /** Count of unseen indexed releases for the current staff user (AUN-RELEASE-NOTES §4). */
+   unreadReleases?: number;
 }
 
 export const isAdmin = (v: View) => v.user.role === "admin";
@@ -58,6 +62,10 @@ interface NavItem {
    writerOnly?: boolean;
    /** Shown to staff writers (auth "Writer"). */
    staffWriter?: boolean;
+   /** Optional tooltip / help key in nav strings. */
+   help?: keyof AdminStrings["nav"];
+   /** Optional unread badge key. */
+   badge?: "releases";
 }
 
 const CONTENT: NavItem[] = [
@@ -79,6 +87,7 @@ const SITE: NavItem[] = [
    { href: "/deleted", label: "deleted", icon: "trash", admin: true },
    { href: "/glossary", label: "glossary", icon: "book" },
    { href: "/ai-settings", label: "aiSettings", icon: "sparkle", admin: true },
+   { href: "/releases", label: "releases", icon: "rocket", help: "releasesHelp", badge: "releases" },
 ];
 
 const current = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
@@ -88,12 +97,21 @@ function NavLinks(props: { v: View; items: NavItem[] }) {
       <>
          {props.items
             .filter((i) => (isWriter(props.v) ? !!i.writer : isStaffWriter(props.v) ? !!i.staffWriter : !i.writerOnly && (!i.admin || isAdmin(props.v))))
-            .map((i) => (
-               <a class="ri" href={i.href} aria-current={current(props.v.path, i.href) ? "page" : undefined}>
-                  <Icon name={i.icon} />
-                  <span>{props.v.t.nav[i.label] as string}</span>
-               </a>
-            ))}
+            .map((i) => {
+               const unread = i.badge === "releases" ? (props.v.unreadReleases ?? 0) : 0;
+               const helpText = i.help ? (props.v.t.nav[i.help] as string) : undefined;
+               return (
+                  <a class="ri" href={i.href} title={helpText} aria-current={current(props.v.path, i.href) ? "page" : undefined}>
+                     <Icon name={i.icon} />
+                     <span>{props.v.t.nav[i.label] as string}</span>
+                     {unread > 0 ? (
+                        <span class="ri-badge" data-releases-badge aria-label={props.v.t.releases.unreadLabel(unread)}>
+                           {formatNumber(unread, props.v.prefs.lang)}
+                        </span>
+                     ) : null}
+                  </a>
+               );
+            })}
       </>
    );
 }
@@ -241,6 +259,7 @@ export function Shell(props: { v: View; title: string; children: Child }) {
             <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
             <meta name="robots" content="noindex, nofollow" />
             <meta name="color-scheme" content="dark light" />
+            <meta name="app-version" content={v.appVersion ?? "dev"} />
             <title>{`${props.title} · ${t.cms} · ${t.brand}`}</title>
             <script nonce={v.nonce}>{raw(MODE_SCRIPT)}</script>
             {v.tabIcons.map((l) => <link rel="icon" href={l.href} type={l.type} sizes={l.sizes} />)}
@@ -383,6 +402,8 @@ export function Shell(props: { v: View; title: string; children: Child }) {
                      unscheduled: t.content.unscheduled,
                      restored: t.history.restored,
                      failed: t.common.failed,
+                     retried: pluralTemplates(t.releases.retried, prefs.lang),
+                     vp: t.versionPrompt,
                   }).replace(/</g, "\\u003c"),
                )}
             </script>

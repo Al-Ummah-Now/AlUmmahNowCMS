@@ -15,6 +15,8 @@ import { Empty, isAdmin, withParam, type View } from "../ui/layout.tsx";
 import { deadSnapshots, type DeadSnapshot } from "../../lib/video-snapshots.ts";
 import { feedStatus, type FeedStatus } from "../../lib/feed/jobs.ts";
 import { deadLinks, type DeadCommunityLink } from "../../lib/scholars/community.ts";
+import type { ReleaseIndexJob } from "../../lib/release-notes/types.ts";
+import { ReleasesFailureBanner } from "./releases.tsx";
 
 interface Tile {
    entity: "pages" | "posts" | "curated_videos" | "nav_items";
@@ -115,7 +117,14 @@ function CommunityFlag({ v, dead }: { v: View; dead: DeadCommunityLink[] }) {
    );
 }
 
-export async function overviewScreen(v: View, data: Data, db?: D1Database, aiFailures: Parameters<typeof AiFailuresCard>[0]["failures"] = null, qaf: QafStatus | null = null) {
+export async function overviewScreen(
+   v: View,
+   data: Data,
+   db?: D1Database,
+   aiFailures: Parameters<typeof AiFailuresCard>[0]["failures"] = null,
+   qaf: QafStatus | null = null,
+   deadReleases: { items: ReleaseIndexJob[]; total: number } = { items: [], total: 0 },
+) {
    const { t } = v;
    const [dead, feed, community] = await Promise.all([
       db ? deadSnapshots(db).catch(() => ({ items: [], total: 0 })) : { items: [], total: 0 },
@@ -172,6 +181,7 @@ export async function overviewScreen(v: View, data: Data, db?: D1Database, aiFai
          <FeedFlag v={v} s={feed} />
          <VideoFlag v={v} dead={dead} />
          <CommunityFlag v={v} dead={community} />
+         <ReleasesFailureBanner v={v} dead={deadReleases} onOverview />
          <section class="hero" aria-labelledby="ov-h">
             <div class="hero-copy">
                <p class="muted" style="margin:0 0 6px;font-weight:600">{t.overview.greeting}{v.prefs.lang === "ar" ? "، " : ", "}{name}</p>

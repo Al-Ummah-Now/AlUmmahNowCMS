@@ -26,6 +26,8 @@ import { initLibrary } from "./library.ts";
 import { initPageType } from "./page-type.ts";
 import { initTranslationFlags } from "./translation-flags.ts";
 import { initGlossary } from "./glossary.ts";
+import { initReleases } from "./releases.ts";
+import { initVersionPrompt } from "./version-prompt.ts";
 
 initShell();
 initDigitInputs();
@@ -51,6 +53,8 @@ initLibrary();
 initPageType();
 initTranslationFlags();
 initGlossary();
+initReleases();
+initVersionPrompt();
 
 // Overview: requeue block videos the snapshot queue gave up on.
 for (const b of $$<HTMLButtonElement>("[data-retry-videos]")) {

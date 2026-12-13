@@ -53,9 +53,13 @@ import { libraryVideosScreen } from "./screens/videos-library.tsx";
 import { curatedPage } from "../lib/page-entries.ts";
 import { Shell, type View } from "./ui/layout.tsx";
 import { passkeySetupUrl, sessionPasskeyDeadline } from "../lib/passkeys.ts";
+import { buildVersion } from "../lib/build-version.ts";
+import { releasesApi } from "./releases-api.ts";
+import { releasesScreen } from "./screens/releases.tsx";
+import { deadReleaseJobs, listReleaseNotes, markReleasesSeen, recentReleaseJobs, releaseProductCounts, unreadReleaseCount } from "../lib/release-notes/store.ts";
 
 /** Paths the staff screens own (the session gate in src/index.ts uses this). */
-export const ADMIN_SCREENS = ["/admin/api", "/pages", "/posts", "/write", "/timeline", "/navigation", "/videos", "/site", "/library", "/people", "/deleted", "/ai-settings", "/scholars", "/featuring", "/glossary"];
+export const ADMIN_SCREENS = ["/admin/api", "/pages", "/posts", "/write", "/timeline", "/navigation", "/videos", "/site", "/library", "/people", "/deleted", "/ai-settings", "/scholars", "/featuring", "/glossary", "/releases"];
 export const isStaffScreen = (p: string) => p === "/" || ADMIN_SCREENS.some((x) => p === x || p.startsWith(`${x}/`));
 
 export async function buildView(c: Ctx, deps: Deps): Promise<View> {
@@ -87,6 +91,11 @@ export async function buildView(c: Ctx, deps: Deps): Promise<View> {
       passkey: passkeyBanner(user, cfg, url, prefs.lang),
       // Staff screens are never cached, so the variant is picked while rendering (the aun_street_variant cookie pins it for tests)
       streetVariant: pickStreetVariant(c.req.header("cookie")),
+      appVersion: buildVersion(c.env),
+      unreadReleases:
+         user.role === "admin" || user.role === "editor"
+            ? await unreadReleaseCount(c.env.DB, Number(user.id)).catch(() => 0)
+            : 0,
    };
 }
 
@@ -118,10 +127,14 @@ export function adminRoutes(deps: Deps): Hono<AppEnv> {
       // A staff writer's home is the posts list (Al Ummah Now's own posts)
       if (c.get("user")?.role === "staff_writer") return c.redirect("/posts", 302);
       const v = await buildView(c, deps);
-      const [failures, qaf] = v.user.role === "admin"
-         ? await Promise.all([flaggedFailures(c.env.DB).catch(() => null), qafStatus(c.env.DB).catch(() => null)])
-         : [null, null];
-      return render(c, v, v.t.overview.title, await overviewScreen(v, new Data(c, deps), c.env.DB, failures, qaf));
+      const [failures, qaf, deadReleases] = v.user.role === "admin"
+         ? await Promise.all([
+              flaggedFailures(c.env.DB).catch(() => null),
+              qafStatus(c.env.DB).catch(() => null),
+              deadReleaseJobs(c.env.DB).catch(() => ({ items: [], total: 0 })),
+           ])
+         : [null, null, { items: [], total: 0 }];
+      return render(c, v, v.t.overview.title, await overviewScreen(v, new Data(c, deps), c.env.DB, failures, qaf, deadReleases));
    });
 
    r.get("/write", async (c) => {
@@ -202,6 +215,7 @@ export function adminRoutes(deps: Deps): Hono<AppEnv> {
    r.route("/admin/api/trash", trashApi());
    r.route("/admin/api/translation-flags", translationFlagsApi(deps));
    r.route("/admin/api/glossary", glossaryApi());
+   r.route("/admin/api/releases", releasesApi(deps));
    r.route("/admin/api", mediaAltRoute(deps));
 
    const loc = (v: string | undefined, fallback: "en" | "ar") => (v === "en" || v === "ar" ? v : fallback);
@@ -269,6 +283,26 @@ export function adminRoutes(deps: Deps): Hono<AppEnv> {
       const v = await buildView(c, deps);
       if (v.user.role !== "admin") return render(c, v, v.t.common.adminOnly, <p class="notice">{v.t.common.adminOnly}</p>, 403);
       return render(c, v, v.t.aiSettings.title, await aiSettingsScreen(v, c.env));
+   });
+
+   r.get("/releases", async (c) => {
+      const v = await buildView(c, deps);
+      if (v.user.role === "writer" || v.user.role === "staff_writer") return render(c, v, v.t.common.notFound, <p class="notice">{v.t.common.notFound}</p>, 404);
+      const productRaw = c.req.query("product");
+      const product = productRaw === "www" || productRaw === "cms" ? productRaw : "all";
+      const q = (c.req.query("q") ?? "").trim().slice(0, 120);
+      const userId = Number(c.get("user").id);
+      const admin = v.user.role === "admin";
+      const [seen, items, counts, dead, jobs] = await Promise.all([
+         Number.isFinite(userId) ? markReleasesSeen(c.env.DB, userId).catch(() => ({ previousLastSeenAt: null })) : Promise.resolve({ previousLastSeenAt: null }),
+         listReleaseNotes(c.env.DB, { product, q }),
+         releaseProductCounts(c.env.DB),
+         admin ? deadReleaseJobs(c.env.DB) : Promise.resolve({ items: [], total: 0 }),
+         admin ? recentReleaseJobs(c.env.DB, 30) : Promise.resolve([]),
+      ]);
+      // The user is viewing Release notes now, so clear the nav badge on this response.
+      v.unreadReleases = 0;
+      return render(c, v, v.t.releases.title, releasesScreen(v, { items, counts, product, q, previousLastSeenAt: seen.previousLastSeenAt, dead, jobs }));
    });
 
    // Scholars (docs/SCHOLARS.md): a writer's own profile; staff list and edit every profile.

@@ -173,7 +173,14 @@ jobs:
 
       # One bundle per env (vars differ, code does not); the same files go to stage and production.
       - name: Bundle (wrangler deploy --dry-run)
-        run: npm run build:dry
+        env:
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          APP_VER="${TAG:-${RELEASE_SHA::7}}"
+          DEF="__APP_VERSION__:\"${APP_VER}\""
+          npx wrangler deploy --dry-run --env= --outdir dist/production --define "$DEF"
+          npx wrangler deploy --dry-run --env stage --outdir dist/stage --define "$DEF"
+          npx wrangler deploy --dry-run --env qa --outdir dist/qa --define "$DEF"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -414,3 +421,35 @@ jobs:
           { echo '### Rollback dry run'; echo '```'; cat rollback-dry-run.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           if grep -q '"firstDeploy": true' release-result.json; then exit 0; fi
           exit "$status"
+
+  # AUN-RELEASE-NOTES §1: publish release-notes.json and readable markdown on the tag's GitHub
+  # release only after production has succeeded (never on stage-only runs or failed promotes).
+  publish-release-notes:
+    name: Publish release notes
+    needs: [resolve, production]
+    if: needs.resolve.outputs.production == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-result
+
+      - name: Generate and publish release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: node --experimental-strip-types --no-warnings scripts/release/publish-release-notes.ts publish --tag "$TAG" --result release-result.json

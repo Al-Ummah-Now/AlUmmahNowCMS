@@ -18,13 +18,17 @@ on:
         description: Why (shown in the Cloudflare deployment history)
         type: string
         default: rollback from GitHub Actions
+      tag:
+        description: Release tag to mark rolled back (optional; defaults to latest production release)
+        type: string
+        required: false
       dry_run:
         description: Dry run (resolve and print the target, move no traffic)
         type: boolean
         default: false
 
 permissions:
-  contents: read
+  contents: write
 
 # Never run alongside a release (it would race the promote).
 concurrency:
@@ -60,3 +64,18 @@ jobs:
           if [ -n "$VERSION" ]; then args+=(--to "$VERSION"); fi
           if [ "$DRY_RUN" = true ]; then args+=(--dry-run); fi
           node --experimental-strip-types --no-warnings scripts/release/rollback.ts "${args[@]}"
+
+      # AUN-RELEASE-NOTES §1: mark the GitHub release and release-notes.json as rolled back.
+      - name: Mark release as rolled back
+        if: success() && inputs.environment == 'production' && !inputs.dry_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          VERSION: ${{ inputs.version }}
+          REASON: ${{ inputs.reason }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          args=(rollback --reason "$REASON" --actor "$GITHUB_ACTOR" --run-url "$RUN_URL")
+          if [ -n "$TAG" ]; then args+=(--tag "$TAG"); fi
+          if [ -n "$VERSION" ]; then args+=(--target-version "$VERSION"); fi
+          node --experimental-strip-types --no-warnings scripts/release/publish-release-notes.ts "${args[@]}"
