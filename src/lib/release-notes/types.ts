@@ -141,6 +141,20 @@ export function defaultProductForRepo(repo: IndexedRepo): ReleaseProduct {
    return repo === "AlUmmahNowUI" ? "www" : "cms";
 }
 
+export type IndexErrorCode = "server_error" | "rate_limited" | "timeout" | "network" | "invalid_asset" | "unknown";
+
+/** Classify a raw indexer error into a safe, localizable error code (raw text stays inside Logs). */
+export function classifyIndexError(raw: string | null | undefined): IndexErrorCode {
+   const s = (raw ?? "").trim();
+   if (!s) return "unknown";
+   if (/HTTP\s*5\d\d/i.test(s)) return "server_error";
+   if (/HTTP\s*(?:429|403)/i.test(s)) return "rate_limited";
+   if (/abort|timeout|timed out/i.test(s)) return "timeout";
+   if (/invalid release-notes\.json|not valid json|exceeded \d+ bytes|schema/i.test(s)) return "invalid_asset";
+   if (/network|fetch failed|econn|dns|enotfound/i.test(s)) return "network";
+   return "unknown";
+}
+
 export function repoUrl(repo: IndexedRepo): string {
    return `https://github.com/Al-Ummah-Now/${repo}`;
 }

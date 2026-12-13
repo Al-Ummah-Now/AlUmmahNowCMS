@@ -10,7 +10,7 @@
  */
 import { formatNumber } from "../../lib/format.ts";
 import { pluralTemplates } from "../../lib/format.ts";
-import type { ReleaseIndexJob, ReleaseNoteRecord, ReleaseProduct } from "../../lib/release-notes/types.ts";
+import { classifyIndexError, defaultProductForRepo, type ReleaseIndexJob, type ReleaseNoteRecord, type ReleaseProduct } from "../../lib/release-notes/types.ts";
 import { Icon } from "../ui/icons.tsx";
 import { Empty, isAdmin, PageHead, type View } from "../ui/layout.tsx";
 import { I18nScript, LocalTime } from "../ui/parts.tsx";
@@ -44,30 +44,46 @@ function productLabel(v: View, product: ReleaseProduct): string {
    return product === "www" ? v.t.releases.productWww : v.t.releases.productCms;
 }
 
+function jobReason(v: View, rawError: string | null): string {
+   const code = classifyIndexError(rawError);
+   return v.t.releases.errorReasons[code] ?? v.t.releases.errorReasons.unknown;
+}
+
 /** Failed/dead release-index jobs banner (used on both Overview and /releases). */
 export function ReleasesFailureBanner(props: { v: View; dead: { items: ReleaseIndexJob[]; total: number }; onOverview?: boolean }) {
    const { v, dead } = props;
    if (!isAdmin(v) || dead.total === 0) return null;
    const r = v.t.releases;
+   const lang = v.prefs.lang;
    return (
       <section class="notice bad" role="alert" aria-labelledby="rn-flag-h" style="margin-block-end:20px;display:grid;gap:10px" data-releases-flag>
          <div style="display:flex;gap:10px;align-items:flex-start">
             <Icon name="alert" />
-            <div>
+            <div style="flex:1;min-width:0">
                <h2 id="rn-flag-h" style="margin:0;font-size:16px">
                   {r.flagTitle(dead.total)}
                </h2>
                <p style="margin:4px 0 0">{r.flagBody}</p>
-               <ul style="margin:8px 0 0;padding-inline-start:18px;display:grid;gap:4px">
+               <ul class="rn-fail-list">
                   {dead.items.slice(0, 5).map((j) => (
-                     <li dir="ltr" style="text-align:start">
-                        <span>{j.repo} {j.tag === "__feed__" ? "feed" : j.tag}</span>
-                        {j.last_error ? (
-                           <>
-                              {" — "}
-                              <code>{j.last_error}</code>
-                           </>
-                        ) : null}
+                     <li class="rn-fail-item">
+                        <div class="rn-fail-head">
+                           <span class="rn-prod">{productLabel(v, defaultProductForRepo(j.repo))}</span>
+                           {j.tag === "__feed__" ? (
+                              <span class="badge draft">{r.jobFeed}</span>
+                           ) : (
+                              <span class="rn-tag rn-tag--sm" dir="ltr">
+                                 {j.tag}
+                              </span>
+                           )}
+                        </div>
+                        <p class="rn-fail-reason">{jobReason(v, j.last_error)}</p>
+                        <div class="rn-fail-meta muted">
+                           <span>
+                              {r.jobAttempts}: {formatNumber(j.attempts, lang)}/{formatNumber(j.max_attempts, lang)}
+                           </span>
+                           <span>{r.retryManual}</span>
+                        </div>
                      </li>
                   ))}
                </ul>
@@ -94,7 +110,6 @@ function ReleaseCard(props: { v: View; item: ReleaseNoteRecord; anchorId: string
    const summary = lang === "ar" ? item.summary_ar : item.summary_en;
    const missing = item.summary_missing || !summary.trim();
    const admin = isAdmin(v);
-   const repoDisplay = r.repoLabel[item.repo] ?? item.repo;
 
    return (
       <li class="card rn-card" id={anchorId} data-tag={item.tag} data-release-id={String(item.id)} data-product={item.product}>
@@ -113,25 +128,28 @@ function ReleaseCard(props: { v: View; item: ReleaseNoteRecord; anchorId: string
                {isNew ? <span class="rn-new">{r.newBadge}</span> : null}
             </div>
             <div class="rn-meta-end">
-               <span class="muted">{repoDisplay}</span>
                <LocalTime iso={item.published_at} lang={lang} />
             </div>
          </div>
 
          {item.status === "rolled-back" ? (
-            <div class="notice bad" role="note" style="margin:0;align-items:center">
-               <Icon name="alert" size={18} />
-               <div style="flex:1">
-                  <strong>{r.rollbackNotice}</strong>
-                  {item.rollback_reason ? (
-                     <>
-                        {" "}
-                        <span>{r.rollbackReason}</span> <span dir="auto">{item.rollback_reason}</span>
-                     </>
-                  ) : null}
+            <div class="notice bad rn-callout" role="note">
+               <div class="rn-callout-main">
+                  <Icon name="alert" size={18} />
+                  <div class="rn-callout-body">
+                     <strong>{r.rollbackNotice}</strong>
+                     {item.rollback_reason ? (
+                        <div class="rn-rollback-reason">
+                           <span class="rn-rollback-label">{r.rollbackReason}</span>
+                           <span class="rn-ltr-line" dir="ltr" lang="en">
+                              {item.rollback_reason}
+                           </span>
+                        </div>
+                     ) : null}
+                  </div>
                </div>
                {item.rollback_url ? (
-                  <a class="btn ghost sm" href={item.rollback_url} target="_blank" rel="noopener noreferrer">
+                  <a class="btn ghost sm rn-callout-action" href={item.rollback_url} target="_blank" rel="noopener noreferrer">
                      {r.rollbackRun} <Icon name="external" size={14} class="flip" />
                   </a>
                ) : null}
@@ -139,18 +157,20 @@ function ReleaseCard(props: { v: View; item: ReleaseNoteRecord; anchorId: string
          ) : null}
 
          {missing ? (
-            <div class="notice" role="note" style="margin:0;align-items:center" data-summary-missing>
-               <Icon name="info" size={18} />
-               <div style="flex:1">
-                  <strong>{r.summaryMissing}</strong>
-                  <p style="margin:4px 0 0" class="muted">
-                     {r.summaryMissingHelp}
-                  </p>
+            <div class="notice rn-callout" role="note" data-summary-missing>
+               <div class="rn-callout-main">
+                  <Icon name="info" size={18} />
+                  <div class="rn-callout-body">
+                     <strong>{r.summaryMissing}</strong>
+                     <p style="margin:4px 0 0" class="muted">
+                        {r.summaryMissingHelp}
+                     </p>
+                  </div>
                </div>
                {admin ? (
                   <button
                      type="button"
-                     class="btn sm"
+                     class="btn sm rn-callout-action"
                      data-rn-edit={String(item.id)}
                      data-rn-payload={JSON.stringify({
                         id: item.id,
@@ -304,8 +324,14 @@ function JobsPanel(props: { v: View; jobs: ReleaseIndexJob[]; openByDefault: boo
                   <li class="rn-job" data-job-id={j.id} data-job-status={j.status}>
                      <div class="rn-job-head">
                         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
-                           <strong dir="ltr">{j.repo}</strong>
-                           <code dir="ltr">{j.tag === "__feed__" ? "releases.atom" : j.tag}</code>
+                           <span class="rn-prod">{productLabel(v, defaultProductForRepo(j.repo))}</span>
+                           {j.tag === "__feed__" ? (
+                              <span class="badge draft">{r.jobFeed}</span>
+                           ) : (
+                              <span class="rn-tag rn-tag--sm" dir="ltr">
+                                 {j.tag}
+                              </span>
+                           )}
                            <span class="badge draft">{r.jobKind[j.kind] ?? j.kind}</span>
                            <span class={`rn-status ${j.status === "done" ? "live" : j.status === "dead" ? "rolled-back" : "superseded"}`}>
                               {r.jobStatus[j.status] ?? j.status}
@@ -324,16 +350,37 @@ function JobsPanel(props: { v: View; jobs: ReleaseIndexJob[]; openByDefault: boo
                         </div>
                      </div>
                      {j.last_error ? (
-                        <p style="margin:0;color:var(--fanous-c-form-error);font-size:13px" dir="ltr">
-                           {j.last_error}
-                        </p>
+                        <div class="rn-job-err">
+                           <p class="rn-job-err-reason">{jobReason(v, j.last_error)}</p>
+                           {j.status === "dead" ? (
+                              <p class="rn-job-err-meta muted">{r.retryManual}</p>
+                           ) : j.status === "retrying" ? (
+                              <p class="rn-job-err-meta muted">
+                                 {j.next_attempt_at ? (
+                                    <>
+                                       {r.retryAutoAt} <LocalTime iso={j.next_attempt_at} lang={lang} />
+                                    </>
+                                 ) : (
+                                    r.retryAutoSoon
+                                 )}
+                              </p>
+                           ) : null}
+                        </div>
                      ) : null}
-                     {j.logs.length ? (
+                     {j.logs.length || j.last_error ? (
                         <details>
                            <summary style="cursor:pointer;font-size:13px;font-weight:600" class="muted">
                               {r.jobLogs} ({formatNumber(j.logs.length, lang)})
                            </summary>
                            <div class="rn-job-logs" dir="ltr" lang="en">
+                              <div class="muted">
+                                 Repository: {j.repo} | Tag: {j.tag}
+                              </div>
+                              {j.last_error ? (
+                                 <div style="color:var(--fanous-c-form-error)">
+                                    <strong>ERROR</strong> {j.last_error}
+                                 </div>
+                              ) : null}
                               {j.logs.map((entry) => (
                                  <div>
                                     <span class="muted">[{entry.at}]</span> <strong>{entry.level.toUpperCase()}</strong> {entry.msg}

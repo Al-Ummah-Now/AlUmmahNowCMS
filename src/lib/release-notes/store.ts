@@ -239,7 +239,7 @@ export async function listReleaseNotes(
    }
    const q = (opts.q ?? "").trim();
    if (q) {
-      const like = `%${q.replace(/[%_]/g, "\\$&")}%`;
+      const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
       binds.push(like);
       const p = `?${binds.length}`;
       where.push(`(tag LIKE ${p} ESCAPE '\\' OR repo LIKE ${p} ESCAPE '\\' OR summary_en LIKE ${p} ESCAPE '\\' OR summary_ar LIKE ${p} ESCAPE '\\' OR highlights_json LIKE ${p} ESCAPE '\\' OR technical_json LIKE ${p} ESCAPE '\\')`);
