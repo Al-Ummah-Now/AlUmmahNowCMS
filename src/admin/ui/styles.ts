@@ -181,7 +181,8 @@ html[lang=ar] .field>label,html[lang=ar] .label{font-size:var(--fanous-type-arab
 .select{appearance:none;padding-inline-end:40px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 [dir=rtl] .select{background-position:15px 50%,20px 50%}
 .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.stack{display:grid;gap:18px}
+/* The column never grows past its box: a grid's own column takes the width of a one-line title. */
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .switch{display:inline-flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-weight:600}
 .switch input{appearance:none;position:relative;width:44px;height:26px;margin:0;border-radius:13px;background:var(--fanous-c-form-switch-off);cursor:pointer;transition:background var(--fanous-duration-fast);flex:none}
 .switch input::after{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--fanous-c-form-switch-thumb);box-shadow:0 1px 3px rgb(0 0 0/.3);transition:inset-inline-start var(--fanous-duration-fast) var(--fanous-easing-standard)}
@@ -411,6 +412,11 @@ html[lang=ar] .diff,.diff[lang=ar]{font-family:var(--fanous-font-arabic);font-si
 .tl-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start;margin-block-start:16px}
 .tl-h{display:flex;align-items:center;gap:8px;margin:0;font-size:18px}
 .tl-list{position:relative}
+/* The buttons are a row under the title, before the fields: beside them they left the fields no room. */
+@media(min-width:1001px){.tl-row{grid-template-columns:auto 200px minmax(0,1fr)}}
+.tl-row .vend{grid-column:auto;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center}
+.tl-row .li-title{white-space:normal;overflow-wrap:anywhere}
+.tl-row .row2{align-items:start}
 .tl-list::before{content:"";position:absolute;inset-block:18px;inset-inline-start:22px;width:2px;border-radius:2px;background:linear-gradient(to bottom,color-mix(in srgb,var(--fanous-color-primary) 55%,transparent),color-mix(in srgb,var(--fanous-color-primary) 8%,transparent))}
 .tl-dot{position:relative;z-index:1;width:12px;height:12px;margin:12px 3px 0;border-radius:50%;background:var(--fanous-color-primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--fanous-color-primary) 22%,transparent)}
 .tl-remove{--b-fg:var(--fanous-color-error-text)!important}

@@ -27,7 +27,7 @@ function kindLabel(v: View, e: AdminEntry): string {
    return e.type === "post" ? (e.kind === "cards" ? t.kindCards : t.kindPost) : e.kind === "playlist" ? t.kindPlaylist : e.kind === "channel" ? t.kindChannel : t.kindVideo;
 }
 
-/** Date input value (YYYY-MM-DD, UTC) of an ISO date. */
+/** Date input value (YYYY-MM-DD, UTC) of an ISO date; the client rewrites it in the reader's zone, like the time beside it. */
 const dateInput = (iso: string) => iso.slice(0, 10);
 
 function Entry(props: { v: View; e: AdminEntry; pinned: boolean; videosWebUrl: string; index: number; home: boolean; lang: "en" | "ar" }) {
@@ -81,11 +81,32 @@ function Entry(props: { v: View; e: AdminEntry; pinned: boolean; videosWebUrl: s
                   ) : null}
                </div>
             </div>
+            <div class="vend">
+               {pinned ? (
+                  <span class="row-tools">
+                     <button type="button" class="btn ghost sm icon-only" data-move="up" aria-label={`${v.t.common.moveUp}: ${label}`} title={v.t.common.moveUp}>
+                        <Icon name="up" size={18} />
+                     </button>
+                     <button type="button" class="btn ghost sm icon-only" data-move="down" aria-label={`${v.t.common.moveDown}: ${label}`} title={v.t.common.moveDown}>
+                        <Icon name="down" size={18} />
+                     </button>
+                  </span>
+               ) : null}
+               <button type="button" class="btn sm" data-pin={pinned ? "0" : "1"} aria-label={`${pinned ? t.unpin : t.pin}: ${label}`}>
+                  <Icon name="pin" size={16} /> {pinned ? t.unpin : t.pin}
+               </button>
+               <button type="button" class="btn sm" data-hide={e.hidden ? "0" : "1"} aria-pressed={e.hidden ? "true" : "false"} aria-label={`${e.hidden ? t.show : t.hide}: ${label}`}>
+                  <Icon name={e.hidden ? "eye" : "eyeOff"} size={16} /> {e.hidden ? t.show : t.hide}
+               </button>
+               <button type="button" class="btn ghost sm tl-remove" data-remove={e.type} aria-label={`${t.remove}: ${label}`}>
+                  <Icon name="x" size={16} /> {t.remove}
+               </button>
+            </div>
             {e.type === "video" ? (
                <div class="row2" style="gap:12px">
                   <div class="field">
                      <label for={`td-${e.key}`}>{t.date}</label>
-                     <input id={`td-${e.key}`} class="input" type="date" data-entry-field="entry_date" value={dateInput(e.date)} required aria-describedby={`tdh-${e.key}`} />
+                     <input id={`td-${e.key}`} class="input" type="date" data-entry-field="entry_date" value={dateInput(e.date)} data-iso={e.date} required aria-describedby={`tdh-${e.key}`} />
                      <p class="help" id={`tdh-${e.key}`}>
                         {t.dateHelp}
                      </p>
@@ -119,27 +140,6 @@ function Entry(props: { v: View; e: AdminEntry; pinned: boolean; videosWebUrl: s
                   </div>
                </div>
             ) : null}
-         </div>
-         <div class="vend">
-            {pinned ? (
-               <span class="row-tools">
-                  <button type="button" class="btn ghost sm icon-only" data-move="up" aria-label={`${v.t.common.moveUp}: ${label}`} title={v.t.common.moveUp}>
-                     <Icon name="up" size={18} />
-                  </button>
-                  <button type="button" class="btn ghost sm icon-only" data-move="down" aria-label={`${v.t.common.moveDown}: ${label}`} title={v.t.common.moveDown}>
-                     <Icon name="down" size={18} />
-                  </button>
-               </span>
-            ) : null}
-            <button type="button" class="btn sm" data-pin={pinned ? "0" : "1"} aria-label={`${pinned ? t.unpin : t.pin}: ${label}`}>
-               <Icon name="pin" size={16} /> {pinned ? t.unpin : t.pin}
-            </button>
-            <button type="button" class="btn sm" data-hide={e.hidden ? "0" : "1"} aria-pressed={e.hidden ? "true" : "false"} aria-label={`${e.hidden ? t.show : t.hide}: ${label}`}>
-               <Icon name={e.hidden ? "eye" : "eyeOff"} size={16} /> {e.hidden ? t.show : t.hide}
-            </button>
-            <button type="button" class="btn ghost sm tl-remove" data-remove={e.type} aria-label={`${t.remove}: ${label}`}>
-               <Icon name="x" size={16} /> {t.remove}
-            </button>
          </div>
       </li>
    );
