@@ -148,6 +148,20 @@ test.describe("home timeline", () => {
       await expect.poll(async () => (await api("GET", "/admin/api/timeline/status")).json?.data, { timeout: 30_000 }).toMatchObject({ pending: 0 });
       await page.goto(`/timeline?locale=en`);
       await expect(row(page, body.data.key).getByLabel("Timeline date")).toHaveValue("2001-02-03");
+
+      // A long title in either script wraps: nothing in the row covers its buttons or runs out of it (owner report 2026-12-22).
+      for (const width of [1440, 1100, 390]) {
+         await page.setViewportSize({ width, height: 900 });
+         const out = await row(page, body.data.key).evaluate((li) => {
+            li.querySelector(".li-title")!.textContent = "هل يستحق التاريخ الإسلامي أن نثق به، وأسئلة أخرى | محمد إلهامي | 100 سؤال في التاريخ ".repeat(3);
+            const box = li.getBoundingClientRect();
+            const title = li.querySelector(".li-title")!.getBoundingClientRect();
+            const parts = [...li.querySelectorAll("input, select, button, .li-title, .li-meta")].map((e) => ({ what: e.className || e.tagName, r: e.getBoundingClientRect() }));
+            const hits = (r: { left: number; right: number; top: number; bottom: number }) => r.left < title.right && r.right > title.left && r.top < title.bottom - 1 && r.bottom > title.top + 1;
+            return parts.filter(({ what, r }) => r.left < box.left - 1 || r.right > box.right + 1 || (what !== "li-title" && hits(r))).map((x) => x.what);
+         });
+         expect(out, `at ${width}px`).toEqual([]);
+      }
    });
 
    for (const [lang, mode] of [

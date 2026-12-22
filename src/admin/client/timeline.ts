@@ -7,6 +7,7 @@
 import { $, $$, api, ApiError, el, strings, toast, pageNum } from "./dom.ts";
 import { askConfirm } from "./dialogs.ts";
 import { openPicker } from "./picker.ts";
+import { toLocalInput } from "./time.ts";
 import { initLocalizedPairs, num, pairValues, translateInto, validatePair } from "./localized-pair.ts";
 
 interface S {
@@ -82,6 +83,12 @@ export function initTimeline(): void {
          btn.disabled = false;
       }
    });
+
+   // The same day as the time shown in the row: the server only knows the UTC one.
+   for (const input of $$<HTMLInputElement>('input[data-entry-field="entry_date"][data-iso]', root)) {
+      const d = new Date(input.dataset.iso!);
+      if (!Number.isNaN(d.getTime())) input.value = toLocalInput(d).slice(0, 10);
+   }
 
    // Video entry fields: saved on change.
    root.addEventListener("change", async (ev) => {
