@@ -58,8 +58,8 @@ export function checkWranglerConfig(config: WranglerConfig): string[] {
       if (routes.length !== 1 || routes[0].pattern !== host || routes[0].custom_domain !== true) {
          errors.push(`${where}: routes must be exactly [{ pattern: "${host}", custom_domain: true }]`);
       }
-      // The street tiles (public/fanous/street, scripts/sync-fanous.ts) are static assets served before the Worker
-      if (c.assets?.directory !== "./public" || c.assets.run_worker_first) errors.push(`${where}: assets must be { directory: "./public" } (the street tiles), served before the Worker`);
+      // The street tiles, icons and header fonts (public/, scripts/sync-fanous.ts) are static assets served before the Worker
+      if (c.assets?.directory !== "./public" || c.assets.run_worker_first) errors.push(`${where}: assets must be { directory: "./public" } (street tiles, icons, fonts), served before the Worker`);
       const v = c.vars ?? {};
       if (v.PUBLIC_URL !== want.url) errors.push(`${where}: PUBLIC_URL ${v.PUBLIC_URL} ≠ ${want.url}`);
       if (v.AUTH_ISSUER !== want.authIssuer) errors.push(`${where}: AUTH_ISSUER ${v.AUTH_ISSUER} ≠ ${want.authIssuer}`);
