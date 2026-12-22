@@ -32,7 +32,8 @@ jobs:
   e2e:
     name: Playwright vs QA
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ inputs.gallery && 60 || 25 }}
+    # Six projects one after another take about half an hour, two take about ten minutes
+    timeout-minutes: ${{ inputs.gallery && 60 || inputs.browsers == 'all' && 50 || 25 }}
     steps:
       - uses: actions/checkout@v6
 
