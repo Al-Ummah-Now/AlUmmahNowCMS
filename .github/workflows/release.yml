@@ -263,6 +263,12 @@ jobs:
           SEED_PASSWORD: ${{ secrets.STAGE_SEED_PASSWORD }}
         run: npx playwright test
 
+      - name: No secrets in what is uploaded
+        if: always()
+        env:
+          SEED_PASSWORD: ${{ secrets.STAGE_SEED_PASSWORD }}
+        run: python3 scripts/scan-artifacts-for-secrets.py --env SEED_PASSWORD --remove e2e-artifacts
+
       # Screenshots and the release result only: Playwright traces and reports of the signed-in
       # suite hold session cookies, so they are never uploaded (trace is off in CI anyway).
       - uses: actions/upload-artifact@v4

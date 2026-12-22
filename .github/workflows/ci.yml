@@ -81,6 +81,10 @@ jobs:
       - name: E2E (desktop + phone, en/ar, light/dark, axe; Arabic numerals in WebKit)
         run: npx playwright test -c playwright.local.config.ts
 
+      - name: No secrets in what is uploaded
+        if: always()
+        run: python3 scripts/scan-artifacts-for-secrets.py --self-test && python3 scripts/scan-artifacts-for-secrets.py --remove e2e-artifacts playwright-report-local
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
