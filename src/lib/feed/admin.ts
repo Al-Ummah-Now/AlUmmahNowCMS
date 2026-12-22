@@ -1,8 +1,12 @@
 /**
  * The Timeline screen's data (src/admin/screens/timeline.tsx): what is on the home timeline for
- * staff, including what readers don't see yet (hidden entries, scheduled posts), and the changes
- * editors make. Every change is logged (timeline_changes: who, when, before → after) and marks the
- * item dirty for the KV build (src/lib/feed/jobs.ts).
+ * staff, including what readers don't see yet (drafts, scheduled posts), and the changes editors
+ * make. Every change is logged (timeline_changes: who, when, before → after) and marks the item
+ * dirty for the KV build (src/lib/feed/jobs.ts).
+ *
+ * An entry has two states, like a post: a DRAFT (hidden = 1, not on the site) or published
+ * (hidden = 0). Adding makes a draft, Publish (setHidden false) puts it on the site, Hide takes it
+ * back to the drafts. A video joins the public Videos page (addToLibrary) when it is published.
  */
 import { trimSlash, type Env } from "../../env.ts";
 import { stableImageUrl } from "../stable-thumb.ts";
@@ -56,6 +60,8 @@ const POSTS = `FROM posts p LEFT JOIN timeline_entries te ON te.kind = 'post' AN
    WHERE p.locale = ?1 AND p.status = 'published' AND coalesce(p.show_on_timeline, 1) NOT IN (0, '0', 'false') AND ${mainSiteSql("p")}`;
 const VIDEOS = `FROM timeline_entries te LEFT JOIN video_snapshots vs ON vs.kind = te.video_kind AND vs.ref_id = te.ref_id
    WHERE te.kind = 'video' AND (te.locale = ?1 OR te.locale = 'all')`;
+/** Drafts (true) or entries on the site (false). */
+const DRAFT = (on: boolean) => `coalesce(te.hidden, 0) ${on ? "<>" : "="} 0`;
 const PDATE = "coalesce(p.published_at, p.created_at)";
 const VDATE = "coalesce(te.entry_date, te.created_at)";
 
@@ -114,25 +120,45 @@ export function videoEntry(r: Row, videosWebUrl: string, l?: "en" | "ar"): Admin
    };
 }
 
-const POST_COLS = `p.id, p.title, p.slug, p.locale, p.kind, p.publish_at, ${PDATE} AS d, te.hidden, te.pin_rank,
+const POST_COLS = `p.id, p.title, p.slug, p.locale, p.kind, p.publish_at, ${PDATE} AS d, te.hidden, te.pin_rank, te.updated_at,
    (SELECT m.path FROM media m WHERE m.reference = 'posts.cover' AND m.entity_id = CAST(p.id AS TEXT) ORDER BY m.id DESC LIMIT 1) AS cover_path`;
 
-/** Pinned entries (all, in pin order) and one page of the rest, newest first, by cursor. */
-export async function adminTimeline(env: Env, l: "en" | "ar", before: string | null, size = 30, missingOnly = false): Promise<{ pinned: AdminEntry[]; items: AdminEntry[]; next: string | null }> {
+export interface AdminList {
+   /** Not on the site, the last changed first (first page only): never paged, so none is lost by its date. */
+   drafts: AdminEntry[];
+   /** On the site: pinned (all, in pin order). */
+   pinned: AdminEntry[];
+   /** On the site: one page of the rest, newest first. */
+   items: AdminEntry[];
+   next: string | null;
+}
+
+/** The last changed draft first: what was just added or hidden is on top. */
+export const draftsFirst = (rows: { e: AdminEntry; at: unknown }[]) => rows.sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")) || b.e.key.localeCompare(a.e.key)).map((r) => r.e);
+
+/** Drafts, pinned entries and one page of the rest, newest first, by cursor. */
+export async function adminTimeline(env: Env, l: "en" | "ar", before: string | null, size = 30, missingOnly = false): Promise<AdminList> {
    if (missingOnly) return missingTimeline(env, l);
    const now = Date.now();
    const videosWebUrl = trimSlash(env.VIDEOS_WEB_URL);
    const c = parseCursor(before);
    const cIso = c ? new Date(c.ms).toISOString() : null;
-   const [pp, pv, up, uv] = await Promise.all([
-      env.DB.prepare(`SELECT ${POST_COLS} ${POSTS} AND te.pin_rank IS NOT NULL`).bind(l).all<Row>(),
-      env.DB.prepare(`SELECT te.*, ${VDATE} AS d, vs.snapshot ${VIDEOS} AND te.pin_rank IS NOT NULL`).bind(l).all<Row>(),
-      env.DB.prepare(`SELECT ${POST_COLS} ${POSTS} AND te.pin_rank IS NULL${cIso ? ` AND ${PDATE} <= ?2` : ""} ORDER BY ${PDATE} DESC, p.id DESC LIMIT ${size + 50}`)
+   const none = Promise.resolve({ results: [] as Row[] });
+   const [pp, pv, up, uv, dp, dv] = await Promise.all([
+      env.DB.prepare(`SELECT ${POST_COLS} ${POSTS} AND ${DRAFT(false)} AND te.pin_rank IS NOT NULL`).bind(l).all<Row>(),
+      env.DB.prepare(`SELECT te.*, ${VDATE} AS d, vs.snapshot ${VIDEOS} AND ${DRAFT(false)} AND te.pin_rank IS NOT NULL`).bind(l).all<Row>(),
+      env.DB.prepare(`SELECT ${POST_COLS} ${POSTS} AND ${DRAFT(false)} AND te.pin_rank IS NULL${cIso ? ` AND ${PDATE} <= ?2` : ""} ORDER BY ${PDATE} DESC, p.id DESC LIMIT ${size + 50}`)
          .bind(l, ...(cIso ? [cIso] : []))
          .all<Row>(),
-      env.DB.prepare(`SELECT te.*, ${VDATE} AS d, vs.snapshot ${VIDEOS} AND te.pin_rank IS NULL${cIso ? ` AND ${VDATE} <= ?2` : ""} ORDER BY ${VDATE} DESC, te.id DESC LIMIT ${size + 50}`)
+      env.DB.prepare(`SELECT te.*, ${VDATE} AS d, vs.snapshot ${VIDEOS} AND ${DRAFT(false)} AND te.pin_rank IS NULL${cIso ? ` AND ${VDATE} <= ?2` : ""} ORDER BY ${VDATE} DESC, te.id DESC LIMIT ${size + 50}`)
          .bind(l, ...(cIso ? [cIso] : []))
          .all<Row>(),
+      c ? none : env.DB.prepare(`SELECT ${POST_COLS} ${POSTS} AND ${DRAFT(true)}`).bind(l).all<Row>(),
+      c ? none : env.DB.prepare(`SELECT te.*, ${VDATE} AS d, vs.snapshot ${VIDEOS} AND ${DRAFT(true)}`).bind(l).all<Row>(),
+   ]);
+   const drafts = draftsFirst([
+      ...dp.results.map((r) => ({ e: postEntry(r, now), at: r.updated_at })),
+      ...dv.results.map((r) => ({ e: videoEntry(r, videosWebUrl, l), at: r.updated_at })),
    ]);
    const pinned = [...pp.results.map((r) => postEntry(r, now)), ...pv.results.map((r) => videoEntry(r, videosWebUrl, l))].sort((a, b) => (a.pinRank ?? 0) - (b.pinRank ?? 0) || a.key.localeCompare(b.key));
    const sorted = [...up.results.map((r) => postEntry(r, now)), ...uv.results.map((r) => videoEntry(r, videosWebUrl, l))]
@@ -140,18 +166,19 @@ export async function adminTimeline(env: Env, l: "en" | "ar", before: string | n
       .sort((a, b) => compareSort(Date.parse(a.date), a.key, Date.parse(b.date), b.key));
    const items = sorted.slice(0, size);
    const last = items[items.length - 1];
-   return { pinned, items, next: sorted.length > size && last ? `${Date.parse(last.date)}-${last.key}` : null };
+   return { drafts, pinned, items, next: sorted.length > size && last ? `${Date.parse(last.date)}-${last.key}` : null };
 }
 
 /** The "Missing a language" filter: video entries shown in both languages whose title pair is half set. */
 export const MISSING_SQL = `te.locale = 'all' AND (coalesce(trim(te.title_override), '') <> '') <> (coalesce(trim(te.title_override_ar), '') <> '')`;
 
-async function missingTimeline(env: Env, l: "en" | "ar"): Promise<{ pinned: AdminEntry[]; items: AdminEntry[]; next: string | null }> {
+async function missingTimeline(env: Env, l: "en" | "ar"): Promise<AdminList> {
    const videosWebUrl = trimSlash(env.VIDEOS_WEB_URL);
    const { results } = await env.DB.prepare(`SELECT te.*, ${VDATE} AS d, vs.snapshot ${VIDEOS} AND ${MISSING_SQL} ORDER BY ${VDATE} DESC, te.id DESC LIMIT 200`)
       .bind(l)
       .all<Row>();
-   return { pinned: [], items: results.map((r) => videoEntry(r, videosWebUrl, l)), next: null };
+   const all = results.map((r) => videoEntry(r, videosWebUrl, l));
+   return { drafts: all.filter((e) => e.hidden), pinned: [], items: all.filter((e) => !e.hidden), next: null };
 }
 
 /** How many entries the "Missing a language" filter has (the toolbar shows it). */
@@ -266,7 +293,7 @@ const parseKey = (key: string): { type: "p" | "v"; id: number } => {
 };
 
 async function postRow(env: Env, id: number): Promise<Row> {
-   const row = await env.DB.prepare("SELECT id, locale, status FROM posts WHERE id = ?1").bind(id).first<Row>();
+   const row = await env.DB.prepare("SELECT id, locale, status, show_on_timeline FROM posts WHERE id = ?1").bind(id).first<Row>();
    if (!row) throw new TimelineError(404, "not_found");
    return row;
 }
@@ -301,10 +328,19 @@ async function updateEntry(env: Env, key: string, set: Record<string, unknown>, 
       .run();
 }
 
+/** Publish (hidden = false) or take back to the drafts. An entry already in that state is left as it is. */
 export async function setHidden(env: Env, key: string, hidden: boolean, actor: Actor): Promise<void> {
+   const { type, id } = parseKey(key);
+   const row =
+      type === "p"
+         ? (await postRow(env, id), await env.DB.prepare("SELECT hidden FROM timeline_entries WHERE kind = 'post' AND post_id = ?1").bind(id).first<Row>())
+         : await videoRow(env, id);
+   if ((Number(row?.hidden ?? 0) !== 0) === hidden) return;
+   // What is published on home is in the CMS video library (/videos), and stays there when taken off home.
+   if (!hidden && type === "v") await addToLibrary(env, { kind: String(row!.video_kind), ref_id: String(row!.ref_id), locale: String(row!.locale ?? "all") }, "home", actor);
    await updateEntry(env, key, { hidden: hidden ? 1 : 0 }, actor);
-   await logChange(env, actor, hidden ? "hide" : "show", key, null, { hidden });
-   await markDirty(env, [key], hidden ? "hidden" : "shown");
+   await logChange(env, actor, hidden ? "hide" : "publish", key, null, { hidden });
+   await markDirty(env, [key], hidden ? "hidden" : "published");
 }
 
 /** Pin (appended after the current pins) or unpin. */
@@ -320,8 +356,9 @@ export async function setPinned(env: Env, key: string, pinned: boolean, actor: A
 }
 
 /**
- * New order of the pinned entries of a locale. `keys` must be exactly the pinned set as the editor
- * saw it (409 otherwise: someone pinned or unpinned meanwhile; reload).
+ * New order of the pinned entries of a locale. `keys` must be exactly the pinned set on the site, as
+ * the editor saw it (409 otherwise: someone pinned, unpinned or hid one meanwhile; reload). A pinned
+ * draft is not in it and keeps its place for when it is published.
  */
 export async function reorderPins(env: Env, l: "en" | "ar", keys: string[], actor: Actor): Promise<void> {
    const { pinned } = await adminTimeline(env, l, null, 1);
@@ -400,8 +437,11 @@ export async function setVideoFields(env: Env, key: string, fields: VideoFields,
    await markDirty(env, [key], "video entry edited");
 }
 
-/** A video picked in the CMS picker (its snapshot is already in video_snapshots). */
-export async function addVideo(env: Env, v: { kind: "video" | "playlist" | "channel"; ref_id: string; locale: string; entry_date: string | null }, actor: Actor): Promise<{ key: string; existing: boolean }> {
+/**
+ * A video picked in the CMS picker (its snapshot is already in video_snapshots), as a draft: on no
+ * public list until it is published (setHidden). `draft`: the state it (or the existing entry) is in.
+ */
+export async function addVideo(env: Env, v: { kind: "video" | "playlist" | "channel"; ref_id: string; locale: string; entry_date: string | null }, actor: Actor): Promise<{ key: string; existing: boolean; draft: boolean }> {
    if (!["en", "ar", "all"].includes(v.locale)) throw new TimelineError(400, "bad_locale");
    const s = await env.DB.prepare("SELECT snapshot FROM video_snapshots WHERE kind = ?1 AND ref_id = ?2").bind(v.kind, v.ref_id).first<{ snapshot: string | null }>();
    if (!s) throw new TimelineError(404, "not_found");
@@ -410,21 +450,18 @@ export async function addVideo(env: Env, v: { kind: "video" | "playlist" | "chan
    const at = new Date().toISOString();
    const row = await env.DB.prepare(
       `INSERT INTO timeline_entries (kind, video_kind, ref_id, locale, entry_date, hidden, created_at, created_by, updated_at, updated_by)
-       VALUES ('video', ?1, ?2, ?3, ?4, 0, ?5, ?6, ?5, ?6)
+       VALUES ('video', ?1, ?2, ?3, ?4, 1, ?5, ?6, ?5, ?6)
        ON CONFLICT (video_kind, ref_id, locale) WHERE kind = 'video' DO NOTHING RETURNING id`,
    )
       .bind(v.kind, v.ref_id, v.locale, date, at, actor.email)
       .first<{ id: number }>();
    if (!row) {
-      const existing = await env.DB.prepare("SELECT id FROM timeline_entries WHERE kind = 'video' AND video_kind = ?1 AND ref_id = ?2 AND locale = ?3").bind(v.kind, v.ref_id, v.locale).first<{ id: number }>();
-      return { key: `v${existing?.id ?? 0}`, existing: true };
+      const existing = await env.DB.prepare("SELECT id, hidden FROM timeline_entries WHERE kind = 'video' AND video_kind = ?1 AND ref_id = ?2 AND locale = ?3").bind(v.kind, v.ref_id, v.locale).first<{ id: number; hidden: number }>();
+      return { key: `v${existing?.id ?? 0}`, existing: true, draft: Number(existing?.hidden ?? 0) !== 0 };
    }
    const key = `v${row.id}`;
-   // Everything added on home is in the CMS video library (/videos), and stays there when taken off home.
-   await addToLibrary(env, { kind: v.kind, ref_id: v.ref_id, locale: v.locale }, "home", actor);
-   await logChange(env, actor, "add", key, v.locale, { kind: v.kind, ref_id: v.ref_id, entry_date: date });
-   await markDirty(env, [key], "video added");
-   return { key, existing: false };
+   await logChange(env, actor, "add", key, v.locale, { kind: v.kind, ref_id: v.ref_id, entry_date: date, draft: true });
+   return { key, existing: false, draft: true };
 }
 
 export async function removeVideo(env: Env, key: string, actor: Actor, reason?: unknown): Promise<void> {
@@ -439,14 +476,47 @@ export async function removeVideo(env: Env, key: string, actor: Actor, reason?: 
 }
 
 /**
- * A post on or off the timeline = its "Show on home timeline" field (the post editor shows the same
- * switch). Written through bknd (`write`), so the post's history records it and the feed plugin
- * marks it dirty. Turning a post off also clears its pin.
+ * A post added to or taken off the timeline on the Timeline screen. The switch is the post's "Show on
+ * home timeline" field (the post editor shows the same one), written through bknd (`write`), so the
+ * post's history records it and the feed plugin marks it dirty.
+ *
+ * On: a draft. Its hidden entry is written BEFORE the switch, so the post is never on the site in
+ * between. A post already on the timeline is left as it is. Off: also clears its pin and draft state,
+ * so the post editor's own switch puts it straight on the site, as before.
  */
 export async function setPostOnTimeline(env: Env, postId: number, on: boolean, actor: Actor, write: (id: number, on: boolean) => Promise<void>): Promise<void> {
-   await postRow(env, postId);
-   await write(postId, on);
-   if (!on) await env.DB.prepare("UPDATE timeline_entries SET pin_rank = NULL, hidden = 0, updated_at = ?2, updated_by = ?3 WHERE kind = 'post' AND post_id = ?1").bind(postId, new Date().toISOString(), actor.email).run();
-   await logChange(env, actor, on ? "add" : "remove", `p${postId}`, null, { show_on_timeline: on });
-   await markDirty(env, [`p${postId}`], on ? "post added" : "post removed");
+   const post = await postRow(env, postId);
+   if (on) {
+      if (![0, "0", "false"].includes(post.show_on_timeline as never)) return;
+      const key = `p${postId}`;
+      const before = await env.DB.prepare("SELECT hidden FROM timeline_entries WHERE kind = 'post' AND post_id = ?1").bind(postId).first<Row>();
+      await updateEntry(env, key, { hidden: 1 }, actor);
+      try {
+         await write(postId, true);
+      } catch (error) {
+         // Still off the timeline: a draft mark left behind would hide it when its own switch is turned on.
+         await updateEntry(env, key, { hidden: Number(before?.hidden ?? 0) }, actor);
+         throw error;
+      }
+      await logChange(env, actor, "add", key, null, { show_on_timeline: true, draft: true });
+      return;
+   }
+   await write(postId, false);
+   await env.DB.prepare("UPDATE timeline_entries SET pin_rank = NULL, hidden = 0, updated_at = ?2, updated_by = ?3 WHERE kind = 'post' AND post_id = ?1").bind(postId, new Date().toISOString(), actor.email).run();
+   await logChange(env, actor, "remove", `p${postId}`, null, { show_on_timeline: false });
+   await markDirty(env, [`p${postId}`], "post removed");
+}
+
+/** Whether a post is on the timeline as a draft (the post editor says so beside its switch). */
+export async function isPostDraft(env: Pick<Env, "DB">, postId: number): Promise<boolean> {
+   const r = await env.DB.prepare("SELECT hidden FROM timeline_entries WHERE kind = 'post' AND post_id = ?1").bind(postId).first<Row>();
+   return Number(r?.hidden ?? 0) !== 0;
+}
+
+/**
+ * The post editor's own switch turned off: the post leaves the timeline, and with it its draft state,
+ * so turning the switch on again shows it at once (src/lib/feed/plugin.ts calls this).
+ */
+export async function clearPostDraft(env: Pick<Env, "DB">, postId: number): Promise<void> {
+   await env.DB.prepare("UPDATE timeline_entries SET hidden = 0 WHERE kind = 'post' AND post_id = ?1 AND hidden <> 0").bind(postId).run();
 }

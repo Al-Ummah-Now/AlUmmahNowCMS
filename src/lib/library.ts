@@ -1,7 +1,7 @@
 /**
  * The CMS video library (cms_videos, docs/specs/WWW-PAGES.md): every video, playlist and channel an
- * editor added in the CMS, once. Adding a video to home, to a curated page or on the Videos screen
- * adds it here; taking it off home or a page leaves it here. /videos (and any filter page with video
+ * editor put on the site in the CMS, once. Publishing a video on home or on a curated page, or adding
+ * it on the Videos screen, adds it here (a draft does not); taking it off home or a page leaves it here. /videos (and any filter page with video
  * kinds, src/lib/lists.ts) lists it, newest added first. Deleting is a soft delete (trash kind
  * cms_videos, docs/SOFT_DELETE.md) and only takes it off filter pages.
  */
@@ -54,7 +54,7 @@ export interface LibraryRow {
    thumb: string | null;
    channel: string | null;
    unavailable: boolean;
-   /** Where it is used: "home" and curated page titles. */
+   /** Where it is on the site: "home" and curated page titles (drafts don't count). */
    usedOn: string[];
 }
 
@@ -77,9 +77,9 @@ export async function listLibrary(env: Env, opts: { q?: string; kind?: LibraryKi
       env.DB.prepare(`SELECT count(*) AS n ${from}`).bind(...binds).first<{ n: number }>(),
       env.DB.prepare(
          `SELECT cv.*, vs.snapshot,
-            (SELECT 1 FROM timeline_entries te WHERE te.kind = 'video' AND te.video_kind = cv.kind AND te.ref_id = cv.ref_id LIMIT 1) AS on_home,
+            (SELECT 1 FROM timeline_entries te WHERE te.kind = 'video' AND te.video_kind = cv.kind AND te.ref_id = cv.ref_id AND te.hidden = 0 LIMIT 1) AS on_home,
             (SELECT group_concat(title, '\u001f') FROM (SELECT DISTINCT pg.title FROM page_entries pe JOIN pages pg ON pg.id = pe.page_id
-               WHERE pe.kind = 'video' AND pe.video_kind = cv.kind AND pe.ref_id = cv.ref_id)) AS pages
+               WHERE pe.kind = 'video' AND pe.video_kind = cv.kind AND pe.ref_id = cv.ref_id AND pe.hidden = 0)) AS pages
           ${from} ORDER BY cv.added_at DESC, cv.id DESC LIMIT ${LIBRARY_PAGE_SIZE} OFFSET ${(page - 1) * LIBRARY_PAGE_SIZE}`,
       )
          .bind(...binds)

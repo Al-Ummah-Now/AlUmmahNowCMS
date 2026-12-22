@@ -14,6 +14,7 @@ import { Empty, isAdmin, isStaffWriter, isWriter, PageHead, type View } from "..
 import { PickerDialog } from "../ui/picker.tsx";
 import { Autocomplete, comboboxProps } from "../ui/autocomplete.tsx";
 import { blockMediaIds, blockPostIds, blockVideoRefs, bodyAsBlocks, storedBlocks, storedSlides, type Block, type Slide } from "../../lib/blocks.ts";
+import { isPostDraft } from "../../lib/feed/admin.ts";
 import { getSnapshots } from "../../lib/video-snapshots.ts";
 import { stableSnapshot } from "../../lib/stable-thumb.ts";
 import { PageTypeField, PageTypePanels, pageTypeOf } from "./page-type.tsx";
@@ -395,6 +396,8 @@ export async function contentEditor(v: View, data: Data, kind: ContentKind, id: 
    const pageType = kind === "pages" ? pageTypeOf(row?.list_kind) : "";
    const refs = await loadRefs(data, db, blocks, slides, v.videosWebUrl ?? "");
    const s = (k: string) => (row && row[k] != null ? String(row[k]) : "");
+   const onTimeline = !row || (row.show_on_timeline !== false && row.show_on_timeline !== 0);
+   const timelineDraft = kind === "posts" && !!id && !!db && onTimeline && (await isPostDraft({ DB: db }, id));
    const state = publishState(row);
    const published = state === "published";
    const scheduled = state === "scheduled";
@@ -740,11 +743,17 @@ export async function contentEditor(v: View, data: Data, kind: ContentKind, id: 
                   {kind === "posts" && !writer && !isStaffWriter(v) ? (
                      <div class="field">
                         <label class="switch">
-                           <input type="checkbox" name="show_on_timeline" aria-describedby="f-timeline-help" checked={row ? row.show_on_timeline !== false && row.show_on_timeline !== 0 : true} />
+                           <input type="checkbox" name="show_on_timeline" aria-describedby="f-timeline-help" checked={onTimeline} />
                            {t.content.onTimeline}
                         </label>
                         <p class="help" id="f-timeline-help">
                            {t.content.onTimelineHelp}
+                           {timelineDraft ? (
+                              <>
+                                 {" "}
+                                 <strong>{t.content.onTimelineDraft}</strong> <a href={`/timeline?locale=${locale}`}>{t.content.onTimelineDraftLink}</a>.
+                              </>
+                           ) : null}
                         </p>
                      </div>
                   ) : null}

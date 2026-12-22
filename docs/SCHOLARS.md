@@ -25,7 +25,8 @@ featured_at set ──▶ also on the home timeline (KV feed) and the Articles l
 
 Videos: a scholar's public videos are already on their channel; www shows them on the scholar page
 (from the public videos API). An editor features one by adding it to the home timeline (the Featuring
-screen's Videos tab, or "Search all videos").
+screen's Videos tab, or "Search all videos"): it is on the site at once, unlike a video added on the
+Timeline screen, which is a draft first (docs/FEED.md).
 
 ## 2. The writer role
 

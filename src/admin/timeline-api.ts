@@ -3,9 +3,11 @@
  *
  *   GET    /admin/api/timeline/candidates?locale&q   posts not on the timeline (Add post), with the
  *                                                     locale's published / switched-off post counts
- *   POST   /admin/api/timeline/videos                { kind, ref_id, locale, entry_date? }  (Add video)
- *   POST   /admin/api/timeline/posts/:id             { on }  a post on / off the timeline
- *   PATCH  /admin/api/timeline/entries/:key          { hidden?, pinned?, entry_date?, title_override?, title_override_ar?, locale? }
+ *   POST   /admin/api/timeline/videos                { kind, ref_id, locale, entry_date?, publish? }  (Add video: a
+ *                                                     draft; publish: true puts it on the site at once, the
+ *                                                     Featuring screen's Feature button)
+ *   POST   /admin/api/timeline/posts/:id             { on }  a post added as a draft / off the timeline
+ *   PATCH  /admin/api/timeline/entries/:key          { hidden? (false = publish), pinned?, entry_date?, title_override?, title_override_ar?, locale? }
  *          (an entry shown in both languages takes both titles or neither: 400 ar_missing / en_missing)
  *   DELETE /admin/api/timeline/entries/:key          a video entry { reason? } (soft: to the trash, docs/SOFT_DELETE.md)
  *   PUT    /admin/api/timeline/pins                  { locale, keys }  the pinned order
@@ -75,6 +77,10 @@ export function timelineApi(deps: Deps): Hono<AppEnv> {
       await putSnapshot(c.env.DB, item, c.get("cfg").videosWebUrl);
       try {
          const res = await addVideo(c.env, { kind, ref_id: item.id, locale, entry_date: typeof b?.entry_date === "string" ? b.entry_date : null }, actorOf(c));
+         if (b?.publish === true && res.draft) {
+            await setHidden(c.env, res.key, false, actorOf(c));
+            return c.json({ data: { key: res.key, existing: false, draft: false } }, 201);
+         }
          return c.json({ data: res }, res.existing ? 200 : 201);
       } catch (error) {
          return fail(c, error);

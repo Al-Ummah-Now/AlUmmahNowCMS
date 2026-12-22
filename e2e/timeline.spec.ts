@@ -1,7 +1,7 @@
 /**
  * Home timeline E2E (docs/FEED.md) against a deployed CMS: the Timeline screen in en/ar,
- * light/dark, desktop/phone with axe; pin, reorder by keyboard and buttons, hide, remove and add
- * back; add a video through the picker and edit its date; the post editor's switch. With WWW_URL
+ * light/dark, desktop/phone with axe; pin, reorder by keyboard and buttons, hide, publish, remove and
+ * add back as a draft; add a video through the picker, edit its date, publish; the post editor's switch. With WWW_URL
  * set, a CMS edit must reach www's home page (KV build + propagation): polled, never a fixed sleep.
  * Everything created carries a stamp and is removed in afterAll.
  */
@@ -90,10 +90,12 @@ test.describe("home timeline", () => {
       // Hide Alpha: listed for staff, gone from the public timeline.
       await page.reload();
       await row(page, `p${a}`).getByRole("button", { name: /^Hide:/ }).click();
-      await expect(row(page, `p${a}`).locator("[data-hidden-badge]")).toBeVisible();
+      await expect(page.locator(`[data-drafts] li[data-key="p${a}"]`).locator("[data-draft-badge]")).toBeVisible();
+      await expect(page.locator(".toast")).toContainText("Off the site. It is in Drafts.");
       await expect.poll(async () => (await timeline()).pinned.map((x) => x.key), { timeout: 20_000 }).not.toContain(`p${a}`);
-      await row(page, `p${a}`).getByRole("button", { name: /^Show:/ }).click();
-      await expect(row(page, `p${a}`).locator("[data-hidden-badge]")).toHaveCount(0);
+      await row(page, `p${a}`).getByRole("button", { name: /^Publish:/ }).click();
+      await expect(page.locator(`[data-pins] li[data-key="p${a}"]`)).toHaveCount(1); // back in its pinned place
+      await expect(page.locator(".toast")).toContainText("Published.");
       for (const id of [a, b]) {
          await row(page, `p${id}`).getByRole("button", { name: /^Unpin:/ }).click();
          await expect(page.locator(`[data-pins] li[data-key="p${id}"]`)).toHaveCount(0, { timeout: 20_000 });
@@ -110,7 +112,18 @@ test.describe("home timeline", () => {
       const dlg = page.getByRole("dialog", { name: "Posts not on the timeline" });
       await dlg.getByLabel("Search by title").fill(`Beta ${STAMP}`);
       await dlg.getByRole("button", { name: `Add: Beta ${STAMP}` }).click();
-      await expect(row(page, `p${b}`)).toHaveCount(1, { timeout: 20_000 });
+      // A draft: in Drafts with the message and the focus on Publish, not on the site.
+      const added = page.locator(`[data-drafts] li[data-key="p${b}"]`);
+      await expect(added).toHaveCount(1, { timeout: 20_000 });
+      await expect(page.locator(".toast")).toContainText("Added as a draft. Publish it when it's ready.");
+      const publish = added.getByRole("button", { name: `Publish: Beta ${STAMP}` });
+      await expect(publish).toBeFocused();
+      await expect(publish).toBeInViewport();
+      await expectNoAxeViolations(page);
+      expect((await timeline()).items.map((x) => x.key)).not.toContain(`p${b}`);
+      await publish.press("Enter");
+      await expect(added).toHaveCount(0, { timeout: 20_000 });
+      await expect.poll(async () => (await timeline()).items.map((x) => x.key), { timeout: 20_000 }).toContain(`p${b}`);
       // #170: Last changes shows the staff member's name when the account has one (e.g. stage seed), else their email.
       const actor = ((await page.locator(".aun-menu-who-name").first().textContent()) ?? "").trim() || ACCOUNTS.admin.email;
       await expect(page.locator(".tl-changes")).toContainText(actor);
@@ -128,7 +141,7 @@ test.describe("home timeline", () => {
       await expect(page.getByRole("checkbox", { name: "Show on home timeline" })).not.toBeChecked();
    });
 
-   test("add a video through the picker and move it by its date", async ({ context, page }) => {
+   test("add a video through the picker: a draft, moved by its date, then published", async ({ context, page }) => {
       await sessionPage(context, page, ACCOUNTS.admin, "/timeline?locale=en");
       await page.getByRole("button", { name: "Add a video" }).click();
       const dialog = page.getByRole("dialog", { name: "Choose a video" });
@@ -143,6 +156,14 @@ test.describe("home timeline", () => {
       if (!body.data.existing) videoKeys.push(body.data.key);
       const r = row(page, body.data.key);
       await expect(r).toHaveCount(1, { timeout: 20_000 });
+      const isPublic = async () => {
+         const t = await timeline();
+         return [...t.pinned, ...t.items].some((x) => x.key === body.data.key);
+      };
+      if (!body.data.existing) {
+         await expect(page.locator(`[data-drafts] li[data-key="${body.data.key}"]`)).toHaveCount(1);
+         expect(await isPublic()).toBe(false);
+      }
       await r.getByLabel("Timeline date").fill("2001-02-03");
       await r.getByLabel("Timeline date").blur();
       await expect.poll(async () => (await api("GET", "/admin/api/timeline/status")).json?.data, { timeout: 30_000 }).toMatchObject({ pending: 0 });
@@ -161,6 +182,14 @@ test.describe("home timeline", () => {
             return parts.filter(({ what, r }) => r.left < box.left - 1 || r.right > box.right + 1 || (what !== "li-title" && hits(r))).map((x) => x.what);
          });
          expect(out, `at ${width}px`).toEqual([]);
+      }
+      if (!body.data.existing) {
+         // Dated today so the public first page can show it; still a draft until Publish.
+         expect((await api("PATCH", `/admin/api/timeline/entries/${body.data.key}`, { entry_date: new Date().toISOString() })).status).toBe(200);
+         expect(await isPublic()).toBe(false);
+         await page.reload();
+         await row(page, body.data.key).getByRole("button", { name: /^Publish:/ }).click();
+         await expect.poll(isPublic, { timeout: 20_000 }).toBe(true);
       }
    });
 

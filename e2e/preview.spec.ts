@@ -129,3 +129,47 @@ test("a broken preview link is a friendly page on www", async ({ page }) => {
    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
    await expectNoAxeViolations(page);
 });
+
+/** This www knows the home preview (it ships before the CMS that links to it): a home link is not "invalid". */
+async function wwwHasHomePreview(): Promise<boolean> {
+   if (!WWW_URL) return false;
+   const now = Math.floor(Date.now() / 1000);
+   const claims = Buffer.from(JSON.stringify({ k: "home", id: "en", iat: now, exp: now + 60 })).toString("base64url");
+   const res = await fetch(`${WWW_URL}/preview?token=v1.${claims}.AAAA`, { redirect: "manual" });
+   return /\/preview\/home\/en$/.test(res.headers.get("location") ?? "");
+}
+
+test("the home preview API needs a token for that language", async ({ request }) => {
+   for (const path of ["/api/preview/v1/home/en", "/api/preview/v1/home/ar"]) {
+      const res = await fetch(`${CMS_URL}${path}`);
+      expect(res.status).toBe(401);
+      expect(res.headers.get("cache-control")).toBe("private, no-store");
+   }
+   const out = await request.get("/preview/home/en", { maxRedirects: 0 });
+   expect(out.status()).toBe(302);
+   expect(out.headers().location).toBe("/sso/login?return=%2Fpreview%2Fhome%2Fen");
+});
+
+test("an editor previews the home page with a draft on it, which the site does not have", async ({ context, page }) => {
+   test.skip(!(await wwwHasHomePreview()), "www on this env has no home preview yet");
+   const title = `Home draft ${STAMP}`;
+   const slug = `preview-${STAMP}-home`;
+   const made = await adminApi("POST", "/api/data/entity/posts", { slug, locale: "en", title, excerpt: "On the timeline as a draft", status: "published", tags: [], show_on_timeline: false });
+   const id = made.json!.data!.id;
+   created.push({ entity: "posts", id });
+   expect((await adminApi("POST", `/admin/api/timeline/posts/${id}`, { on: true })).status).toBe(200);
+   await sessionPage(context, page, ACCOUNTS.moderator, "/timeline?locale=en");
+   const popup = context.waitForEvent("page");
+   await page.getByRole("link", { name: "Preview", exact: true }).click();
+   const www = await popup;
+   await www.waitForLoadState("load");
+   await expect(www).toHaveURL(`${WWW_URL}/preview/home/en`);
+   await expect(www.getByText("Preview — drafts included")).toBeVisible();
+   const item = www.locator(`li[data-key="p${id}"]`);
+   await expect(item).toContainText(title);
+   await expect(item.locator("[data-draft]")).toHaveText("Draft");
+   await expectNoAxeViolations(www);
+   await shot(www, "preview-www-home-en");
+   const pub = await (await fetch(`${CMS_URL}/api/public/v1/timeline?locale=en&limit=40&_=${Date.now()}`)).text();
+   expect(pub).not.toContain(title);
+});

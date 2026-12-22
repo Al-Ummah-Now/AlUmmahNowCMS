@@ -139,13 +139,15 @@ describe("filter pages", () => {
 });
 
 describe("home, channels and the library", () => {
-   it("a channel added on home is a timeline item with its 3 latest videos, and joins the library; taking it off home keeps it there", async () => {
+   it("a channel added on home is a timeline item with its 3 latest videos, and joins the library when published; taking it off home keeps it there", async () => {
       const { call } = client(await session(["Moderator"], "wp-home"));
       const res = await call("POST", "/admin/api/timeline/videos", { kind: "channel", ref_id: "ch1", locale: "all" });
       expect(res.status, await res.clone().text()).toBe(201);
       const key = ((await res.json()) as { data: { key: string } }).data.key;
       const snap = await env.DB.prepare("SELECT snapshot FROM video_snapshots WHERE kind = 'channel' AND ref_id = 'ch1'").first<{ snapshot: string }>();
       expect(JSON.parse(snap!.snapshot).latest.map((x: { id: string }) => x.id)).toEqual(["cv1", "cv2", "cv3"]);
+      expect(await env.DB.prepare("SELECT count(*) AS n FROM cms_videos").first()).toEqual({ n: 0 }); // a draft
+      expect((await call("PATCH", `/admin/api/timeline/entries/${key}`, { hidden: false })).status).toBe(200);
       expect(await env.DB.prepare("SELECT kind, ref_id, added_from FROM cms_videos").all().then((r) => r.results)).toEqual([{ kind: "channel", ref_id: "ch1", added_from: "home" }]);
       const tl = (await (await call("GET", "/api/public/v1/timeline?locale=en")).json()) as { items: { key: string; video?: { kind: string } }[] };
       expect(tl.items.find((i) => i.key === key)?.video?.kind).toBe("channel");
@@ -177,7 +179,7 @@ describe("home, channels and the library", () => {
 });
 
 describe("curated pages", () => {
-   it("its own list with home's mechanics: add, pin, hide, reorder, remove (soft) and restore; the editor screen reuses the Timeline client", async () => {
+   it("its own list with home's mechanics: add as drafts, publish, pin, hide, reorder, remove (soft) and restore; the editor screen reuses the Timeline client", async () => {
       const { call, f } = client(await session(["Admin"], "wp-cur"));
       const id = await createPage(call, { slug: "ramadan", locale: "en", title: "Ramadan", list_kind: "curated" });
       const p1 = await insertPost({ date: "2026-11-01T10:00:00.000Z", title: "First" });
@@ -195,6 +197,15 @@ describe("curated pages", () => {
       const v = await call("POST", `${api}/videos`, { kind: "video", ref_id: "v7" });
       expect(v.status).toBe(201);
       const vkey = ((await v.json()) as { data: { key: string } }).data.key;
+      // All three are drafts: on no public list, nor (the video) on the Videos page.
+      expect((await list(f, "ramadan?locale=en")).body).toMatchObject({ pinned: [], items: [], total: 0 });
+      expect((await list(f, "videos?locale=en")).body.total).toBe(0);
+      const screen = await (await f(`/pages/${id}/list`, { headers: { cookie: await session(["Admin"], "wp-cur") } })).text();
+      expect(screen.slice(screen.indexOf("data-drafts"), screen.indexOf('id="tl-pinned-h"')).match(/data-publish/g)).toHaveLength(3);
+      expect(screen).toContain(`href="/preview/pages/${id}"`);
+      for (const k of [`p${p1}`, `p${p2}`, vkey]) expect((await call("PATCH", `${api}/entries/${k}`, { hidden: false })).status).toBe(200);
+      expect((await list(f, "ramadan?locale=en")).body.total).toBe(3);
+      expect((await list(f, "videos?locale=en")).body.total).toBe(1);
       expect(await env.DB.prepare("SELECT added_from FROM cms_videos WHERE ref_id = 'v7'").first()).toEqual({ added_from: `page:${id}` });
       expect((await call("PATCH", `${api}/entries/p${p1}`, { pinned: true })).status).toBe(200);
       expect((await call("PATCH", `${api}/entries/p${p2}`, { hidden: true })).status).toBe(200);
@@ -207,6 +218,13 @@ describe("curated pages", () => {
       expect((await call("PUT", `${api}/pins`, { keys: [vkey, `p${p1}`] })).status).toBe(200);
       expect((await call("PUT", `${api}/pins`, { keys: [vkey] })).status).toBe(409);
       expect((await list(f, "ramadan?locale=en")).body.pinned.map((i) => i.key)).toEqual([vkey, `p${p1}`]);
+      // A pinned draft is not in the order, keeps its place, and comes back to it.
+      await call("PATCH", `${api}/entries/p${p2}`, { pinned: true });
+      expect((await call("PUT", `${api}/pins`, { keys: [`p${p1}`, vkey] })).status).toBe(200);
+      expect((await call("PUT", `${api}/pins`, { keys: [vkey, `p${p1}`] })).status).toBe(200);
+      await call("PATCH", `${api}/entries/p${p2}`, { hidden: false });
+      expect((await list(f, "ramadan?locale=en")).body.pinned.map((i) => i.key)).toEqual([vkey, `p${p1}`, `p${p2}`]);
+      await call("PATCH", `${api}/entries/p${p2}`, { hidden: true, pinned: false });
       // Remove the video: soft, the library keeps it; restore brings it back.
       expect((await call("DELETE", `${api}/entries/${vkey}`)).status).toBe(200);
       expect(await env.DB.prepare("SELECT count(*) AS n FROM cms_videos WHERE ref_id = 'v7'").first()).toEqual({ n: 1 });

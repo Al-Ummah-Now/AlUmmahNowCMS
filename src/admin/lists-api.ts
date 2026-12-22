@@ -3,9 +3,9 @@
  *
  *   Curated pages (the Timeline screen's client drives these with data-api="/admin/api/lists/:id"):
  *   GET    /admin/api/lists/:id/candidates?q        posts not on the page (Add a post; newest first with no q)
- *   POST   /admin/api/lists/:id/videos              { kind, ref_id, entry_date? }  (Add a video; joins the library)
- *   POST   /admin/api/lists/:id/posts/:postId       { on }  add / remove (soft delete) a post
- *   PATCH  /admin/api/lists/:id/entries/:key        { hidden?, pinned?, entry_date?, title_override? }
+ *   POST   /admin/api/lists/:id/videos              { kind, ref_id, entry_date? }  (Add a video, as a draft)
+ *   POST   /admin/api/lists/:id/posts/:postId       { on }  add (as a draft) / remove (soft delete) a post
+ *   PATCH  /admin/api/lists/:id/entries/:key        { hidden? (false = publish; a video joins the library), pinned?, entry_date?, title_override? }
  *   DELETE /admin/api/lists/:id/entries/:key        a video entry { reason? } (soft: to the trash)
  *   PUT    /admin/api/lists/:id/pins                { keys }  the pinned order
  *

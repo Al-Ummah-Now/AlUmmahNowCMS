@@ -310,8 +310,10 @@ describe("Add to page from the Scholar posts list", () => {
       expect(screen).toContain('id="add-to-page-ar"');
       expect(screen).toContain('data-ac="list-pages"');
 
-      // What the dialog does: the list's own endpoint; the public list then has the scholar post
+      // What the dialog does: the list's own endpoint, as a draft; published there, the public list has the scholar post
       expect((await call("POST", `/admin/api/lists/${en}/posts/${refId}`, { on: true })).status).toBe(200);
+      expect(await (await makeWorker()("/api/public/v1/lists/atp-list-en?locale=en")).json()).toMatchObject({ items: [], total: 0 });
+      expect((await call("PATCH", `/admin/api/lists/${en}/entries/p${refId}`, { hidden: false })).status).toBe(200);
       const list = (await (await makeWorker()("/api/public/v1/lists/atp-list-en?locale=en")).json()) as { items: { post?: { kind?: string; ref?: { post_id: string } } }[] };
       expect(list.items.some((i) => i.post?.ref?.post_id === "p-atp" && i.post.kind === "poll")).toBe(true);
    });

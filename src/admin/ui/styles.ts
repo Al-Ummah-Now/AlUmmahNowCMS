@@ -420,8 +420,7 @@ html[lang=ar] .diff,.diff[lang=ar]{font-family:var(--fanous-font-arabic);font-si
 .tl-list::before{content:"";position:absolute;inset-block:18px;inset-inline-start:22px;width:2px;border-radius:2px;background:linear-gradient(to bottom,color-mix(in srgb,var(--fanous-color-primary) 55%,transparent),color-mix(in srgb,var(--fanous-color-primary) 8%,transparent))}
 .tl-dot{position:relative;z-index:1;width:12px;height:12px;margin:12px 3px 0;border-radius:50%;background:var(--fanous-color-primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--fanous-color-primary) 22%,transparent)}
 .tl-remove{--b-fg:var(--fanous-color-error-text)!important}
-.tl-row.is-hidden .vthumb,.tl-row.is-hidden .li-title{opacity:.55}
-.tl-row.is-hidden .tl-dot{background:transparent;box-shadow:inset 0 0 0 2px var(--fanous-color-outline)}
+.tl-row.is-draft .tl-dot{background:transparent;box-shadow:inset 0 0 0 2px var(--fanous-color-outline)}
 .tl-empty{margin:0;padding:14px 16px;border-radius:var(--r-lg);border:1px dashed color-mix(in srgb,var(--fanous-color-primary) 40%,transparent)}
 .tl-status-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .tl-status-h{margin:0;font-size:15px}

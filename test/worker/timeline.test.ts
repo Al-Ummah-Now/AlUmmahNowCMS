@@ -1,7 +1,9 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
+import { setPostOnTimeline } from "../../src/lib/feed/admin.ts";
 import { runBuild } from "../../src/lib/feed/jobs.ts";
 import { headKey, type HeadDoc } from "../../src/lib/feed/model.ts";
+import { feedItems } from "../../src/lib/feed/source.ts";
 import { cookiesOf, makeWorker, signIn } from "./helpers.ts";
 import { insertPost, insertVideoEntry, noSleep, resetFeed, testEnv } from "./feed-helpers.ts";
 
@@ -27,10 +29,13 @@ function client(cookie: string, f = makeWorker(videosApi)) {
 
 const dirtyItems = async () => (await env.DB.prepare("SELECT item FROM feed_dirty ORDER BY id").all<{ item: string }>()).results.map((r) => r.item);
 
+/** The "On the timeline" section only (the strings script and the change log name items too). */
+const listPart = (html: string) => html.slice(html.indexOf('id="tl-items-h"'), html.indexOf("<aside"));
+
 beforeEach(resetFeed);
 
 describe("Timeline screen and API", () => {
-   it("renders pinned and dated entries with hidden/scheduled marks, a who/when log, en/ar and RTL", async () => {
+   it("renders drafts, pinned and dated entries with draft/scheduled marks, a who/when log, en/ar and RTL", async () => {
       const cookie = await session(["Admin"], "tl-admin");
       const { f, call } = client(cookie);
       const a = await insertPost({ date: "2026-11-01T10:00:00.000Z", title: "First post" });
@@ -44,8 +49,13 @@ describe("Timeline screen and API", () => {
       expect(html).toContain('data-pins');
       const pinnedPart = html.slice(html.indexOf("data-pins"), html.indexOf("data-entries"));
       expect(pinnedPart).toContain("Pinned post");
-      expect(html).toContain("First post");
-      expect(html).toContain("data-hidden-badge");
+      // Hidden: in the Drafts section, with Publish; not in the list of what is on the site.
+      const draftsPart = html.slice(html.indexOf("data-drafts"), html.indexOf('id="tl-pinned-h"'));
+      expect(draftsPart).toContain("First post");
+      expect(draftsPart).toContain("data-draft-badge");
+      expect(draftsPart).toContain('aria-label="Publish: First post"');
+      expect(listPart(html)).not.toContain("First post");
+      expect(html).toContain('href="/preview/home/en"');
       expect(html).toContain("Later post"); // scheduled: shown to staff with its go-live time
       expect(html).toContain("badge scheduled");
       expect(html).not.toContain("Draft post");
@@ -73,6 +83,8 @@ describe("Timeline screen and API", () => {
       const entry = await env.DB.prepare("SELECT * FROM timeline_entries WHERE id = ?1").bind(Number(key.slice(1))).first<Record<string, unknown>>();
       expect(entry).toMatchObject({ kind: "video", ref_id: "vid-new", entry_date: "2026-09-01T10:00:00.000Z", created_by: "tl-editor@example.com" });
       expect((await call("POST", "/admin/api/timeline/videos", { kind: "video", ref_id: "vid-new", locale: "all" })).status).toBe(200); // idempotent
+      // It is a draft: published, it can take its place in the pinned order.
+      expect((await call("PATCH", `/admin/api/timeline/entries/${key}`, { hidden: false })).status).toBe(200);
       // Pin three, reorder.
       for (const k of [`p${p1}`, `p${p2}`, key]) expect((await call("PATCH", `/admin/api/timeline/entries/${k}`, { pinned: true })).status).toBe(200);
       expect((await call("PUT", "/admin/api/timeline/pins", { locale: "en", keys: [key, `p${p2}`, `p${p1}`] })).status).toBe(200);
@@ -90,7 +102,7 @@ describe("Timeline screen and API", () => {
       expect(JSON.parse(rev!.changed)).toContain("show_on_timeline");
       expect((await call("DELETE", `/admin/api/timeline/entries/${key}`)).status).toBe(200);
       const log = (await env.DB.prepare("SELECT action, entry_ref, actor_email FROM timeline_changes ORDER BY id").all<{ action: string; entry_ref: string; actor_email: string }>()).results;
-      expect(log.map((x) => x.action)).toEqual(["add", "pin", "pin", "pin", "reorder", "hide", "edit", "remove", "remove"]);
+      expect(log.map((x) => x.action)).toEqual(["add", "publish", "pin", "pin", "pin", "reorder", "hide", "edit", "remove", "remove"]);
       expect(log.every((x) => x.actor_email === "tl-editor@example.com")).toBe(true);
       const dirty = await dirtyItems();
       expect(dirty).toEqual(expect.arrayContaining([key, `p${p1}`, `p${p2}`, "head:en"]));
@@ -105,8 +117,6 @@ describe("Timeline screen and API", () => {
    // "Every live post is already on the timeline". Both were true (prod had no English posts at all), but they
    // read as a contradiction. Each empty state now says which case it is, from the same counts.
    type Cands = { items: { id: number }[]; published: number; off: number };
-   /** The "On the timeline" section only (the strings script and the change log name items too). */
-   const listPart = (html: string) => html.slice(html.indexOf('id="tl-items-h"'), html.indexOf("<aside"));
    const candidates = async (call: ReturnType<typeof client>["call"], l: string, q = "") => (await (await call("GET", `/admin/api/timeline/candidates?locale=${l}&q=${encodeURIComponent(q)}`)).json()) as Cands;
 
    it("a language with no published posts: the list and the chooser both say so (no 'already on the timeline')", async () => {
@@ -214,6 +224,140 @@ describe("Timeline screen and API", () => {
       expect(html).toContain("data-feed-retry");
       expect((await client(cookie, f).call("POST", "/admin/api/timeline/retry")).status).toBe(200);
       expect((await env.DB.prepare("SELECT dead_at FROM feed_state WHERE id = 1").first<{ dead_at: string | null }>())!.dead_at).toBeNull();
+   });
+});
+
+describe("drafts and Publish", () => {
+   type Feed = { pinned: { key: string }[]; items: { key: string }[] };
+   const keysOf = (b: Feed) => [...b.pinned, ...b.items].map((x) => x.key);
+   /** Everywhere a visitor could meet an item: the public timeline, the published KV feed, the Videos page. */
+   async function publicly(f: ReturnType<typeof makeWorker>, l = "en") {
+      await env.DB.prepare("INSERT INTO feed_dirty (item, created_at) VALUES ('all', ?1)").bind(new Date().toISOString()).run();
+      await runBuild(testEnv(), { sleep: noSleep });
+      const text = await (await f(`/api/public/v1/timeline?locale=${l}`)).text();
+      expect(text).not.toContain('"draft"'); // no draft, and no draft mark, in the public shape
+      const videos = (await (await f(`/api/public/v1/lists/videos?locale=${l}`)).json()) as { items: { video?: { ref_id: string } }[] };
+      return { api: keysOf(JSON.parse(text) as Feed), kv: keysOf((await FEED.get(headKey(l as "en"), "json")) as HeadDoc), videos: videos.items.map((i) => i.video?.ref_id) };
+   }
+   beforeEach(async () => void (await env.DB.prepare("DELETE FROM cms_videos").run()));
+
+   it("an added video is on no public list until Publish: feed, KV and the Videos page; Hide takes it back", async () => {
+      const { f, call } = client(await session(["Moderator"], "tl-dr1"));
+      const res = await call("POST", "/admin/api/timeline/videos", { kind: "video", ref_id: "dr1", locale: "all" });
+      const { key, draft } = ((await res.json()) as { data: { key: string; draft: boolean } }).data;
+      expect(draft).toBe(true);
+      expect(await publicly(f)).toEqual({ api: [], kv: [], videos: [] });
+      // Its date, title and language are editable while it is a draft, and leave it one.
+      expect((await call("PATCH", `/admin/api/timeline/entries/${key}`, { entry_date: "2020-01-01T12:00:00.000Z", title_override: "Better title", title_override_ar: "عنوان أفضل" })).status).toBe(200);
+      expect((await call("PATCH", `/admin/api/timeline/entries/${key}`, { locale: "en" })).status).toBe(200);
+      expect(await publicly(f)).toEqual({ api: [], kv: [], videos: [] });
+      // Adding it again says where it is.
+      expect(await (await call("POST", "/admin/api/timeline/videos", { kind: "video", ref_id: "dr1", locale: "en" })).json()).toEqual({ data: { key, existing: true, draft: true } });
+
+      expect((await call("PATCH", `/admin/api/timeline/entries/${key}`, { hidden: false })).status).toBe(200);
+      expect(await publicly(f)).toEqual({ api: [key], kv: [key], videos: ["dr1"] });
+      // Publishing what is published changes and logs nothing.
+      expect((await call("PATCH", `/admin/api/timeline/entries/${key}`, { hidden: false })).status).toBe(200);
+      const log = (await env.DB.prepare("SELECT action FROM timeline_changes ORDER BY id").all<{ action: string }>()).results.map((x) => x.action);
+      expect(log).toEqual(["add", "edit", "edit", "publish"]);
+
+      expect((await call("PATCH", `/admin/api/timeline/entries/${key}`, { hidden: true })).status).toBe(200);
+      expect(await publicly(f)).toEqual({ api: [], kv: [], videos: ["dr1"] }); // off home, still in the library
+   });
+
+   it("the Drafts section is on the first page whatever the draft's date, and says what happened in the log", async () => {
+      const cookie = await session(["Admin"], "tl-dr2");
+      const { f, call } = client(cookie);
+      for (let i = 0; i < 32; i++) await insertPost({ date: new Date(Date.UTC(2026, 9, 1, i)).toISOString(), title: `Filler ${i}` });
+      const { key } = ((await (await call("POST", "/admin/api/timeline/videos", { kind: "video", ref_id: "old1", locale: "all", entry_date: "2001-01-01T00:00:00.000Z" })).json()) as { data: { key: string } }).data;
+      const page = async (q = "") => (await f(`/timeline?locale=en${q}`, { headers: { cookie } })).text();
+      let html = await page();
+      expect(html.indexOf(`data-key="${key}"`)).toBeGreaterThan(html.indexOf("data-drafts"));
+      expect(html.indexOf(`data-key="${key}"`)).toBeLessThan(html.indexOf('id="tl-items-h"'));
+      expect(html).toMatch(/added to Drafts: <bdi dir="auto">Picked old1<\/bdi>/);
+      const next = /before=([^"&]+)" rel="next"/.exec(html)![1];
+      expect(await page(`&before=${next}`)).not.toContain(`data-key="${key}"`);
+      expect((await call("PATCH", `/admin/api/timeline/entries/${key}`, { hidden: false })).status).toBe(200);
+      html = await page();
+      expect(html).not.toContain("data-drafts");
+      expect(html).toMatch(/published <bdi dir="auto">Picked old1<\/bdi>/);
+      const ar = await page("&lang=ar");
+      expect(ar).toContain("معاينة");
+   });
+
+   it("a post added on the Timeline screen is never public in between: the draft mark is there before its switch is on", async () => {
+      const { f, call } = client(await session(["Moderator"], "tl-dr3"));
+      const id = await insertPost({ date: "2026-10-01T10:00:00.000Z", show: 0 });
+      const seen: string[][] = [];
+      const look = async () => seen.push((await feedItems(testEnv(), "en", { pinned: false })).map((x) => x.key));
+      await setPostOnTimeline(testEnv(), id, true, { id: 1, email: "x@example.com" }, async (postId, on) => {
+         await look();
+         await env.DB.prepare("UPDATE posts SET show_on_timeline = ?2 WHERE id = ?1").bind(postId, on ? 1 : 0).run();
+         await look();
+      });
+      await look();
+      expect(seen).toEqual([[], [], []]);
+      expect((await publicly(f)).api).toEqual([]);
+      expect((await call("PATCH", `/admin/api/timeline/entries/p${id}`, { hidden: false })).status).toBe(200);
+      expect(await publicly(f)).toMatchObject({ api: [`p${id}`], kv: [`p${id}`] });
+      // Adding a post that is on the timeline already (a stale chooser) never takes it off the site.
+      expect((await call("POST", `/admin/api/timeline/posts/${id}`, { on: true })).status).toBe(200);
+      expect((await publicly(f)).api).toEqual([`p${id}`]);
+   });
+
+   it("a failed switch leaves no draft mark behind", async () => {
+      const id = await insertPost({ date: "2026-10-01T10:00:00.000Z", show: 0 });
+      await expect(setPostOnTimeline(testEnv(), id, true, { id: 1, email: "x@example.com" }, () => Promise.reject(new Error("save failed")))).rejects.toThrow("save failed");
+      await env.DB.prepare("UPDATE posts SET show_on_timeline = 1 WHERE id = ?1").bind(id).run();
+      expect((await feedItems(testEnv(), "en", { pinned: false })).map((x) => x.key)).toEqual([`p${id}`]);
+   });
+
+   it("the post editor's own Publish and switch put a post on the site at once, also after it was a draft here", async () => {
+      const cookie = await session(["Moderator"], "tl-dr4");
+      const { f, call } = client(cookie);
+      const made = await call("POST", "/api/data/entity/posts", { slug: "own-publish", locale: "en", title: "Own", status: "draft", tags: [], show_on_timeline: true });
+      const id = ((await made.json()) as { data: { id: number } }).data.id;
+      expect((await publicly(f)).api).toEqual([]);
+      const save = async (body: Record<string, unknown>) => expect((await call("PATCH", `/api/data/entity/posts/${id}`, body)).status).toBe(200);
+      await save({ status: "published", show_on_timeline: true });
+      expect(await publicly(f)).toMatchObject({ api: [`p${id}`], kv: [`p${id}`] });
+      // Off, then added on the Timeline screen: a draft, and the editor says so.
+      await save({ show_on_timeline: false });
+      expect((await call("POST", `/admin/api/timeline/posts/${id}`, { on: true })).status).toBe(200);
+      expect((await publicly(f)).api).toEqual([]);
+      const editor = async () => (await f(`/posts/${id}`, { headers: { cookie } })).text();
+      expect(await editor()).toContain("It is a draft on the timeline");
+      // A save that leaves the switch on keeps it a draft; off and on again is the editor's own choice.
+      await save({ title: "Own, edited", show_on_timeline: true });
+      expect((await publicly(f)).api).toEqual([]);
+      await save({ show_on_timeline: false });
+      await save({ show_on_timeline: true });
+      expect((await publicly(f)).api).toEqual([`p${id}`]);
+      expect(await editor()).not.toContain("It is a draft on the timeline");
+   });
+
+   it("a pinned draft is out of the pinned order, which still saves, and comes back pinned when published", async () => {
+      const { f, call } = client(await session(["Moderator"], "tl-dr5"));
+      const [a, b, c] = [await insertPost({ date: "2026-10-01T10:00:00.000Z" }), await insertPost({ date: "2026-10-02T10:00:00.000Z" }), await insertPost({ date: "2026-10-03T10:00:00.000Z" })];
+      for (const id of [a, b, c]) await call("PATCH", `/admin/api/timeline/entries/p${id}`, { pinned: true });
+      await call("PATCH", `/admin/api/timeline/entries/p${b}`, { hidden: true });
+      expect((await call("PUT", "/admin/api/timeline/pins", { locale: "en", keys: [`p${c}`, `p${b}`, `p${a}`] })).status).toBe(409); // a screen from before the Hide
+      expect((await call("PUT", "/admin/api/timeline/pins", { locale: "en", keys: [`p${c}`, `p${a}`] })).status).toBe(200);
+      const pinned = async () => ((await (await f("/api/public/v1/timeline?locale=en")).json()) as Feed).pinned.map((x) => x.key);
+      expect(await pinned()).toEqual([`p${c}`, `p${a}`]);
+      await call("PATCH", `/admin/api/timeline/entries/p${b}`, { hidden: false });
+      expect(await pinned()).toEqual([`p${c}`, `p${b}`, `p${a}`]);
+   });
+
+   it("the Featuring screen's Feature still puts a video on the site at once, also one that is a draft", async () => {
+      const { f, call } = client(await session(["Moderator"], "tl-dr6"));
+      const add = (body: Record<string, unknown>) => call("POST", "/admin/api/timeline/videos", { kind: "video", ref_id: "ft1", locale: "all", ...body });
+      await add({});
+      const res = await add({ publish: true });
+      expect(res.status).toBe(201);
+      const { key } = ((await res.json()) as { data: { key: string } }).data;
+      expect(await publicly(f)).toEqual({ api: [key], kv: [key], videos: ["ft1"] });
+      expect((await add({ publish: true })).status).toBe(200);
    });
 });
 

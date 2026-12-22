@@ -194,7 +194,7 @@ function initFeaturing(): void {
    }
 
    const addVideo = async (refId: string) => {
-      const res = await api<{ data: { existing: boolean } }>("POST", "/admin/api/timeline/videos", { kind: "video", ref_id: refId, locale: "all" });
+      const res = await api<{ data: { existing: boolean } }>("POST", "/admin/api/timeline/videos", { kind: "video", ref_id: refId, locale: "all", publish: true });
       toast(res.data.existing ? T().videoAlready : T().videoAdded, res.data.existing ? "bad" : "ok");
       reload();
    };

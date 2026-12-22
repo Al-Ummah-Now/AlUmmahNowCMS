@@ -6,6 +6,9 @@
  * main site (staff posts, and scholar posts editors featured: src/lib/scholars/main-site.ts), and every
  * video entry for the locale (or 'all') whose snapshot is public; minus hidden entries. Pinned
  * entries (pin_rank set) come first, by pin_rank; the rest by date, newest first.
+ *
+ * A hidden entry is a draft (src/lib/feed/admin.ts). Only previewItems reads drafts, for the
+ * authenticated draft preview (src/routes/preview.ts); everything published goes through feedItems.
  */
 import { trimSlash, type Env } from "../../env.ts";
 import { postSummaries, POST_SUMMARY_COLS, snapshotOf, toIso } from "../../routes/public-api.ts";
@@ -17,14 +20,16 @@ import { compareItems, compareSort, MAX_POST_VIDEOS, type FeedItem, type FeedLoc
 type Row = Record<string, unknown>;
 
 const P = (sql: string) => sql.replace(/\b(status|publish_at)\b/g, "p.$1");
-/** Live posts of ?1 on the timeline, joined to their overrides (alias te). */
-const POST_FROM = `FROM posts p LEFT JOIN timeline_entries te ON te.kind = 'post' AND te.post_id = p.id
-   WHERE p.locale = ?1 AND ${P(LIVE_SQL)} AND coalesce(p.show_on_timeline, 1) NOT IN (0, '0', 'false') AND ${mainSiteSql("p")} AND coalesce(te.hidden, 0) = 0`;
+/** Live posts of ?1 on the timeline, joined to their overrides (alias te), drafts included. */
+const POST_ANY = `FROM posts p LEFT JOIN timeline_entries te ON te.kind = 'post' AND te.post_id = p.id
+   WHERE p.locale = ?1 AND ${P(LIVE_SQL)} AND coalesce(p.show_on_timeline, 1) NOT IN (0, '0', 'false') AND ${mainSiteSql("p")}`;
+const POST_FROM = `${POST_ANY} AND coalesce(te.hidden, 0) = 0`;
 const POST_DATE = "coalesce(p.published_at, p.created_at)";
-/** Video entries for ?1 with a public snapshot (alias te, vs). */
-const VIDEO_FROM = `FROM timeline_entries te JOIN video_snapshots vs ON vs.kind = te.video_kind AND vs.ref_id = te.ref_id
-   WHERE te.kind = 'video' AND te.hidden = 0 AND (te.locale = ?1 OR te.locale = 'all')
+/** Video entries for ?1 with a public snapshot (alias te, vs), drafts included. */
+const VIDEO_ANY = `FROM timeline_entries te JOIN video_snapshots vs ON vs.kind = te.video_kind AND vs.ref_id = te.ref_id
+   WHERE te.kind = 'video' AND (te.locale = ?1 OR te.locale = 'all')
      AND json_valid(vs.snapshot) AND coalesce(json_extract(vs.snapshot, '$.public'), 1) IS NOT 0`;
+const VIDEO_FROM = `${VIDEO_ANY} AND te.hidden = 0`;
 const VIDEO_DATE = "coalesce(te.entry_date, te.created_at)";
 
 export const VIDEO_LINE = /^::video\[([A-Za-z0-9_-]{1,64})\]\s*$/gm;
@@ -138,29 +143,45 @@ async function snapshotsFor(db: D1Database, ids: string[]): Promise<Map<string, 
    return out;
 }
 
-/** Feed items of one locale matching `sel`. Pinned: by pin_rank. Otherwise newest first. */
+/** Published feed items of one locale matching `sel`. Pinned: by pin_rank. Otherwise newest first. */
 export async function feedItems(env: Env, l: FeedLocale, sel: Selection): Promise<FeedItem[]> {
+   return (await readItems(env, l, sel, POST_FROM, VIDEO_FROM)).items;
+}
+
+/** A feed item in the draft preview. Not a stored shape: the feed never holds a draft. */
+export type PreviewItem = FeedItem & { draft?: true };
+export const markDrafts = (items: FeedItem[], drafts: Set<string>): PreviewItem[] => items.map((i) => (drafts.has(i.key) ? { ...i, draft: true } : i));
+
+/** feedItems with the drafts in their places, marked: how the timeline looks once they are published. Draft preview only. */
+export async function previewItems(env: Env, l: FeedLocale, sel: Selection): Promise<PreviewItem[]> {
+   const { items, drafts } = await readItems(env, l, sel, POST_ANY, VIDEO_ANY);
+   return markDrafts(items, drafts);
+}
+
+async function readItems(env: Env, l: FeedLocale, sel: Selection, postFrom: string, videoFrom: string): Promise<{ items: FeedItem[]; drafts: Set<string> }> {
    const pw = where(sel, POST_DATE, "p", 1);
    const vw = where(sel, VIDEO_DATE, "v", 1);
    const lim = sel.limit ? ` LIMIT ${Math.max(1, Math.min(500, Math.floor(sel.limit)))}` : "";
    const order = sel.pinned ? "te.pin_rank, te.id" : undefined;
    const [posts, videos] = await Promise.all([
-      env.DB.prepare(`SELECT ${POST_SUMMARY_COLS.split(", ").map((c) => `p.${c}`).join(", ")}, p.body, te.pin_rank AS pin_rank ${POST_FROM}${pw.sql} ORDER BY ${order ?? `${POST_DATE} DESC, p.id DESC`}${lim}`)
+      env.DB.prepare(`SELECT ${POST_SUMMARY_COLS.split(", ").map((c) => `p.${c}`).join(", ")}, p.body, te.pin_rank AS pin_rank, te.hidden AS hidden ${postFrom}${pw.sql} ORDER BY ${order ?? `${POST_DATE} DESC, p.id DESC`}${lim}`)
          .bind(l, ...pw.binds)
          .all<Row>(),
-      env.DB.prepare(`SELECT te.*, vs.snapshot AS snapshot ${VIDEO_FROM}${vw.sql} ORDER BY ${order ?? `${VIDEO_DATE} DESC, te.id DESC`}${lim}`)
+      env.DB.prepare(`SELECT te.*, vs.snapshot AS snapshot ${videoFrom}${vw.sql} ORDER BY ${order ?? `${VIDEO_DATE} DESC, te.id DESC`}${lim}`)
          .bind(l, ...vw.binds)
          .all<Row>(),
    ]);
    const items = await toItems(env, posts.results, videos.results, l);
+   const drafts = new Set([...posts.results.filter((r) => Number(r.hidden)).map((r) => `p${Number(r.id)}`), ...videos.results.filter((r) => Number(r.hidden)).map((r) => `v${Number(r.id)}`)]);
    if (sel.pinned) {
       const rank = new Map<string, number>();
       for (const r of posts.results) rank.set(`p${Number(r.id)}`, Number(r.pin_rank));
       for (const r of videos.results) rank.set(`v${Number(r.id)}`, Number(r.pin_rank));
-      return items.sort((a, b) => (rank.get(a.key) ?? 0) - (rank.get(b.key) ?? 0) || a.key.localeCompare(b.key));
+      items.sort((a, b) => (rank.get(a.key) ?? 0) - (rank.get(b.key) ?? 0) || a.key.localeCompare(b.key));
+      return { items, drafts };
    }
    items.sort(compareItems);
-   return sel.limit ? items.slice(0, sel.limit) : items;
+   return { items: sel.limit ? items.slice(0, sel.limit) : items, drafts };
 }
 
 /** One row per item on the timeline: enough to place it (week, pinned) and to notice a change. */

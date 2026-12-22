@@ -1,8 +1,9 @@
 /** @jsxImportSource hono/jsx */
 /**
- * Home timeline (www's home page): pinned items in their order, then everything else newest first,
- * with hidden and scheduled items marked; add a post or a video, pin, reorder pins, hide, remove;
- * recent changes (who, when); the KV publishing state. Behaviour: src/admin/client/timeline.ts.
+ * Home timeline (www's home page): the drafts (what is not on the site, each with its Publish button),
+ * then pinned items in their order, then everything else newest first, with scheduled items marked;
+ * add a post or a video (as a draft), publish, preview, pin, reorder pins, hide, remove; recent
+ * changes (who, when); the KV publishing state. Behaviour: src/admin/client/timeline.ts.
  */
 import { adminTimeline, missingCount, postCounts, recentChanges, type AdminEntry, type Change } from "../../lib/feed/admin.ts";
 import { pageCounts, pageList, type ListPageRow } from "../../lib/page-entries.ts";
@@ -36,10 +37,11 @@ function Entry(props: { v: View; e: AdminEntry; pinned: boolean; videosWebUrl: s
    const label = e.title || e.refId || e.key;
    const href = e.type === "post" ? `/posts/${e.id}` : `${props.videosWebUrl}/${e.kind === "playlist" ? "playlist" : e.kind === "channel" ? "channel" : "watch"}/${encodeURIComponent(e.refId ?? "")}`;
    const unavailable = e.unavailable;
+   const isPinned = e.pinRank !== null;
    // A row in one language: its override is in that language (a curated page's list: the page's).
    const rowLang: "en" | "ar" = e.locale === "en" || e.locale === "ar" ? e.locale : props.lang;
    return (
-      <li class={`row vrow card tl-row${e.hidden ? " is-hidden" : ""}`} data-key={e.key} data-title={label} draggable={pinned ? "true" : undefined}>
+      <li class={`row vrow card tl-row${e.hidden ? " is-draft" : ""}`} data-key={e.key} data-title={label} draggable={pinned ? "true" : undefined}>
          {pinned ? (
             <span class="grip" aria-hidden="true">
                <Icon name="grip" size={18} />
@@ -64,10 +66,11 @@ function Entry(props: { v: View; e: AdminEntry; pinned: boolean; videosWebUrl: s
                   {e.type === "video" && e.channel ? <span dir="auto">{e.channel}</span> : null}
                   {e.type === "video" && props.home ? <span class="badge loc">{v.t.locales[(e.locale as "en" | "ar" | "all") ?? "all"]}</span> : null}
                   {e.hidden ? (
-                     <span class="badge draft" data-hidden-badge>
-                        {t.hidden}
+                     <span class="badge draft" data-draft-badge>
+                        {v.t.status.draft}
                      </span>
                   ) : null}
+                  {e.hidden && e.pinRank !== null ? <span class="badge loc">{t.pinned}</span> : null}
                   {e.scheduled ? (
                      <span class="badge scheduled">
                         {t.scheduledFor} <LocalTime iso={e.publishAt} lang={v.prefs.lang} />
@@ -82,6 +85,11 @@ function Entry(props: { v: View; e: AdminEntry; pinned: boolean; videosWebUrl: s
                </div>
             </div>
             <div class="vend">
+               {e.hidden ? (
+                  <button type="button" class="btn primary sm" data-publish aria-label={`${v.t.common.publish}: ${label}`}>
+                     <Icon name="upload" size={16} /> {v.t.common.publish}
+                  </button>
+               ) : null}
                {pinned ? (
                   <span class="row-tools">
                      <button type="button" class="btn ghost sm icon-only" data-move="up" aria-label={`${v.t.common.moveUp}: ${label}`} title={v.t.common.moveUp}>
@@ -92,12 +100,14 @@ function Entry(props: { v: View; e: AdminEntry; pinned: boolean; videosWebUrl: s
                      </button>
                   </span>
                ) : null}
-               <button type="button" class="btn sm" data-pin={pinned ? "0" : "1"} aria-label={`${pinned ? t.unpin : t.pin}: ${label}`}>
-                  <Icon name="pin" size={16} /> {pinned ? t.unpin : t.pin}
+               <button type="button" class="btn sm" data-pin={isPinned ? "0" : "1"} aria-label={`${isPinned ? t.unpin : t.pin}: ${label}`}>
+                  <Icon name="pin" size={16} /> {isPinned ? t.unpin : t.pin}
                </button>
-               <button type="button" class="btn sm" data-hide={e.hidden ? "0" : "1"} aria-pressed={e.hidden ? "true" : "false"} aria-label={`${e.hidden ? t.show : t.hide}: ${label}`}>
-                  <Icon name={e.hidden ? "eye" : "eyeOff"} size={16} /> {e.hidden ? t.show : t.hide}
-               </button>
+               {e.hidden ? null : (
+                  <button type="button" class="btn sm" data-hide aria-label={`${t.hide}: ${label}`}>
+                     <Icon name="eyeOff" size={16} /> {t.hide}
+                  </button>
+               )}
                <button type="button" class="btn ghost sm tl-remove" data-remove={e.type} aria-label={`${t.remove}: ${label}`}>
                   <Icon name="x" size={16} /> {t.remove}
                </button>
@@ -210,7 +220,7 @@ function Changes(props: { v: View; items: Change[] }) {
                {props.items.map((c) => (
                   <li>
                      <ChangeWho v={v} c={c} />{" "}
-                     {t.actions[c.action] ?? c.action} {c.action !== "reorder" && c.action !== "rebuild" ? c.title ? <bdi dir="auto">{c.title}</bdi> : <span class="muted">{t.gone}</span> : null} · <LocalTime iso={c.created_at} lang={v.prefs.lang} />
+                     {t.actions[c.action === "add" && (c.detail as { draft?: unknown } | null)?.draft === true ? "addDraft" : c.action] ?? c.action} {c.action !== "reorder" && c.action !== "rebuild" ? c.title ? <bdi dir="auto">{c.title}</bdi> : <span class="muted">{t.gone}</span> : null} · <LocalTime iso={c.created_at} lang={v.prefs.lang} />
                   </li>
                ))}
             </ol>
@@ -244,11 +254,11 @@ export async function timelineScreen(v: View, env: Parameters<typeof adminTimeli
    const home = !page;
    const apiBase = page ? `/admin/api/lists/${page.id}` : "/admin/api/timeline";
    // The picker marks what is already on this list ("kind:ref_id").
-   const added = [...list.pinned, ...list.items].filter((e) => e.type === "video" && e.refId).map((e) => `${e.kind}:${e.refId}`).join(" ");
+   const added = [...list.drafts, ...list.pinned, ...list.items].filter((e) => e.type === "video" && e.refId).map((e) => `${e.kind}:${e.refId}`).join(" ");
    const lang = v.t.locales[locale];
    // The empty list says why it is empty, in the same terms as the "Add a post" chooser.
-   const emptyTitle = list.pinned.length ? t.itemsAllPinned : page ? t.listEmpty : t.itemsEmpty(lang);
-   const emptyBody = list.pinned.length || page ? undefined : counts.published === 0 ? t.itemsNoPosts(lang) : counts.off > 0 ? t.itemsOff(counts.off) : undefined;
+   const emptyTitle = list.pinned.length ? t.itemsAllPinned : list.drafts.length ? t.itemsOnlyDrafts : page ? t.listEmpty : t.itemsEmpty(lang);
+   const emptyBody = list.pinned.length || list.drafts.length || page ? undefined : counts.published === 0 ? t.itemsNoPosts(lang) : counts.off > 0 ? t.itemsOff(counts.off) : undefined;
    const q = (extra = "") => `/timeline?locale=${locale}${extra}`;
    return (
       <>
@@ -259,6 +269,10 @@ export async function timelineScreen(v: View, env: Parameters<typeof adminTimeli
                saved: t.saved,
                added: t.added,
                already: t.already,
+               alreadyDraft: t.alreadyDraft,
+               published: t.published,
+               taken: t.taken,
+               removeDraft: t.removeDraft,
                conflict: t.conflict,
                removePost: page ? t.listRemovePost : t.removePost,
                removeVideo: page ? t.listRemoveVideo : t.removeVideo,
@@ -304,10 +318,17 @@ export async function timelineScreen(v: View, env: Parameters<typeof adminTimeli
                   <Icon name="languages" size={16} /> {v.t.l10n.translateMissing}
                </button>
             ) : null}
+            {/* Mints a signed, 30-minute token for this page only and opens www (src/routes/preview.ts). */}
+            <a class="btn sm" href={page ? `/preview/pages/${page.id}` : `/preview/home/${locale}`} target="_blank" rel="noopener" data-preview aria-describedby="tl-preview-help">
+               <Icon name="eye" size={16} /> {t.preview}
+            </a>
             <a class="btn ghost sm" href={page ? `${v.wwwUrl}/${locale}/${page.slug}/` : `${v.wwwUrl}/${locale}/`} target="_blank" rel="noopener">
                <Icon name="external" size={16} class="flip" /> {page ? t.openPage : t.openSite}
             </a>
          </div>
+         <p class="help" id="tl-preview-help" style="margin:0">
+            {page ? t.listPreviewHelp : t.previewHelp}
+         </p>
          {home && (missing > 0 || missingOnly) ? (
             <p class="help" id="tl-missing-help" style="margin:0">
                {v.t.l10n.missingFilterHelp}
@@ -315,6 +336,23 @@ export async function timelineScreen(v: View, env: Parameters<typeof adminTimeli
          ) : null}
          <div class="tl-layout" data-timeline data-locale={locale} data-api={apiBase}>
             <div class="stack">
+               {list.drafts.length ? (
+                  <section class="stack" aria-labelledby="tl-drafts-h">
+                     <div>
+                        <h2 id="tl-drafts-h" class="tl-h">
+                           <Icon name="pen" size={18} /> {t.drafts} <span class="badge loc">{num(list.drafts.length, v.prefs.lang)}</span>
+                        </h2>
+                        <p class="help" id="tl-drafts-help" style="margin:0">
+                           {t.draftsHelp}
+                        </p>
+                     </div>
+                     <ol class="rows vrows" data-drafts aria-describedby="tl-drafts-help">
+                        {list.drafts.map((e, i) => (
+                           <Entry v={v} e={e} pinned={false} videosWebUrl={videosWebUrl} index={i} home={home} lang={locale} />
+                        ))}
+                     </ol>
+                  </section>
+               ) : null}
                {!before ? (
                   <section class="stack" aria-labelledby="tl-pinned-h">
                      <div>
@@ -337,7 +375,7 @@ export async function timelineScreen(v: View, env: Parameters<typeof adminTimeli
                   </section>
                ) : null}
                <section class="stack" aria-labelledby="tl-items-h">
-                  <h2 id="tl-items-h" class="tl-h">
+                  <h2 id="tl-items-h" class="tl-h" tabindex={-1}>
                      <Icon name="timeline" size={18} /> {t.items}
                   </h2>
                   {list.items.length ? (
