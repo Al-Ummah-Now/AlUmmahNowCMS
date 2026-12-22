@@ -24,7 +24,7 @@ import { getBkndApp, MediaExistsError } from "./app.ts";
 import { MEDIA_MAX_BYTES } from "./bknd-config.ts";
 import { validateBkndEntityRequest } from "./lib/bknd-query.ts";
 import { ALLOWED_UPLOAD, blockedApiPath, contentCollectionPath, deleteTarget, isRetiredBkndAdminPath, sniffImageType, uploadAllowed, uploadName, validMediaKey } from "./lib/paths.ts";
-import { safeReturnPath } from "./lib/return-path.ts";
+import { PAGE_USER_HEADER, safeReturnPath } from "./lib/return-path.ts";
 import { ConfigError, runtimeConfig, videosUrls, type Env } from "./env.ts";
 import { remoteJwks } from "./lib/oidc.ts";
 import { refreshCuratedSnapshots } from "./lib/snapshots.ts";
@@ -131,6 +131,10 @@ async function resolveSession(c: Ctx, deps: Deps): Promise<{ user?: AuthUser; pa
    const app = await deps.getApp(c);
    const user = (await app.module.auth.authenticator.resolveAuthFromRequest(c.req.raw)) as AuthUser | undefined;
    if (!user || !isCmsRole(user.role)) return {};
+   // The browser switched accounts under an open page: its edits belong to the account it was made for, so for
+   // that page there is no session (401) until that account is back (src/admin/client/reauth.ts)
+   const pageUser = c.req.header(PAGE_USER_HEADER);
+   if (pageUser !== undefined && pageUser !== String(user.id)) return {};
    // Single sign-out ended this session (copied cookies too); other browsers keep theirs
    if (await sessionEnded(c.env.DB, user)) return {};
    if (sessionPasskeyLapsed(user)) return { passkeyLapsed: true };

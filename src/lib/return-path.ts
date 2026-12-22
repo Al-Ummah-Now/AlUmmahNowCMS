@@ -1,6 +1,8 @@
 /** Where the sign-in tab opened by an ended session finishes (src/admin/client/reauth.ts), and the channel it tells the editor on. */
 export const REAUTHED_PATH = "/sso/reauthed";
 export const REAUTHED_CHANNEL = "cms-session";
+/** The CMS user id a staff page was made for, on each of its requests: another account's session is refused (src/index.ts). */
+export const PAGE_USER_HEADER = "X-CMS-User";
 
 /**
  * Open-redirect guard for `/sso/login?return=`. Only same-origin, absolute paths are allowed;

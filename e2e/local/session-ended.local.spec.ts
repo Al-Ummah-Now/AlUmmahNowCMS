@@ -61,7 +61,12 @@ for (const lang of ["en", "ar"] as const) {
       await expect(dlg.getByRole("link", { name: T.common.sessionSwitch })).toHaveAttribute("href", /^\/sso\/accounts\?return=/);
       await shot(page, `session-other-account-${lang}`);
       if (!wrong.isClosed()) await wrong.close();
-      await expect(dlg).toBeVisible();
+      // Put off, then saved again: still not under the other account, whose session is live by now
+      await dlg.getByRole("button", { name: T.common.sessionLater }).click();
+      await page.locator('button[type=submit][data-action="draft"]').first().click();
+      await expect(dlg.locator("[data-session-other]")).toBeVisible();
+      const untouched = (await (await page.request.get(`${ON}/api/data/entity/posts/${id}`)).json()) as { data: { title: string } };
+      expect(untouched.data.title).toBe("Before");
 
       // Then their own (auth's chooser is not part of the mock: the plain sign-in stands in for it)
       await signInAs(me);

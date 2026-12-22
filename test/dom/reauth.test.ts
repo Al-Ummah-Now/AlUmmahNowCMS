@@ -39,6 +39,8 @@ beforeEach(() => {
       vi.fn(async (url: string, init: RequestInit) => {
          if (ended) return json(...refusal);
          if (url === "/api/auth/me") return json(200, { user: { id: Number(me) } });
+         // As resolveSession does (src/index.ts)
+         if ((init.headers as Record<string, string>)["X-CMS-User"] !== me) return json(401, { error: "unauthorized" });
          sent.push({ method: init.method!, body: init.body });
          return json(200, { ok: true });
       }),
@@ -86,6 +88,24 @@ describe("a request refused because the session ended", () => {
       expect(link()).toMatch(/^\/sso\/accounts\?return=/);
       signedInAs("7");
       await save;
+      expect(sent).toHaveLength(1);
+   });
+
+   it("a different account signed in, then Not now: the next save is still not sent under it", async () => {
+      const first = api("PATCH", "/x", {});
+      first.catch(() => {});
+      await vi.waitFor(() => expect(dlg().open).toBe(true));
+      signedInAs("8");
+      await vi.waitFor(() => expect(dlg().querySelector<HTMLElement>("[data-session-other]")!.hidden).toBe(false));
+      dlg().close("later");
+      await expect(first).rejects.toMatchObject({ status: 401 });
+      const next = api("PATCH", "/x", {});
+      // Straight to "a different account", with no new sign-in needed to find out
+      await vi.waitFor(() => expect(link()).toMatch(/^\/sso\/accounts/));
+      await vi.waitFor(() => expect(dlg().querySelector<HTMLElement>("[data-session-other]")!.hidden).toBe(false));
+      expect(sent).toEqual([]);
+      signedInAs("7");
+      await next;
       expect(sent).toHaveLength(1);
    });
 

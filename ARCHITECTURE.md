@@ -82,6 +82,8 @@ browser (staff) ──► cms.alummahnow.net  (Worker al-ummah-now-cms)
   ended". Its button signs in in a new tab that ends on `/sso/reauthed`; that page posts on the same-origin
   `cms-session` BroadcastChannel, the dialog checks through `/api/auth/me` that the **same** account came
   back, and the request is sent once more. The gate refuses before any handler, so nothing is applied twice.
+  Every page request also carries `X-CMS-User`, the account the page was made for; the Worker answers `401`
+  when the session is another account's, so an edit is never saved under the wrong name.
 - `/api/data/*` and media writes answer `401` without a session, and `403` only when the account may not.
 - Account chooser (`/sso/no-access`, `/sso/accounts`, linked from the picker and the admin's account menu): the
   browser reads `GET {AUTH}/session/accounts` (credentialed; auth's CORS must allow the CMS origin,
