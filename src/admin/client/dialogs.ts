@@ -12,7 +12,7 @@ import { validBlockUrl } from "../../lib/blocks.ts";
 import { $, strings, toast, uploadInProgress } from "./dom.ts";
 
 /** Opens a dialog with no stale answer (Esc keeps the previous returnValue) and resolves with the new one. */
-function ask(dlg: HTMLDialogElement): Promise<string> {
+export function ask(dlg: HTMLDialogElement): Promise<string> {
    dlg.returnValue = "";
    dlg.showModal();
    return new Promise((resolve) => dlg.addEventListener("close", () => resolve(dlg.returnValue), { once: true }));

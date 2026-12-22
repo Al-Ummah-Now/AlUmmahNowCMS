@@ -6,6 +6,7 @@ describe("safeReturnPath", () => {
       ["/", "/"],
       ["/data/entity/posts", "/data/entity/posts"],
       ["/picker?lang=ar#x", "/picker?lang=ar#x"],
+      ["/sso/reauthed?lang=ar", "/sso/reauthed?lang=ar"],
    ])("keeps same-origin path %s", (input, out) => expect(safeReturnPath(input)).toBe(out));
 
    it.each([
@@ -24,6 +25,8 @@ describe("safeReturnPath", () => {
       ["evil.example"],
       ["/sso/login?return=/"],
       ["/sso/callback"],
+      ["/sso/reauthed/../login"],
+      ["/sso/reauthed/x"],
       ["/" + "a".repeat(3000)],
       ["/.//evil.example"],
       ["/a/..//evil.example"],

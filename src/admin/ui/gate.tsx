@@ -56,6 +56,8 @@ export interface GateContent {
    actionsHtml: string;
    /** The account chooser (src/lib/accounts.ts), already safe HTML, and its script. */
    chooser?: { html: string; script: string };
+   /** A page script of its own (Signed in again), run with the page's nonce. */
+   script?: string;
    testId: string;
    /**
     * The error-page family's card (404, 500, 503; wiki guides/error-pages.md) instead of the gate card:
@@ -140,6 +142,7 @@ export function GatePage(props: { v: GateView; c: GateContent }) {
             </main>
             )}
             {c.chooser ? <script nonce={v.nonce}>{raw(c.chooser.script)}</script> : null}
+            {c.script ? <script nonce={v.nonce}>{raw(c.script)}</script> : null}
          </body>
       </html>
    );

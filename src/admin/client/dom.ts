@@ -70,20 +70,36 @@ let uploadsInFlight = 0;
 
 export const uploadInProgress = (): boolean => uploadsInFlight > 0;
 
-export async function api<T = unknown>(method: string, url: string, body?: unknown): Promise<T> {
+/** Why a request was refused: no session, or a staff passkey grace session past its deadline (src/lib/passkeys.ts). */
+export type SessionEnd = "signed-out" | "passkey";
+
+/** Whether a response means the session ended (not "this account may not do that"). */
+export function sessionEnd(status: number, body: unknown): SessionEnd | null {
+   if (status === 401) return "signed-out";
+   return status === 403 && (body as { error?: unknown } | null)?.error === "passkey_required" ? "passkey" : null;
+}
+
+/** Asked once per refused request; true = signed in again, send it once more (src/admin/client/reauth.ts). */
+let sessionEnded: ((end: SessionEnd, method: string) => Promise<boolean>) | null = null;
+
+export function onSessionEnded(handler: typeof sessionEnded): void {
+   sessionEnded = handler;
+}
+
+export async function api<T = unknown>(method: string, url: string, body?: unknown, signal?: AbortSignal): Promise<T> {
    if (body instanceof FormData) {
       uploadsInFlight++;
       try {
-         return await request<T>(method, url, body);
+         return await request<T>(method, url, body, signal);
       } finally {
          uploadsInFlight--;
       }
    }
-   return request<T>(method, url, body);
+   return request<T>(method, url, body, signal);
 }
 
-async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
-   const init: RequestInit = { method, credentials: "same-origin", headers: { accept: "application/json" } };
+async function request<T>(method: string, url: string, body?: unknown, signal?: AbortSignal, again = false): Promise<T> {
+   const init: RequestInit = { method, credentials: "same-origin", headers: { accept: "application/json" }, signal };
    if (body instanceof FormData) init.body = body;
    else if (body !== undefined) {
       init.body = JSON.stringify(body);
@@ -97,7 +113,8 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
    } catch {
       parsed = text;
    }
-   if (res.status === 401) location.replace(`/sso/login?return=${encodeURIComponent(location.pathname + location.search)}`);
+   const end = sessionEnd(res.status, parsed);
+   if (end && !again && (await sessionEnded?.(end, method))) return request<T>(method, url, body, signal, true);
    if (!res.ok) throw new ApiError(res.status, parsed);
    return parsed as T;
 }

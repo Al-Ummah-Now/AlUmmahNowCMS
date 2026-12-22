@@ -59,9 +59,34 @@ describe("unauthenticated", () => {
       expect((await f("/auth/login")).headers.get("location")).toMatch(/^\/sso\/login/);
    });
 
-   it("the guest role has no data permissions", async () => {
-      const res = await makeWorker()("/api/data/entity/posts");
-      expect(res.status).toBe(403);
+   it("without a session the data API and media writes answer 401 (not signed in), never 403 (not allowed)", async () => {
+      const f = makeWorker();
+      const headers = { origin: CMS, "content-type": "application/json" };
+      expect((await f("/api/data/entity/posts")).status).toBe(401);
+      expect((await f("/api/data/entity/posts/1", { method: "PATCH", headers, body: '{"title":"x"}' })).status).toBe(401);
+      expect((await f("/api/data/entity/posts/1", { method: "DELETE", headers })).status).toBe(401);
+      expect((await f("/api/media/upload/a.png", { method: "POST", headers })).status).toBe(401);
+   });
+
+   it("a session lasts one hour, so a role removed in auth stops working within the hour", async () => {
+      const { callback } = await signIn(["Admin"], { id: "ttl-1", email: "ttl1@example.com" });
+      const auth = callback.headers.getSetCookie().find((c) => c.startsWith("auth="))!;
+      const cookieEnds = Date.parse(/expires=([^;]+)/i.exec(auth)![1]);
+      expect(Math.abs(cookieEnds - Date.now() - 3600_000)).toBeLessThan(10_000);
+      const { iat, exp } = JSON.parse(atob(decodeURIComponent(auth.slice(5)).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))) as { iat: number; exp: number };
+      expect(exp - iat).toBe(3600);
+   });
+
+   it("the re-sign-in tab ends on /sso/reauthed, which tells the waiting editor", async () => {
+      const { callback, fetchCms } = await signIn(["Admin"], { id: "re-1", email: "re1@example.com" }, { returnPath: "/sso/reauthed?lang=ar" });
+      expect(callback.headers.get("location")).toBe("/sso/reauthed?lang=ar");
+      const page = await fetchCms("/sso/reauthed?lang=ar", { headers: { cookie: cookiesOf(callback) } });
+      expect(page.status).toBe(200);
+      const html = await page.text();
+      expect(html).toContain('dir="rtl"');
+      expect(html).toContain('new BroadcastChannel("cms-session").postMessage("signed-in")');
+      // Signed out: it says nothing and signs in first
+      expect((await fetchCms("/sso/reauthed")).headers.get("location")).toBe("/sso/login?return=%2Fsso%2Freauthed");
    });
 });
 
@@ -225,8 +250,8 @@ describe("callback", () => {
       expect(screen.status).toBe(302);
       expect(screen.headers.get("location")).toBe("/sso/login?return=%2Fposts");
       expect((await fetchCms("/picker/api/search?kind=video&q=ab", { headers: { cookie: copied } })).status).toBe(401);
-      // bknd's API too: the copy is a guest there (no data permissions), not the signed-out account
-      expect((await fetchCms("/api/data/entity/posts", { headers: { cookie: copied } })).status).toBe(403);
+      // bknd's API too
+      expect((await fetchCms("/api/data/entity/posts", { headers: { cookie: copied } })).status).toBe(401);
    });
 
    it("a sign-out ends only that browser's session: the account's other browsers stay signed in", async () => {

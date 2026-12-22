@@ -9,7 +9,7 @@
  *     now >= deadline → no CMS session; the "Passkey needed" page (not an error)
  *     now <  deadline → a session, with the banner "Add a passkey by <date>"
  *
- * A grace session keeps the deadline in its bknd JWT (`pkd`), so the 8 h session never outlives
+ * A grace session keeps the deadline in its bknd JWT (`pkd`), so the session never outlives
  * it: from the deadline on, the next request shows the page (src/index.ts session gate).
  */
 import { normalizeRole } from "./roles.ts";

@@ -77,6 +77,44 @@ export function LeaveDialog(props: { v: HasStrings }) {
    );
 }
 
+/**
+ * "Your session ended" — shown when a save is refused because the session ended (src/admin/client/reauth.ts).
+ * The sign-in opens in a new tab, so the page keeps its edits. `userId` is this page's own account.
+ */
+export function SessionDialog(props: { v: HasStrings & { user: { id: string; email: string } } }) {
+   const { t, user } = props.v;
+   return (
+      <dialog class="dlg sm" id="session-dlg" aria-labelledby="session-h" aria-describedby="session-p" data-user={user.id}>
+         <form method="dialog">
+            <div class="dlg-h">
+               <h2 id="session-h">{t.common.sessionTitle}</h2>
+            </div>
+            <div class="dlg-b" style="display:grid;gap:14px">
+               <p id="session-p" style="margin:0;text-wrap:balance">
+                  {t.common.sessionBody}
+               </p>
+               <div aria-live="polite">
+                  <div data-session-other hidden>
+                     <p class="err" style="margin:0;text-wrap:balance">{t.common.sessionOther}</p>
+                     <p style="margin:0;font-weight:600;overflow-wrap:anywhere">
+                        <bdi>{user.email}</bdi>
+                     </p>
+                  </div>
+               </div>
+            </div>
+            <div class="dlg-f">
+               <button class="btn" value="later">
+                  {t.common.sessionLater}
+               </button>
+               <a class="btn primary" href="/sso/login" target="_blank" data-session-sign-in data-switch={t.common.sessionSwitch} autofocus>
+                  {t.common.sessionSignIn}
+               </a>
+            </div>
+         </form>
+      </dialog>
+   );
+}
+
 /** The markdown toolbars' "Insert link" dialog (src/admin/client/dialogs.ts `askLink`). */
 export function LinkDialog(props: { v: HasStrings }) {
    const { t } = props.v;
