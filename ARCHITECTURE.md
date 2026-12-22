@@ -59,7 +59,8 @@ browser (staff) ──► cms.alummahnow.net  (Worker al-ummah-now-cms)
   entities with JSON fields). `content-rules.ts` mutates `event.params.data` in place instead.
 - An enum's `default_value` is not applied before the required check → the plugin defaults `status`.
 - The default CORS reflects any origin with credentials → pinned to the CMS origin.
-- The session cookie is named `auth` by bknd; it is Secure, HttpOnly, SameSite=Lax, Path=/, 8 h.
+- The session cookie is named `auth` by bknd; it is Secure, HttpOnly, SameSite=Lax, Path=/, 1 h (`SESSION_TTL_SECONDS`):
+  a role removed in auth stops working here within the hour.
 - bknd's admin UI is not served (CMS#30): `/bknd/*` goes to `/`, and its old `/data/*`, `/media/*`,
   `/auth/users`, `/settings` … URLs redirect to the matching staff screen (`src/admin/legacy.ts`).
   The staff screens talk to bknd only through its API (`/api/*`) and the Worker's `/admin/api/*`.
@@ -73,9 +74,15 @@ browser (staff) ──► cms.alummahnow.net  (Worker al-ummah-now-cms)
   sign-in (no prompt), so there is no error page and no loop. Other errors show "Sign-in failed".
 - Auth tokens are not kept after the callback: the CMS needs the identity and roles once; the
   picker calls the public videos API server-side without a user token. So nothing is refreshed.
-  When the 8 h bknd session ends, the gate (full page loads) or the staff screens' session watcher
+  When the 1 h bknd session ends, the gate (full page loads) or the staff screens' session watcher
   (`src/admin/client/shell.ts`: `/api/auth/me` on focus, on becoming visible and every 5 min) sends
   the browser to `/sso/login`, which is silent while auth has a browser session.
+- A session that ends **with work on the page** never loses it (`src/admin/client/reauth.ts`): the watcher
+  leaves the page alone, and the next refused request (`401`, or `403 passkey_required`) opens "Your session
+  ended". Its button signs in in a new tab that ends on `/sso/reauthed`; that page posts on the same-origin
+  `cms-session` BroadcastChannel, the dialog checks through `/api/auth/me` that the **same** account came
+  back, and the request is sent once more. The gate refuses before any handler, so nothing is applied twice.
+- `/api/data/*` and media writes answer `401` without a session, and `403` only when the account may not.
 - Account chooser (`/sso/no-access`, `/sso/accounts`, linked from the picker and the admin's account menu): the
   browser reads `GET {AUTH}/session/accounts` (credentialed; auth's CORS must allow the CMS origin,
   and these pages' CSP allows `connect-src` to the auth origin). Switch = `POST /session/switch` then
@@ -107,4 +114,4 @@ Senior Reviewer (Scholar and Member are not staff). For staff with a deadline wh
 - **Grace (deadline ahead):** a normal session whose JWT also holds `pkd` (the deadline), and the
   admin shows the banner "Add a passkey by <date>". From `pkd` on, the gate sends screens to the
   page and APIs (`/admin/api`, `/picker/api`, `/api`) answer `403 { error: "passkey_required",
-  setup_url }`; the session watcher follows that to the page. The 8 h session never outlives it.
+  setup_url }`; the session watcher follows that to the page. The session never outlives it.

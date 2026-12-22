@@ -16,7 +16,7 @@ import { assetUrls } from "../admin/assets.ts";
 import { stringsFor } from "../admin/ui/layout.tsx";
 import { GatePage, type GateContent } from "../admin/ui/gate.tsx";
 import { createPkce, randomToken } from "../lib/pkce.ts";
-import { safeReturnPath } from "../lib/return-path.ts";
+import { REAUTHED_CHANNEL, REAUTHED_PATH, safeReturnPath } from "../lib/return-path.ts";
 import { mapRoles } from "../lib/roles.ts";
 import { passkeyNeededPath, passkeySetupUrl, passkeySignInPath, passkeyVerdict } from "../lib/passkeys.ts";
 import { upsertSsoUser } from "../lib/users.ts";
@@ -131,7 +131,7 @@ export async function renderErrorStatus(c: Ctx, kind: FamilyKind, status: 404 | 
    }
 }
 
-export type GateKind = "no_access" | "accounts" | "logged_out" | "sign_in_failed" | FamilyKind;
+export type GateKind = "no_access" | "accounts" | "reauthed" | "logged_out" | "sign_in_failed" | FamilyKind;
 /** The error-page family (wiki guides/error-pages.md): an unknown page, a server error, the CMS unavailable. */
 export type FamilyKind = "not_found" | "error" | "unavailable";
 
@@ -166,6 +166,14 @@ export async function renderGate(
          title: t.accountsTitle,
          body: t.accountsBody,
          actionsHtml: `<a class="btn primary" href="${esc(o.accounts?.returnPath ?? "/")}">${esc(t.backToCms)}</a>`,
+      },
+      // The tab an ended session's sign-in opened: tells the waiting editor, then closes where the browser lets it
+      reauthed: {
+         icon: "check",
+         title: t.reauthedTitle,
+         body: t.reauthedBody,
+         actionsHtml: `<a class="btn" href="/">${esc(t.backToCms)}</a>`,
+         script: `new BroadcastChannel(${JSON.stringify(REAUTHED_CHANNEL)}).postMessage("signed-in");close();`,
       },
       logged_out: {
          icon: "logout",
@@ -365,7 +373,7 @@ export function ssoRoutes(deps: Deps): Hono<AppEnv> {
 
       // Staff passkeys (src/lib/passkeys.ts): past the deadline without a passkey sign-in there is no
       // session, only the "Passkey needed" page; inside the grace period the session carries the
-      // deadline (pkd), so it lapses then even if its 8 h are not over.
+      // deadline (pkd), so it lapses then even if its hour is not over.
       const passkey = passkeyVerdict(identity);
       if (passkey.kind === "required") {
          log.info("sso refused: passkey required", { ...who, role });
@@ -429,6 +437,14 @@ export function ssoRoutes(deps: Deps): Hono<AppEnv> {
       const target = new URL(`${cfg.issuer}/logout`);
       target.searchParams.set("return", `${cfg.wwwUrl}/`);
       return c.redirect(target.toString(), 302);
+   });
+
+   // Ends the sign-in an ended session opened in a new tab. Without a session there is nothing to tell: sign in first.
+   sso.get("/reauthed", async (c) => {
+      const app = await deps.getApp(c);
+      const user = await app.module.auth.authenticator.resolveAuthFromRequest(c.req.raw);
+      if (!user) return c.redirect(`/sso/login?return=${encodeURIComponent(REAUTHED_PATH)}`, 302);
+      return renderGate(c, deps.fetch, "reauthed", 200);
    });
 
    // Staff passkeys (src/lib/passkeys.ts): a page, not an error. Needs no CMS session (it has none).

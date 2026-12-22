@@ -1,5 +1,6 @@
 /** Shell behaviour: drawer, popover menus, session watcher. */
-import { $, $$, coverBar, fitToViewport } from "./dom.ts";
+import { $, $$, coverBar, fitToViewport, sessionEnd } from "./dom.ts";
+import { hasWork, leaveToSignIn } from "./reauth.ts";
 
 export function initShell(): void {
    const drawer = $<HTMLDialogElement>("#drawer");
@@ -51,18 +52,18 @@ export function initShell(): void {
          }
    });
 
-   // Session watcher: an expired session goes straight to SSO (silent while auth has a session).
+   // Session watcher: an expired session goes straight to SSO (silent while auth has a session). Never with
+   // work on the page: it stays, and the next save offers the sign-in (src/admin/client/reauth.ts).
    let busy = false;
    const check = async () => {
-      if (busy) return;
+      if (busy || hasWork()) return;
       busy = true;
       try {
          const r = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" } });
-         const back = encodeURIComponent(location.pathname + location.search);
-         // A staff passkey grace session past its deadline: the "Passkey needed" page (src/lib/passkeys.ts)
-         const passkey = r.status === 403 && ((await r.json().catch(() => null)) as { error?: unknown } | null)?.error === "passkey_required";
-         if (passkey) location.replace(`/sso/passkey-needed?return=${back}`);
-         else if (r.status === 401 || r.status === 403) location.replace(`/sso/login?return=${back}`);
+         // bknd answers /me with 403 for a guest too
+         const end = sessionEnd(r.status, await r.json().catch(() => null)) ?? (r.status === 403 ? "signed-out" : null);
+         // Asked again: typing may have started while this was on its way
+         if (end && !hasWork()) leaveToSignIn(end);
       } catch {
          /* offline: try later */
       } finally {

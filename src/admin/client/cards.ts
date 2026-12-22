@@ -1,4 +1,4 @@
-import { $, $$, api } from "./dom.ts";
+import { $, $$, api, ApiError } from "./dom.ts";
 import { formatNumber } from "../../lib/format.ts";
 
 type Job = { id: string; status: string };
@@ -63,22 +63,18 @@ export function initDesignedCards() {
       reset();
    });
 
-   const request = (url: string, body?: object) => fetch(url, {
-      method: body ? "POST" : "GET",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-      cache: "no-store",
-   }).then(async (response) => {
-      const result = await response.json();
-      if (!response.ok) {
-         if (result?.error === "card_slide_limit" && Number.isInteger(result.limit)) {
-            const count = formatNumber(result.limit, lang, { useGrouping: false });
-            throw new RangeError(translate(`This passage needs more than ${count} cards. Choose a shorter passage.`, `يحتاج هذا المقطع إلى أكثر من ${count} بطاقة. اختر مقطعًا أقصر.`));
+   const request = async <T>(url: string, body?: object): Promise<T> => {
+      try {
+         return await api<T>(body ? "POST" : "GET", url, body);
+      } catch (error) {
+         const refused = error instanceof ApiError ? (error.body as { error?: unknown; limit?: unknown } | null) : null;
+         if (refused?.error === "card_slide_limit" && Number.isInteger(refused.limit)) {
+            const count = formatNumber(refused.limit as number, lang, { useGrouping: false });
+            throw new RangeError(translate(`This passage needs more than ${count} cards. Choose a shorter passage.`, `يحتاج هذا المقطع إلى أكثر من ${count} بطاقة. اختر مقطعًا أقصر.`), { cause: error });
          }
-         throw new Error("Card request failed");
+         throw new Error("Card request failed", { cause: error });
       }
-      return result;
-   });
+   };
 
    const number = (name: string) => Number(field(name).value.replace(/[٠-٩۰-۹]/gu, (digit) => String(digit.charCodeAt(0) & 15)));
    const disable = (busy: boolean) => {

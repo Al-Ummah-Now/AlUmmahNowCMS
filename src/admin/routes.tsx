@@ -75,6 +75,7 @@ export async function buildView(c: Ctx, deps: Deps): Promise<View> {
       search: url.searchParams.toString(),
       nonce: c.get("nonce"),
       user: {
+         id: String(user.id),
          email: user.email,
          name: ((prefs.lang === "ar" ? user.name_ar : user.name_en) ?? "").trim(),
          role: user.role === "admin" ? "admin" : user.role === "writer" ? "writer" : user.role === "staff_writer" ? "staff_writer" : "editor",

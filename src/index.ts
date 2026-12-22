@@ -371,6 +371,11 @@ export function createWorker(deps: Deps): Hono<AppEnv> {
       // A lapsed passkey grace session gets nothing from bknd either (bknd reads the same cookie)
       if (session.passkeyLapsed) return passkeyRequired(c);
       const signedIn = session.user;
+      // No session: 401, so the editor can tell "sign in again" from "this account may not" (bknd's guest answer
+      // is 403 for both). Reading a media file stays with bknd.
+      if (!signedIn && (p.startsWith("/api/data/") || (p.startsWith("/api/media/") && c.req.method !== "GET" && c.req.method !== "HEAD"))) {
+         return c.json({ error: "unauthorized" }, 401);
+      }
       // Validate bknd query filters, sort, select, pagination and forbid relation joins / operator injection (CMS-7).
       if (p.startsWith("/api/data/entity/")) {
          const scopedRole = signedIn?.role === "writer" || signedIn?.role === "staff_writer";

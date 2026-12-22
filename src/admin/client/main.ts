@@ -26,9 +26,11 @@ import { initLibrary } from "./library.ts";
 import { initPageType } from "./page-type.ts";
 import { initTranslationFlags } from "./translation-flags.ts";
 import { initGlossary } from "./glossary.ts";
+import { initReauth } from "./reauth.ts";
 import { initReleases } from "./releases.ts";
 import { initVersionPrompt } from "./version-prompt.ts";
 
+initReauth();
 initShell();
 initDigitInputs();
 startStreet();

@@ -8,7 +8,7 @@ import type { Prefs } from "../prefs.ts";
 import { THEMES } from "../theme/vendor.generated.ts";
 import { Icon, type IconName } from "./icons.tsx";
 import { Autocomplete, comboboxProps } from "./autocomplete.tsx";
-import { LeaveDialog, LinkDialog } from "./dialogs.tsx";
+import { LeaveDialog, LinkDialog, SessionDialog } from "./dialogs.tsx";
 import { appLinks, type AppLinkId } from "../../lib/app-links.ts";
 import { absolute } from "../format.ts";
 import { formatNumber, pluralTemplates } from "../../lib/format.ts";
@@ -22,7 +22,8 @@ export interface View {
    nonce: string;
    /** `sub` is the writer's auth user id (writers only: they see their own posts, docs/SCHOLARS.md). */
    /** `name` is the account's name in the admin language ('' when it has none: show the email). */
-   user: { email: string; name: string; role: "admin" | "editor" | "staff_writer" | "writer"; sub?: string | null };
+   /** `id` is the CMS user id (the session dialog checks who signed in again). */
+   user: { id: string; email: string; name: string; role: "admin" | "editor" | "staff_writer" | "writer"; sub?: string | null };
    wwwUrl: string;
    adminWebUrl: string;
    /** For the account menu's "Al Ummah Now apps" (src/lib/app-links.ts) and the screens' links to www. */
@@ -366,6 +367,7 @@ export function Shell(props: { v: View; title: string; children: Child }) {
             </dialog>
             <LeaveDialog v={v} />
             <LinkDialog v={v} />
+            <SessionDialog v={v} />
             <div class="toasts" id="toasts" role="status" aria-live="polite" />
             <script type="application/json" id="i18n-shell" nonce={v.nonce}>
                {raw(

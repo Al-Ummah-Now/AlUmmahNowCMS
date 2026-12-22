@@ -95,7 +95,7 @@ test.describe("unauthenticated", () => {
       const site = await request.get("/api/public/v1/site?locale=en");
       expect(site.status()).toBe(200);
       expect(site.headers()["cache-control"]).toContain("s-maxage=60");
-      expect((await request.get("/api/data/entity/posts")).status()).toBe(403);
+      expect((await request.get("/api/data/entity/posts")).status()).toBe(401);
       expect((await request.post("/api/auth/password/login", { data: {} })).status()).toBe(404);
    });
 });

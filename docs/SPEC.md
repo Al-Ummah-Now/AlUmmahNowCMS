@@ -64,9 +64,9 @@ moderation admin) and from `admin.auth.` (users and roles). Custom domains creat
   redirected to `/sso/login?return=…` → auth `/authorize` → `/sso/callback`: exchange the code,
   verify the access token (JWKS, `iss`, `exp`), check the roles, upsert the user in bknd `users`
   (`email`, `sso_sub`, `role`, `strategy = "sso"`), and issue a bknd session cookie through bknd's
-  authenticator (secure, HttpOnly, SameSite=Lax, 8 h). **The role is re-derived on every sign-in**
+  authenticator (secure, HttpOnly, SameSite=Lax, 1 h). **The role is re-derived on every sign-in**
   from the token, so a demotion in auth takes effect at the next sign-in (and the session is at
-  most 8 h old).
+  most 1 h old).
 - bknd's password and registration routes (`/api/auth/password/*`, `/api/auth/*/register`) are
   disabled: the password strategy is off and the wrapper answers 404. The guard is on. The guest
   role has **no** permissions on `/api/data/*`.

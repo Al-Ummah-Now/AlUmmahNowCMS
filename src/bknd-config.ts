@@ -5,7 +5,12 @@
 import { getDefaultConfig, type CreateAppConfig } from "bknd";
 import { CONTENT_ENTITIES, schema } from "./schema.ts";
 
-export const SESSION_TTL_SECONDS = 8 * 60 * 60;
+/**
+ * One hour: the role is read from auth at sign-in only, so this is how long a role removed there can still act
+ * here (AlUmmahNow#719). The next sign-in is silent while auth has a browser session, and a page with unsaved
+ * work is kept (src/admin/client/reauth.ts).
+ */
+export const SESSION_TTL_SECONDS = 60 * 60;
 export const MEDIA_MAX_BYTES = 10 * 1024 * 1024;
 export const MEDIA_BINDING = "MEDIA";
 

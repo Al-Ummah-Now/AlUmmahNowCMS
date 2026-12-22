@@ -5,7 +5,7 @@
  * chosen still submits the form (the full search); choosing a suggestion opens it.
  * The behaviour lives in autocomplete-model.ts.
  */
-import { $, $$, el, fitToViewport, strings } from "./dom.ts";
+import { $, $$, api, el, fitToViewport, strings } from "./dom.ts";
 import type { PluralForms } from "../../lib/format.ts";
 import { DEBOUNCE_MS, MIN_QUERY, announcement, closed, failed, initialState, keyDown, quoted, received, typed, type Option, type State, type Suggestion } from "./autocomplete-model.ts";
 
@@ -111,9 +111,7 @@ function attach(root: HTMLElement, T: Strings): void {
          const params = new URLSearchParams({ kind, q: q.trim() });
          if (locale) params.set("locale", locale);
          try {
-            const res = await fetch(`/admin/api/suggest?${params}`, { credentials: "same-origin", headers: { accept: "application/json" }, signal: mine.signal });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const { items } = (await res.json()) as { items: Suggestion[] };
+            const { items } = await api<{ items: Suggestion[] }>("GET", `/admin/api/suggest?${params}`, undefined, mine.signal);
             set(received(state, q, items));
          } catch {
             if (!mine.signal.aborted) set(failed(state, q));
@@ -129,10 +127,8 @@ function attach(root: HTMLElement, T: Strings): void {
       if (locale) params.set("locale", locale);
       const q = input.value;
       set({ ...state, query: q, open: true, status: "loading", options: [] });
-      void fetch(`/admin/api/suggest?${params}`, { credentials: "same-origin", headers: { accept: "application/json" }, signal: mine.signal })
-         .then(async (res) => {
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const { items } = (await res.json()) as { items: Suggestion[] };
+      void api<{ items: Suggestion[] }>("GET", `/admin/api/suggest?${params}`, undefined, mine.signal)
+         .then(({ items }) => {
             showingInitial = true;
             // No "Search everything" row: nothing was typed yet.
             set({ ...state, options: items.map((suggestion) => ({ type: "suggestion" as const, suggestion })), status: "ready", active: -1, open: true });
