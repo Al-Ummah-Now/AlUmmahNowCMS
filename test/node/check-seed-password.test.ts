@@ -29,6 +29,18 @@ test('a redirect to the app with a code means the password works, and the app is
   assert.match((post.init.headers as Record<string, string>).cookie, /authorization=abc/);
 });
 
+test('the sign-in is started with PKCE, and a refusal to start it is named', async () => {
+  const s = server(redirect(`${callback}?code=c`));
+  await run(s);
+  const query = new URL(s.calls[0].url).searchParams;
+  assert.equal(query.get('code_challenge_method'), 'S256');
+  assert.match(query.get('code_challenge') ?? '', /^[A-Za-z0-9_-]{43}$/);
+
+  const refused = server(redirect(callback), redirect(`${callback}?error=invalid_request&error_description=PKCE+is+required`));
+  assert.deepEqual(await run(refused), { result: 'unknown', reason: 'auth refused to start the sign-in: PKCE is required' });
+  assert.equal(refused.posts().length, 0);
+});
+
 test('the passkey card counts as signed in', async () => {
   const s = server(() => new Response('card', { headers: { 'content-location': '/passkeys/card/language' } }));
   assert.deepEqual(await run(s), { result: 'ok' });
