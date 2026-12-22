@@ -19,7 +19,6 @@ import { writeFreezeResponse } from "./lib/write-freeze.ts";
  */
 import { purgeGlossary } from "./lib/translation-flags/glossary.ts";
 import { Hono } from "hono";
-import { appIconRoutes } from "./lib/app-icons.ts";
 import { getBkndApp, MediaExistsError } from "./app.ts";
 import { MEDIA_MAX_BYTES } from "./bknd-config.ts";
 import { validateBkndEntityRequest } from "./lib/bknd-query.ts";
@@ -279,8 +278,6 @@ export function createWorker(deps: Deps): Hono<AppEnv> {
 
    // Staff screens' CSS/JS: public, immutable, no data (content-hashed names).
    app.route("/admin-assets", adminAssets() as unknown as Hono<AppEnv>);
-   // Tab and app icons (src/lib/app-icons.ts): public, no data, served before any session check.
-   app.route("/", appIconRoutes() as unknown as Hono<AppEnv>);
 
    // Everything below needs a valid runtime config (fail closed when a secret is missing).
    app.use("*", async (c, next) => {
