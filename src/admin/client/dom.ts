@@ -1,5 +1,6 @@
 /** Small DOM helpers shared by the client modules. */
 import { num, toAsciiNumber } from "../../lib/format.ts";
+import { PAGE_USER_HEADER } from "../../lib/return-path.ts";
 
 /** The page language ("en" | "ar"), for formatting numbers and dates. */
 export const pageLang = (): string => document.documentElement.lang;
@@ -100,6 +101,8 @@ export async function api<T = unknown>(method: string, url: string, body?: unkno
 
 async function request<T>(method: string, url: string, body?: unknown, signal?: AbortSignal, again = false): Promise<T> {
    const init: RequestInit = { method, credentials: "same-origin", headers: { accept: "application/json" }, signal };
+   const pageUser = document.getElementById("session-dlg")?.dataset.user;
+   if (pageUser) (init.headers as Record<string, string>)[PAGE_USER_HEADER] = pageUser;
    if (body instanceof FormData) init.body = body;
    else if (body !== undefined) {
       init.body = JSON.stringify(body);

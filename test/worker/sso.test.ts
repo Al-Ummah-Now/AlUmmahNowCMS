@@ -68,6 +68,18 @@ describe("unauthenticated", () => {
       expect((await f("/api/media/upload/a.png", { method: "POST", headers })).status).toBe(401);
    });
 
+   it("a page made for one account can't act on another account's session", async () => {
+      const { callback, fetchCms } = await signIn(["Admin"], { id: "pu-1", email: "pu1@example.com" });
+      const cookie = cookiesOf(callback);
+      const { user } = (await (await fetchCms("/api/auth/me", { headers: { cookie } })).json()) as { user: { id: number } };
+      const create = (pageUser: string, slug: string) =>
+         fetchCms("/api/data/entity/posts", { method: "POST", headers: { cookie, origin: CMS, "content-type": "application/json", "X-CMS-User": pageUser }, body: JSON.stringify({ slug, locale: "en", title: "T" }) });
+      expect((await create(String(user.id + 1), "pu-other")).status).toBe(401);
+      expect((await create(String(user.id), "pu-own")).status).toBe(201);
+      expect((await fetchCms("/admin/api/suggest?kind=all&q=ab", { headers: { cookie, "X-CMS-User": String(user.id + 1) } })).status).toBe(401);
+      expect(await env.DB.prepare("SELECT 1 FROM posts WHERE slug = 'pu-other'").first()).toBeNull();
+   });
+
    it("a session lasts one hour, so a role removed in auth stops working within the hour", async () => {
       const { callback } = await signIn(["Admin"], { id: "ttl-1", email: "ttl1@example.com" });
       const auth = callback.headers.getSetCookie().find((c) => c.startsWith("auth="))!;

@@ -63,7 +63,10 @@ async function askSignIn(end: SessionEnd): Promise<boolean> {
    // Signed in some other way (another CMS tab): coming back to this one is enough
    addEventListener("focus", check);
    try {
-      return (await ask(dlg)) === "signed-in";
+      const answer = ask(dlg);
+      // Refused because the browser already holds another account's session: say so at once
+      void check();
+      return (await answer) === "signed-in";
    } finally {
       channel.close();
       removeEventListener("focus", check);
