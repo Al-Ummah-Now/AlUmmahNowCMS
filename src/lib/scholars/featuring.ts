@@ -114,13 +114,13 @@ export async function articleCandidates(env: Env, opts: { q?: string; state?: "a
    };
 }
 
-/** The timeline entry keys (`v<id>`) of videos already featured, by video id. */
+/** The timeline entry keys (`v<id>`) of videos already featured (on the timeline, not its drafts), by video id. */
 export async function featuredVideoKeys(db: D1Database, refIds: string[]): Promise<Map<string, string>> {
    const out = new Map<string, string>();
    const ids = [...new Set(refIds)].slice(0, 90);
    if (!ids.length) return out;
    const { results } = await db
-      .prepare(`SELECT id, ref_id FROM timeline_entries WHERE kind = 'video' AND video_kind = 'video' AND ref_id IN (${ids.map((_, i) => `?${i + 1}`).join(",")}) ORDER BY id`)
+      .prepare(`SELECT id, ref_id FROM timeline_entries WHERE kind = 'video' AND video_kind = 'video' AND hidden = 0 AND ref_id IN (${ids.map((_, i) => `?${i + 1}`).join(",")}) ORDER BY id`)
       .bind(...ids)
       .all<{ id: number; ref_id: string }>();
    for (const r of results) if (!out.has(r.ref_id)) out.set(r.ref_id, `v${r.id}`);

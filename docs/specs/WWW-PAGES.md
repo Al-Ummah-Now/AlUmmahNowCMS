@@ -57,7 +57,8 @@ all public.
 2. **Every www page is one of three kinds** (D6), and the page editor picks the kind:
    - **Content page:** blocks, as today (About).
    - **Curated list:** its own timeline. It uses the same editor and the same mechanics as home: add a post
-     or a video, pin and drag pins, hide, set the timeline date, remove.
+     or a video, publish it, pin and drag pins, hide, set the timeline date, remove.
+     - What is added is a **draft** until it is published, as on home (docs/FEED.md "Drafts and Publish").
    - **Filter:** everything **published in the CMS** of the chosen kinds. Home's list does not limit it.
      - Kinds: any of article, cards, video, playlist, channel.
      - Tag: optional, and it matches posts only.
@@ -65,7 +66,7 @@ all public.
 3. **What "published in the CMS" means for each kind:**
    - **Posts:** every live main-site post: published, `publish_at` passed, staff or featured scholar
      (docs/SCHOLARS.md). This is today's `/articles`.
-   - **Videos, playlists and channels:** every one an editor has **added in the CMS**, on any list. That
+   - **Videos, playlists and channels:** every one an editor has **published in the CMS**, on any list. That
      covers the home timeline, any curated page, and the CMS's **Videos** screen. They are kept in one
      de-duplicated **video library** (`cms_videos`). Taking an item off home or off a curated page leaves
      it in the library.
@@ -129,7 +130,8 @@ create table page_entries (
   - Removing a video entry from home or from a curated page soft-deletes the entry only. The library
     keeps the video.
   - Deleting a curated page soft-deletes the page. Its entries stay, and come back with it.
-- **Home** keeps `timeline_entries`. Adding a video on home also adds it to the library. `addVideo`
+- **Home** keeps `timeline_entries`. Publishing a video on home (or on a curated page) also adds it to the
+  library; adding it makes a draft, on no public list (since 2026-12). `addVideo`
   accepts `channel`.
 - **Channel snapshot:** `{ title, handle, thumbnail_url, public, latest: [{id, title, thumbnail_url, duration}] }`,
   with at most 3 entries in `latest`. It is refreshed by the existing snapshot cron. `FeedVideo.kind`
@@ -154,6 +156,8 @@ create table page_entries (
     posts already listed, before anything is typed.
   - **Add a video:** the video picker with Video, Playlist and Channel. It opens with content, following
     the pickers work in CMS #90.
+  - Both add a **draft**, listed in **Drafts** at the top with a **Publish** button. Hide brings an item back there.
+  - **Preview** opens the page on www with its drafts in place, each marked (docs/PUBLIC_API.md "Preview API").
   - Pin, drag pins (and Move up / Move down, Alt+↑/↓), hide, timeline date, title on the site.
   - **Remove:** moves the entry to Recently deleted, with a toast.
 - **Filter editor:**

@@ -9,6 +9,7 @@ import { writeFreezeResponse } from "./lib/write-freeze.ts";
  *   /internal/refs/*         api-videos' scholar post reference outbox (X-API-Key; src/routes/internal-refs.ts)
  *   /internal/glossary       the translation glossary, read by the videos processor (X-API-Key; src/routes/internal-glossary.ts)
  *   /preview/:kind/:id       staff: mint a preview token, 303 → www/preview (session required)
+ *   /preview/home/:locale    editors: the same for the home page with its timeline's drafts
  *   /sso/*                   SSO login/callback/logout (PKCE public client)
  *   /admin-assets/*          staff screens' CSS/JS (public, immutable, no data)
  *   /favicon.*, /icon-*, …   tab and app icons (public, no data)

@@ -1,8 +1,9 @@
 /**
- * The Timeline screen (src/admin/screens/timeline.tsx): pin / unpin, hide / show, remove, edit a
- * video entry's date, language and title, reorder the pinned items (drag, Move up / Move down,
- * Alt+↑/↓), add a post (chooser) or a video (the picker). Every change goes to
- * /admin/api/timeline/* and the page reloads where the list itself changes.
+ * The Timeline screen (src/admin/screens/timeline.tsx): publish a draft, hide, pin / unpin, remove,
+ * edit a video entry's date, language and title, reorder the pinned items (drag, Move up / Move down,
+ * Alt+↑/↓), add a post (chooser) or a video (the picker), both as drafts. Every change goes to
+ * /admin/api/timeline/* and the page reloads where the list itself changes; adding, publishing and
+ * hiding say so after the reload, with the focus where the work goes on.
  */
 import { $, $$, api, ApiError, el, strings, toast, pageNum } from "./dom.ts";
 import { askConfirm } from "./dialogs.ts";
@@ -15,6 +16,10 @@ interface S {
    saved: string;
    added: string;
    already: string;
+   alreadyDraft: string;
+   published: string;
+   taken: string;
+   removeDraft: string;
    conflict: string;
    removePost: string;
    removeVideo: string;
@@ -34,6 +39,45 @@ interface S {
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((out, v, i) => out.split(`{${i}}`).join(pageNum(v)), s);
 
 const reload = () => location.reload();
+
+const FLASH = "aun-tl-flash";
+type Flash = { msg: string; key: string; did: "add" | "publish" | "hide" };
+
+/** Reloads, then says what happened (a toast shown now would go with the page). */
+function reloadWith(flash: Flash): void {
+   try {
+      sessionStorage.setItem(FLASH, JSON.stringify(flash));
+   } catch {
+      toast(flash.msg);
+   }
+   // The browser would put the page back where it was, away from the row the focus goes to.
+   history.scrollRestoration = "manual";
+   reload();
+}
+
+/**
+ * After that reload: the message, and the focus where the editor goes on. Added: the new draft's Publish
+ * button. Published: the next draft's, or the published row when none is left. Hidden: its row's Publish.
+ */
+function showFlash(root: HTMLElement): void {
+   let flash: Flash | null = null;
+   try {
+      flash = JSON.parse(sessionStorage.getItem(FLASH) ?? "null") as Flash | null;
+      sessionStorage.removeItem(FLASH);
+   } catch {
+      /* storage is off: nothing to show */
+   }
+   if (!flash || typeof flash.msg !== "string") return;
+   // Back to normal for Back and Reload, once this load is past the point where the browser restores.
+   const restore = () => setTimeout(() => (history.scrollRestoration = "auto"));
+   if (document.readyState === "complete") restore();
+   else window.addEventListener("load", restore, { once: true });
+   toast(flash.msg);
+   const row = $$<HTMLLIElement>("li[data-key]", root).find((li) => li.dataset.key === flash.key);
+   const target = (flash.did === "publish" ? $("[data-drafts] [data-publish]", root) : null) ?? (row ? $("[data-publish],[data-hide]", row) : null) ?? $("#tl-items-h", root);
+   target?.focus({ preventScroll: true });
+   target?.closest("li[data-key]")?.scrollIntoView({ block: "center" });
+}
 
 /**
  * Why the "Add a post" chooser is empty: no published posts in this language at all, a search that
@@ -56,9 +100,11 @@ export function initTimeline(): void {
    const fail = (e: unknown) => toast(e instanceof ApiError && e.status === 409 ? T.conflict : T.failed, "bad");
    const patch = (key: string, body: Record<string, unknown>) => api("PATCH", `${base}/entries/${key}`, body);
 
+   showFlash(root);
+
    // Row actions.
    root.addEventListener("click", async (ev) => {
-      const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>("[data-pin],[data-hide],[data-remove]");
+      const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>("[data-publish],[data-pin],[data-hide],[data-remove]");
       const li = btn?.closest<HTMLLIElement>("li[data-key]");
       if (!btn || !li) return;
       const key = li.dataset.key!;
@@ -67,12 +113,15 @@ export function initTimeline(): void {
          if (btn.dataset.pin) {
             await patch(key, { pinned: btn.dataset.pin === "1" });
             reload();
-         } else if (btn.dataset.hide) {
-            await patch(key, { hidden: btn.dataset.hide === "1" });
-            reload();
+         } else if (btn.hasAttribute("data-publish")) {
+            await patch(key, { hidden: false });
+            reloadWith({ msg: T.published, key, did: "publish" });
+         } else if (btn.hasAttribute("data-hide")) {
+            await patch(key, { hidden: true });
+            reloadWith({ msg: T.taken, key, did: "hide" });
          } else if (btn.dataset.remove) {
             const isPost = btn.dataset.remove === "post";
-            if (!(await askConfirm({ body: isPost ? T.removePost : T.removeVideo }))) return;
+            if (!(await askConfirm({ body: isPost ? T.removePost : li.closest("[data-drafts]") ? T.removeDraft : T.removeVideo }))) return;
             if (isPost) await api("POST", `${base}/posts/${key.slice(1)}`, { on: false });
             else await api("DELETE", `${base}/entries/${key}`);
             reload();
@@ -235,9 +284,9 @@ export function initTimeline(): void {
    addVideo?.addEventListener("click", () =>
       openPicker(async (item) => {
          try {
-            const res = await api<{ data: { existing: boolean } }>("POST", `${base}/videos`, { kind: item.kind, ref_id: item.id, locale: "all" });
-            toast(res.data.existing ? T.already : T.added, res.data.existing ? "bad" : "ok");
-            if (!res.data.existing) setTimeout(reload, 500);
+            const { data } = await api<{ data: { key: string; existing: boolean; draft: boolean } }>("POST", `${base}/videos`, { kind: item.kind, ref_id: item.id, locale: "all" });
+            if (data.existing) toast(data.draft ? T.alreadyDraft : T.already, "bad");
+            else reloadWith({ msg: T.added, key: data.key, did: "add" });
          } catch (e) {
             fail(e);
          }
@@ -270,8 +319,7 @@ export function initTimeline(): void {
                   b.setAttribute("disabled", "");
                   try {
                      await api("POST", `${base}/posts/${it.id}`, { on: true });
-                     toast(T.added);
-                     setTimeout(reload, 400);
+                     reloadWith({ msg: T.added, key: `p${it.id}`, did: "add" });
                   } catch (e) {
                      b.removeAttribute("disabled");
                      fail(e);

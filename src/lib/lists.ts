@@ -13,7 +13,7 @@
  */
 import type { Env } from "../env.ts";
 import { POST_SUMMARY_COLS } from "../routes/public-api.ts";
-import { toItems } from "./feed/source.ts";
+import { markDrafts, toItems, type PreviewItem } from "./feed/source.ts";
 import type { FeedItem } from "./feed/model.ts";
 import { LIVE_SQL } from "./schedule.ts";
 import { mainSiteSql } from "./scholars/main-site.ts";
@@ -98,10 +98,24 @@ export async function filterItems(env: Env, l: "en" | "ar", f: ListFilter, page:
 
 /** A curated page's live entries: pinned (page 1 only, by rank), then the rest newest first, by page. */
 export async function curatedItems(env: Env, pageId: number, page: number, limit = LIST_PAGE_SIZE): Promise<ListPage> {
+   return readCurated(env, pageId, page, limit, "AND pe.hidden = 0");
+}
+
+/** curatedItems with the list's drafts in their places, marked. For the authenticated draft preview only (src/routes/preview.ts). */
+export async function previewCuratedItems(env: Env, pageId: number, page: number, limit = LIST_PAGE_SIZE): Promise<{ pinned: PreviewItem[]; items: PreviewItem[]; total: number }> {
+   const [list, hidden] = await Promise.all([
+      readCurated(env, pageId, page, limit, ""),
+      env.DB.prepare("SELECT kind, id, post_id FROM page_entries WHERE page_id = ?1 AND hidden <> 0").bind(pageId).all<{ kind: string; id: number; post_id: number | null }>(),
+   ]);
+   const drafts = new Set(hidden.results.map((r) => (r.kind === "post" ? `p${r.post_id}` : `v${r.id}`)));
+   return { pinned: markDrafts(list.pinned, drafts), items: markDrafts(list.items, drafts), total: list.total };
+}
+
+async function readCurated(env: Env, pageId: number, page: number, limit: number, shown: "AND pe.hidden = 0" | ""): Promise<ListPage> {
    const POSTS = `FROM page_entries pe JOIN posts p ON pe.kind = 'post' AND p.id = pe.post_id
-      WHERE pe.page_id = ?1 AND pe.hidden = 0 AND ${P(LIVE_SQL)}`;
+      WHERE pe.page_id = ?1 ${shown} AND ${P(LIVE_SQL)}`;
    const VIDEOS = `FROM page_entries pe JOIN video_snapshots vs ON vs.kind = pe.video_kind AND vs.ref_id = pe.ref_id
-      WHERE pe.page_id = ?1 AND pe.kind = 'video' AND pe.hidden = 0 AND ${PUBLIC_SNAP}`;
+      WHERE pe.page_id = ?1 AND pe.kind = 'video' ${shown} AND ${PUBLIC_SNAP}`;
    const PDATE = "coalesce(pe.entry_date, p.published_at, p.created_at)";
    const VDATE = "coalesce(pe.entry_date, pe.created_at)";
    const union = `SELECT 'p' AS t, p.id AS id, ${PDATE} AS d, pe.pin_rank AS r ${POSTS} UNION ALL SELECT 'v', pe.id, ${VDATE}, pe.pin_rank ${VIDEOS}`;

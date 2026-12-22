@@ -1,9 +1,11 @@
 /**
- * Draft preview tokens (docs/PUBLIC_API.md "Preview API"). A token lets www read ONE page or post,
- * whatever its status, for PREVIEW_TTL_SEC. Format:
+ * Draft preview tokens (docs/PUBLIC_API.md "Preview API"). A token lets www read ONE target for
+ * PREVIEW_TTL_SEC: a page or post whatever its status (a curated page with its list's drafts), or the
+ * home page of one language with its timeline's drafts. Format:
  *
  *   v1.<base64url(JSON payload)>.<base64url(HMAC-SHA256(key, "v1." + payload))>
  *   payload: { k: "pages" | "posts", id: number, iat: number, exp: number }   (seconds)
+ *            { k: "home", id: "en" | "ar", iat, exp }
  *
  * Only the CMS mints and verifies tokens; www only reads `k`, `id` and `exp` from the payload to
  * name its cookie and never trusts them (every render goes back to the CMS with the token).
@@ -15,13 +17,14 @@
  */
 import { base64url } from "./pkce.ts";
 
+/** What a row of the CMS is previewed as. */
 export type PreviewKind = "pages" | "posts";
-export interface PreviewClaims {
-   k: PreviewKind;
-   id: number;
+/** What one token opens: a row, or the home page of one language. */
+export type PreviewTarget = { k: PreviewKind; id: number } | { k: "home"; id: "en" | "ar" };
+export type PreviewClaims = PreviewTarget & {
    iat: number;
    exp: number;
-}
+};
 
 /** 30 minutes: long enough to review and share with a colleague, short enough to not linger. */
 export const PREVIEW_TTL_SEC = 30 * 60;
@@ -31,6 +34,10 @@ const MAX_TOKEN_LENGTH = 512;
 const enc = new TextEncoder();
 
 export const isPreviewKind = (k: unknown): k is PreviewKind => k === "pages" || k === "posts";
+
+function isTarget(c: { k?: unknown; id?: unknown }): boolean {
+   return c.k === "home" ? c.id === "en" || c.id === "ar" : isPreviewKind(c.k) && Number.isSafeInteger(c.id) && (c.id as number) > 0;
+}
 
 const keys = new Map<string, Promise<CryptoKey>>();
 function previewKey(secret: string): Promise<CryptoKey> {
@@ -53,8 +60,8 @@ function fromBase64url(s: string): Uint8Array {
    return out;
 }
 
-export async function mintPreviewToken(secret: string, kind: PreviewKind, id: number, nowSec = Math.floor(Date.now() / 1000)) {
-   const claims: PreviewClaims = { k: kind, id, iat: nowSec, exp: nowSec + PREVIEW_TTL_SEC };
+export async function mintPreviewToken(secret: string, target: PreviewTarget, nowSec = Math.floor(Date.now() / 1000)) {
+   const claims: PreviewClaims = { ...target, iat: nowSec, exp: nowSec + PREVIEW_TTL_SEC };
    const body = `${VERSION}.${base64url(enc.encode(JSON.stringify(claims)))}`;
    const sig = await crypto.subtle.sign("HMAC", await previewKey(secret), enc.encode(body));
    return { token: `${body}.${base64url(sig)}`, claims };
@@ -77,7 +84,7 @@ export async function verifyPreviewToken(secret: string, token: string | null | 
    } catch {
       return { ok: false, reason: "invalid" };
    }
-   if (!claims || !isPreviewKind(claims.k) || !Number.isSafeInteger(claims.id) || claims.id <= 0 || typeof claims.exp !== "number") {
+   if (!claims || !isTarget(claims) || typeof claims.exp !== "number") {
       return { ok: false, reason: "invalid" };
    }
    if (claims.exp <= nowSec) return { ok: false, reason: "expired" };

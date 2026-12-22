@@ -5,13 +5,14 @@
  * "v<entry id>" for videos, so src/admin/client/timeline.ts drives both.
  *
  * Every change is logged in timeline_changes with detail.page_id (and the item's title), and removing
- * an entry is a soft delete (trash kind page_entries, restorable for 30 days). A video added here also
- * joins the CMS video library (src/lib/library.ts).
+ * an entry is a soft delete (trash kind page_entries, restorable for 30 days). As on home, what is
+ * added is a draft (hidden = 1) until it is published; a video then also joins the CMS video library
+ * (src/lib/library.ts).
  */
 import { trimSlash, type Env } from "../env.ts";
 import { stableImageUrl } from "./stable-thumb.ts";
 import { toIso } from "../routes/public-api.ts";
-import { coverPath, TimelineError, type Actor, type AdminEntry } from "./feed/admin.ts";
+import { coverPath, draftsFirst, TimelineError, type Actor, type AdminEntry } from "./feed/admin.ts";
 import { addToLibrary } from "./library.ts";
 import { softDelete } from "./trash.ts";
 import { actorNameColumns } from "./actor-name.ts";
@@ -49,8 +50,8 @@ function snap(v: unknown): Row {
    }
 }
 
-/** Every entry of a page, for the editor: pinned (by rank), then the rest newest first. */
-export async function pageList(env: Env, page: ListPageRow): Promise<{ pinned: AdminEntry[]; items: AdminEntry[] }> {
+/** Every entry of a page, for the editor: drafts (last changed first), pinned (by rank), then the rest newest first. */
+export async function pageList(env: Env, page: ListPageRow): Promise<{ drafts: AdminEntry[]; pinned: AdminEntry[]; items: AdminEntry[] }> {
    const now = Date.now();
    const videosWebUrl = trimSlash(env.VIDEOS_WEB_URL);
    const { results } = await env.DB.prepare(
@@ -108,9 +109,11 @@ export async function pageList(env: Env, page: ListPageRow): Promise<{ pinned: A
          channel: typeof s.channel_name === "string" ? s.channel_name : null,
       };
    });
-   const pinned = entries.filter((e) => e.pinRank !== null).sort((a, b) => (a.pinRank ?? 0) - (b.pinRank ?? 0) || a.key.localeCompare(b.key));
-   const items = entries.filter((e) => e.pinRank === null).sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || b.key.localeCompare(a.key));
-   return { pinned, items };
+   const drafts = draftsFirst(entries.map((e, i) => ({ e, at: results[i].updated_at })).filter((x) => x.e.hidden));
+   const live = entries.filter((e) => !e.hidden);
+   const pinned = live.filter((e) => e.pinRank !== null).sort((a, b) => (a.pinRank ?? 0) - (b.pinRank ?? 0) || a.key.localeCompare(b.key));
+   const items = live.filter((e) => e.pinRank === null).sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || b.key.localeCompare(a.key));
+   return { drafts, pinned, items };
 }
 
 async function log(env: Env, page: ListPageRow, actor: Actor, action: string, key: string, detail: Row): Promise<void> {
@@ -160,7 +163,7 @@ export async function pageCounts(env: Env, page: ListPageRow): Promise<{ publish
    return { published: Number(r?.published ?? 0), off: Number(r?.off ?? 0) };
 }
 
-/** Adds a post (on = true) or removes it (on = false: a soft delete of its entry). */
+/** Adds a post as a draft (on = true; one already on the list is left as it is) or removes it (on = false: a soft delete of its entry). */
 export async function setPagePost(env: Env, page: ListPageRow, postId: number, on: boolean, actor: Actor): Promise<void> {
    const post = await env.DB.prepare("SELECT id, locale, title, published_at, created_at FROM posts WHERE id = ?1").bind(postId).first<Row>();
    if (!post) throw new TimelineError(404, "not_found");
@@ -169,12 +172,12 @@ export async function setPagePost(env: Env, page: ListPageRow, postId: number, o
    if (on) {
       const at = new Date().toISOString();
       const res = await env.DB.prepare(
-         `INSERT INTO page_entries (page_id, kind, post_id, hidden, created_at, created_by, updated_at, updated_by) VALUES (?1, 'post', ?2, 0, ?3, ?4, ?3, ?4)
+         `INSERT INTO page_entries (page_id, kind, post_id, hidden, created_at, created_by, updated_at, updated_by) VALUES (?1, 'post', ?2, 1, ?3, ?4, ?3, ?4)
           ON CONFLICT (page_id, post_id) WHERE kind = 'post' DO NOTHING`,
       )
          .bind(page.id, postId, at, actor.email)
          .run();
-      if (res.meta.changes) await log(env, page, actor, "add", key, { title: post.title });
+      if (res.meta.changes) await log(env, page, actor, "add", key, { title: post.title, draft: true });
       return;
    }
    const row = await env.DB.prepare(`SELECT id FROM page_entries WHERE ${where("p")}`).bind(page.id, postId).first<{ id: number }>();
@@ -183,8 +186,8 @@ export async function setPagePost(env: Env, page: ListPageRow, postId: number, o
    await log(env, page, actor, "remove", key, { title: post.title });
 }
 
-/** A video, playlist or channel (its snapshot is already in video_snapshots). Idempotent. */
-export async function addPageVideo(env: Env, page: ListPageRow, v: { kind: "video" | "playlist" | "channel"; ref_id: string; entry_date: string | null }, actor: Actor): Promise<{ key: string; existing: boolean }> {
+/** A video, playlist or channel (its snapshot is already in video_snapshots), as a draft. Idempotent. */
+export async function addPageVideo(env: Env, page: ListPageRow, v: { kind: "video" | "playlist" | "channel"; ref_id: string; entry_date: string | null }, actor: Actor): Promise<{ key: string; existing: boolean; draft: boolean }> {
    const s = await env.DB.prepare("SELECT snapshot FROM video_snapshots WHERE kind = ?1 AND ref_id = ?2").bind(v.kind, v.ref_id).first<{ snapshot: string | null }>();
    if (!s) throw new TimelineError(404, "not_found");
    const sn = snap(s.snapshot);
@@ -192,19 +195,18 @@ export async function addPageVideo(env: Env, page: ListPageRow, v: { kind: "vide
    const at = new Date().toISOString();
    const row = await env.DB.prepare(
       `INSERT INTO page_entries (page_id, kind, video_kind, ref_id, entry_date, hidden, created_at, created_by, updated_at, updated_by)
-       VALUES (?1, 'video', ?2, ?3, ?4, 0, ?5, ?6, ?5, ?6)
+       VALUES (?1, 'video', ?2, ?3, ?4, 1, ?5, ?6, ?5, ?6)
        ON CONFLICT (page_id, video_kind, ref_id) WHERE kind = 'video' DO NOTHING RETURNING id`,
    )
       .bind(page.id, v.kind, v.ref_id, date, at, actor.email)
       .first<{ id: number }>();
    if (!row) {
-      const existing = await env.DB.prepare("SELECT id FROM page_entries WHERE page_id = ?1 AND kind = 'video' AND video_kind = ?2 AND ref_id = ?3").bind(page.id, v.kind, v.ref_id).first<{ id: number }>();
-      return { key: `v${existing?.id ?? 0}`, existing: true };
+      const existing = await env.DB.prepare("SELECT id, hidden FROM page_entries WHERE page_id = ?1 AND kind = 'video' AND video_kind = ?2 AND ref_id = ?3").bind(page.id, v.kind, v.ref_id).first<{ id: number; hidden: number }>();
+      return { key: `v${existing?.id ?? 0}`, existing: true, draft: Number(existing?.hidden ?? 0) !== 0 };
    }
-   await addToLibrary(env, { kind: v.kind, ref_id: v.ref_id, locale: page.locale }, `page:${page.id}`, actor);
    const key = `v${row.id}`;
-   await log(env, page, actor, "add", key, { kind: v.kind, ref_id: v.ref_id, entry_date: date, title: typeof sn.title === "string" ? sn.title : v.ref_id });
-   return { key, existing: false };
+   await log(env, page, actor, "add", key, { kind: v.kind, ref_id: v.ref_id, entry_date: date, title: typeof sn.title === "string" ? sn.title : v.ref_id, draft: true });
+   return { key, existing: false, draft: true };
 }
 
 async function update(env: Env, page: ListPageRow, key: string, set: Row, actor: Actor): Promise<void> {
@@ -216,9 +218,15 @@ async function update(env: Env, page: ListPageRow, key: string, set: Row, actor:
    if (!res.meta.changes) throw new TimelineError(404, "not_found");
 }
 
+/** Publish (hidden = false) or take back to the drafts. An entry already in that state is left as it is. */
 export async function setPageHidden(env: Env, page: ListPageRow, key: string, hidden: boolean, actor: Actor): Promise<void> {
+   const { type, id } = parseKey(key);
+   const row = await env.DB.prepare(`SELECT hidden, video_kind, ref_id FROM page_entries WHERE ${where(type)}`).bind(page.id, id).first<Row>();
+   if (!row) throw new TimelineError(404, "not_found");
+   if ((Number(row.hidden) !== 0) === hidden) return;
+   if (!hidden && type === "v") await addToLibrary(env, { kind: String(row.video_kind), ref_id: String(row.ref_id), locale: page.locale }, `page:${page.id}`, actor);
    await update(env, page, key, { hidden: hidden ? 1 : 0 }, actor);
-   await log(env, page, actor, hidden ? "hide" : "show", key, { hidden, title: await entryTitle(env, page, key) });
+   await log(env, page, actor, hidden ? "hide" : "publish", key, { hidden, title: await entryTitle(env, page, key) });
 }
 
 export async function setPagePinned(env: Env, page: ListPageRow, key: string, pinned: boolean, actor: Actor): Promise<void> {
@@ -231,16 +239,22 @@ export async function setPagePinned(env: Env, page: ListPageRow, key: string, pi
    await log(env, page, actor, pinned ? "pin" : "unpin", key, { pin_rank: rank, title: await entryTitle(env, page, key) });
 }
 
-/** The pinned order. `keys` must be exactly the pinned set (409: someone changed it meanwhile). */
+/**
+ * The pinned order. `keys` must be exactly the pinned set on the page (409: someone changed it
+ * meanwhile). Pinned drafts are not in it: they keep their place among the ranks, for when they are published.
+ */
 export async function reorderPagePins(env: Env, page: ListPageRow, keys: string[], actor: Actor): Promise<void> {
-   const { pinned } = await pageList(env, page);
+   const { pinned, drafts } = await pageList(env, page);
    const current = pinned.map((e) => e.key);
    if (keys.length !== current.length || [...keys].sort().join() !== [...current].sort().join()) throw new TimelineError(409, "conflict");
    const at = new Date().toISOString();
+   const live = new Set(current);
+   const next = [...keys];
+   const order = [...pinned, ...drafts.filter((e) => e.pinRank !== null)].sort((a, b) => (a.pinRank ?? 0) - (b.pinRank ?? 0) || a.key.localeCompare(b.key)).map((e) => (live.has(e.key) ? next.shift()! : e.key));
    await env.DB.batch(
-      keys.map((key, i) => {
+      order.map((key, i) => {
          const { type, id } = parseKey(key);
-         return env.DB.prepare(`UPDATE page_entries SET pin_rank = ?3, updated_at = ?4, updated_by = ?5 WHERE ${where(type)}`).bind(page.id, id, i + 1, at, actor.email);
+         return env.DB.prepare(`UPDATE page_entries SET pin_rank = ?3, updated_at = CASE WHEN hidden = 0 THEN ?4 ELSE updated_at END, updated_by = ?5 WHERE ${where(type)}`).bind(page.id, id, i + 1, at, actor.email);
       }),
    );
    await log(env, page, actor, "reorder", keys[0] ?? "p0", { order: keys });

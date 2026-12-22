@@ -11,9 +11,25 @@ the CMS while it serves the home page.
   switch. Card posts are included. A scheduled post joins when it goes live.
 - **Videos:** entries added on the Timeline screen from the video picker (videos, playlists and,
   since FEED_FORMAT 2, channels with their 3 latest videos), for `en`, `ar` or both (`all`). Each one
-  also joins the CMS video library (`cms_videos`, docs/specs/WWW-PAGES.md), which www's `/videos` lists. Their snapshot is in `video_snapshots`, refreshed
+  also joins the CMS video library (`cms_videos`, docs/specs/WWW-PAGES.md), which www's `/videos` lists,
+  when it is published. Their snapshot is in `video_snapshots`, refreshed
   by the cron. A video that is no longer public is left out.
-- **Overrides:** an editor can hide any item (it stays listed for staff) or pin it. Pinned
+- **Drafts and Publish:** a video or post **added on the Timeline screen is a draft**: on the screen, not
+  on the site, until its **Publish** button is pressed. Drafts have their own section at the top of the
+  screen, whatever their date, so none is lost on a later page; their title, date and language are
+  edited there. **Hide** takes a published item off the site and back to Drafts.
+  - A draft is `timeline_entries.hidden = 1`. There is one "not on the site" state, as for posts and
+    pages, whose Unpublish also makes a draft: an item hidden after it was published is a draft again.
+  - A post's draft entry is written before its **Show on home timeline** switch is turned on, so it is
+    never public in between (`setPostOnTimeline`).
+  - Posts published with their own Publish button join directly, as before. Turning the switch off in the
+    post editor clears the draft state (`src/lib/feed/plugin.ts`), so turning it on shows the post at once.
+  - The Featuring screen's **Feature** publishes at once (`publish: true`): featuring is the decision to
+    show it, for videos as for articles.
+  - **Preview** opens www's home page with the drafts in place, each marked (docs/PUBLIC_API.md "Preview
+    API"). `feedItems` never returns a draft; only `previewItems`, for that API, does.
+- **Overrides:** an editor can hide any item (above) or pin it. A pinned draft keeps its place in the
+  pinned order for when it is published. Pinned
   items come first, in pin order, and appear only there. Everything else is sorted by date: a
   post's `published_at`, or a video entry's date (by default the video's own upload date).
 - **Who and when:** every change on the screen is written to `timeline_changes` (action, item,
