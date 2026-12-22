@@ -41,6 +41,12 @@ jobs:
           node-version: '22'
           cache: npm
 
+      # A copy of the seed password that no longer signs in would only show in the E2E (AlUmmahNow#763)
+      - name: Seed password signs in (qa)
+        env:
+          SEED_PASSWORD: ${{ secrets.QA_SEED_PASSWORD }}
+        run: node --experimental-strip-types --no-warnings scripts/release/check-seed-password.ts --env qa
+
       - run: npm ci
 
       - name: Install Playwright

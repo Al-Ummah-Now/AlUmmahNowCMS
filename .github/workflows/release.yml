@@ -70,6 +70,12 @@ jobs:
         if: steps.kind.outputs.production == 'true'
         run: node --experimental-strip-types --no-warnings scripts/release/release-tag.ts check "$GITHUB_REF_NAME" "$GITHUB_SHA"
 
+      # A copy of the seed password that no longer signs in would only show in the E2E (AlUmmahNow#763)
+      - name: Seed password signs in (stage)
+        env:
+          SEED_PASSWORD: ${{ secrets.STAGE_SEED_PASSWORD }}
+        run: node --experimental-strip-types --no-warnings scripts/release/check-seed-password.ts --env stage
+
       - name: Changes in this release
         if: steps.kind.outputs.production == 'true'
         env:
