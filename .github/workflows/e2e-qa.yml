@@ -70,6 +70,12 @@ jobs:
           E2E_GALLERY: '1'
         run: npx playwright test e2e/gallery.spec.ts --workers=6
 
+      - name: No secrets in what is uploaded
+        if: always()
+        env:
+          QA_SEED_PASSWORD: ${{ secrets.QA_SEED_PASSWORD }}
+        run: python3 scripts/scan-artifacts-for-secrets.py --env QA_SEED_PASSWORD --remove e2e-artifacts
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
