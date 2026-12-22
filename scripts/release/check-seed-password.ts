@@ -39,6 +39,13 @@ export const secretName = (env: SeedEnv): string => (env === 'stage' ? 'STAGE_SE
 const MAX_HOPS = 8;
 const TIMEOUT_MS = 15_000;
 
+/** Stage takes this client only with PKCE (S256). The code is never exchanged, so the verifier is not kept. */
+async function pkceChallenge(): Promise<string> {
+  const verifier = `${crypto.randomUUID()}${crypto.randomUUID()}`;
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  return btoa(String.fromCharCode(...hash)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+}
+
 /** One sign-in attempt, up to the redirect that would carry the code to the app. */
 export async function trySignIn(env: SeedEnv, password: string, fetchImpl: typeof fetch = fetch): Promise<Outcome> {
   const target = TARGETS[env];
@@ -76,8 +83,12 @@ export async function trySignIn(env: SeedEnv, password: string, fetchImpl: typeo
     redirect_uri: target.callback,
     response_type: 'code',
     state: crypto.randomUUID(),
+    code_challenge: await pkceChallenge(),
+    code_challenge_method: 'S256',
   }).toString();
   const form = await follow(await step(authorize.href), authorize.href);
+  const refusal = form.left?.searchParams.get('error_description') ?? form.left?.searchParams.get('error');
+  if (refusal) return { result: 'unknown', reason: `auth refused to start the sign-in: ${refusal}` };
   if (form.left || form.response.status !== 200) {
     return { result: 'unknown', reason: `the sign-in page answered ${form.response.status}` };
   }
