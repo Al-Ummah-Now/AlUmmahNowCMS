@@ -143,37 +143,52 @@ test.describe("home timeline", () => {
 
    test("add a video through the picker: a draft, moved by its date, then published", async ({ context, page }) => {
       await sessionPage(context, page, ACCOUNTS.admin, "/timeline?locale=en");
-      await page.getByRole("button", { name: "Add a video" }).click();
       const dialog = page.getByRole("dialog", { name: "Choose a video" });
-      await dialog.getByLabel("Search the videos platform").fill("qa");
-      await dialog.getByLabel("Search the videos platform").press("Enter");
-      await expect(dialog.locator("[data-picker-status]")).not.toHaveText(/Searching/, { timeout: 20_000 });
+      const search = async () => {
+         await page.getByRole("button", { name: "Add a video" }).click();
+         await dialog.getByLabel("Search the videos platform").fill("qa");
+         await dialog.getByLabel("Search the videos platform").press("Enter");
+         await expect(dialog.locator("[data-picker-status]")).not.toHaveText(/Searching/, { timeout: 20_000 });
+      };
+      await search();
       const ids = (await dialog.locator("li[data-pick-id]").evaluateAll((els) => els.map((e) => e.getAttribute("data-pick-id")))).filter(Boolean) as string[];
       test.skip(ids.length === 0, "no public QA video matches the query");
+      const pick = dialog.locator(`li[data-pick-id="${ids[0]}"]`);
+      // The entry of a video already on the timeline: adding it again changes nothing and answers its key.
+      const entry = async () => (await api("POST", "/admin/api/timeline/videos", { kind: "video", ref_id: ids[0], locale: "all" })).json!.data as { key: string; existing: boolean; draft: boolean };
+      // Left there by a run that was stopped: the picker offers no "Choose" for it, so take it off first.
+      if ((await pick.getAttribute("data-added")) !== null) {
+         expect((await api("DELETE", `/admin/api/timeline/entries/${(await entry()).key}`)).status).toBe(200);
+         await page.reload();
+         await search();
+      }
+      // Only the status is read: the page reloads as soon as the video is added, and the body goes with it.
       const res = page.waitForResponse((r) => r.url().endsWith("/admin/api/timeline/videos"));
-      await dialog.locator(`li[data-pick-id="${ids[0]}"]`).getByRole("button", { name: /^Choose:/ }).click();
-      const body = (await (await res).json()) as { data: { key: string; existing: boolean } };
-      if (!body.data.existing) videoKeys.push(body.data.key);
-      const r = row(page, body.data.key);
+      await pick.getByRole("button", { name: /^Choose:/ }).click();
+      expect((await res).status()).toBe(201);
+      const { key, existing, draft } = await entry();
+      videoKeys.push(key);
+      expect({ existing, draft }).toEqual({ existing: true, draft: true });
+      const r = row(page, key);
       await expect(r).toHaveCount(1, { timeout: 20_000 });
       const isPublic = async () => {
          const t = await timeline();
-         return [...t.pinned, ...t.items].some((x) => x.key === body.data.key);
+         return [...t.pinned, ...t.items].some((x) => x.key === key);
       };
-      if (!body.data.existing) {
-         await expect(page.locator(`[data-drafts] li[data-key="${body.data.key}"]`)).toHaveCount(1);
-         expect(await isPublic()).toBe(false);
-      }
+      await expect(page.locator(`[data-drafts] li[data-key="${key}"]`)).toHaveCount(1);
+      expect(await isPublic()).toBe(false);
+      const moved = page.waitForResponse((x) => x.url().endsWith(`/admin/api/timeline/entries/${key}`) && x.request().method() === "PATCH");
       await r.getByLabel("Timeline date").fill("2001-02-03");
       await r.getByLabel("Timeline date").blur();
+      expect((await moved).status()).toBe(200);
       await expect.poll(async () => (await api("GET", "/admin/api/timeline/status")).json?.data, { timeout: 30_000 }).toMatchObject({ pending: 0 });
       await page.goto(`/timeline?locale=en`);
-      await expect(row(page, body.data.key).getByLabel("Timeline date")).toHaveValue("2001-02-03");
+      await expect(row(page, key).getByLabel("Timeline date")).toHaveValue("2001-02-03");
 
       // A long title in either script wraps: nothing in the row covers its buttons or runs out of it (owner report 2026-12-22).
       for (const width of [1440, 1100, 390]) {
          await page.setViewportSize({ width, height: 900 });
-         const out = await row(page, body.data.key).evaluate((li) => {
+         const out = await row(page, key).evaluate((li) => {
             li.querySelector(".li-title")!.textContent = "هل يستحق التاريخ الإسلامي أن نثق به، وأسئلة أخرى | محمد إلهامي | 100 سؤال في التاريخ ".repeat(3);
             const box = li.getBoundingClientRect();
             const title = li.querySelector(".li-title")!.getBoundingClientRect();
@@ -183,14 +198,12 @@ test.describe("home timeline", () => {
          });
          expect(out, `at ${width}px`).toEqual([]);
       }
-      if (!body.data.existing) {
-         // Dated today so the public first page can show it; still a draft until Publish.
-         expect((await api("PATCH", `/admin/api/timeline/entries/${body.data.key}`, { entry_date: new Date().toISOString() })).status).toBe(200);
-         expect(await isPublic()).toBe(false);
-         await page.reload();
-         await row(page, body.data.key).getByRole("button", { name: /^Publish:/ }).click();
-         await expect.poll(isPublic, { timeout: 20_000 }).toBe(true);
-      }
+      // Dated today so the public first page can show it; still a draft until Publish.
+      expect((await api("PATCH", `/admin/api/timeline/entries/${key}`, { entry_date: new Date().toISOString() })).status).toBe(200);
+      expect(await isPublic()).toBe(false);
+      await page.reload();
+      await row(page, key).getByRole("button", { name: /^Publish:/ }).click();
+      await expect.poll(isPublic, { timeout: 20_000 }).toBe(true);
    });
 
    for (const [lang, mode] of [

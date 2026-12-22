@@ -13,6 +13,7 @@ import {
    runBuild,
    verifyFeed,
    videoChanged,
+   wakeWaiting,
 } from "../../src/lib/feed/jobs.ts";
 import { compareItems, cursorOf, headKey, isoWeek, parseCursor, readPage, weekKey, type FeedItem, type HeadDoc, type WeekDoc } from "../../src/lib/feed/model.ts";
 import { fakeQueue, insertPost, insertVideoEntry, noSleep, recordingKv, resetFeed, testEnv } from "./feed-helpers.ts";
@@ -310,6 +311,29 @@ describe("home timeline in KV", () => {
       const dirty = await env.DB.prepare("SELECT item FROM feed_dirty").all<{ item: string }>();
       expect(dirty.results.map((r) => r.item)).toEqual([`p${id}`]);
       expect(await duePosts(e)).toBe(0); // watermark moved on
+   });
+
+   it("changes whose build message was lost get a new one within minutes; a retrying or failed build is left alone", async () => {
+      const { queue, sent } = fakeQueue();
+      const e = testEnv({ FEED_JOBS: queue });
+      const state = (sql: string, ...v: unknown[]) => env.DB.prepare(`UPDATE feed_state SET ${sql} WHERE id = 1`).bind(...v).run();
+      expect(await wakeWaiting(e)).toBe(false); // nothing waiting
+
+      await env.DB.prepare("INSERT INTO feed_dirty (item, created_at) VALUES ('head:en', ?1)").bind(new Date().toISOString()).run();
+      await state("queued_at = ?1", new Date(Date.now() - 30_000).toISOString());
+      expect(await wakeWaiting(e)).toBe(false); // a message was just sent
+      await state("queued_at = ?1", new Date(Date.now() - 3 * 60_000).toISOString());
+      expect(await wakeWaiting(e)).toBe(true); // claimed, but the message never came
+      expect(await wakeWaiting(e)).toBe(false); // one is enough
+      expect(sent).toHaveLength(1);
+
+      await state("queued_at = NULL, attempts = 2");
+      expect(await wakeWaiting(e)).toBe(false); // the queue retries it with backoff
+      await state("attempts = 0, dead_at = ?1", new Date().toISOString());
+      expect(await wakeWaiting(e)).toBe(false); // waits for the admin's Retry
+      await state("dead_at = NULL");
+      expect(await wakeWaiting(e)).toBe(true);
+      expect(sent).toHaveLength(2);
    });
 
    it("triggers: a video snapshot change and cover variants becoming ready mark the right items", async () => {

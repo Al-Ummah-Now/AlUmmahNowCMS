@@ -107,7 +107,10 @@ A rebuild is queued, coalesced, idempotent, and costs O(changed weeks).
    After 6 retries the message goes to the DLQ, and the DLQ consumer flags it on the Overview and
    the Timeline screen with the reason and a **Retry** button. The dirty rows stay until a build
    succeeds, and KV keeps the last good copy.
-5. **Safety net.** Every 30 minutes `verifyFeed` compares each week's light signature (item keys
+5. **Safety net.** A save runs to its end even when the editor leaves the page at once
+   (`src/lib/finish-writes.ts`), so its wake-up message is sent. Every minute `wakeWaiting` looks for
+   changes still waiting with no message on its way (none was sent, or the last one is over 2 minutes
+   old) and sends one; a build that is retrying or dead-lettered is left to step 4. Every 30 minutes `verifyFeed` compares each week's light signature (item keys
    and update times from D1) with what was published, and marks only the drifted weeks dirty.
    When the head is missing (for example after the namespace was emptied) it runs a full rebuild.
 6. **Full rebuild.** It marks every week dirty and builds them in runs of 40 weeks, showing

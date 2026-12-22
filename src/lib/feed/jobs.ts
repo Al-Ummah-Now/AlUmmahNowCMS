@@ -595,6 +595,19 @@ export async function duePosts(env: Env, now = new Date()): Promise<number> {
 }
 
 /**
+ * Every minute: changes still waiting with no build message on its way (it was lost, or the request
+ * that owed it ended first) get a new one, so a published item is never left off the site until
+ * someone edits again. A build that is retrying, or was dead-lettered, has its own way on (backoff,
+ * then the admin's Retry).
+ */
+export async function wakeWaiting(env: Env): Promise<boolean> {
+   const waiting = await env.DB.prepare(
+      "SELECT 1 AS x FROM feed_state WHERE id = 1 AND coalesce(attempts, 0) = 0 AND dead_at IS NULL AND EXISTS (SELECT 1 FROM feed_dirty)",
+   ).first();
+   return waiting ? wake(env, "changes were waiting") : false;
+}
+
+/**
  * Every 30 minutes: compare what KV should hold (D1, light scan) with what was published, and
  * mark only the drifted weeks / heads dirty. A missing head (namespace emptied) → full rebuild.
  */

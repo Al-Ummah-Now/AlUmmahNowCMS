@@ -33,8 +33,9 @@ import { VARIANT_ROOT } from "./lib/variants/plan.ts";
 import { withActor } from "./lib/revisions.ts";
 import { slugConflictOf } from "./lib/content-rules.ts";
 import { runSnapshotQueue } from "./lib/video-snapshots.ts";
-import { collectGarbage, consumeFeed, consumeFeedDlq, duePosts, verifyFeed, videoChanged, type FeedMessage } from "./lib/feed/jobs.ts";
+import { collectGarbage, consumeFeed, consumeFeedDlq, duePosts, verifyFeed, wakeWaiting, videoChanged, type FeedMessage } from "./lib/feed/jobs.ts";
 import { isFeedDlq, isFeedQueue } from "./lib/feed/queues.ts";
+import { finishWrites } from "./lib/finish-writes.ts";
 import { checkFeedFormat } from "./lib/feed/auto-rebuild.ts";
 import { releaseApi } from "./routes/release-api.ts";
 import { internalRefsApi } from "./routes/internal-refs.ts";
@@ -488,13 +489,15 @@ export default {
    // Crawler rules (src/lib/crawlers.ts): robots.txt, and noindex on everything but public media
    fetch: async (request: Request, env: Env, ctx: ExecutionContext) =>
       // withReleaseCheck: outermost, after everything that may cache; proves to the release which version answered
-      withReleaseCheck(request, env, robotsTxtResponse(request) ?? withCrawlerRules(request, await worker.fetch(request, env, ctx))),
+      withReleaseCheck(request, env, robotsTxtResponse(request) ?? withCrawlerRules(request, await finishWrites(request, ctx, worker.fetch(request, env, ctx)))),
    // Cron (wrangler.jsonc triggers). Every minute: scheduled posts going live onto the home timeline.
    // Every 30 minutes: snapshot refreshes, image variants, the feed verifier and its garbage, the
    // soft-delete cleanup (purges admin-deleted items after 30 days, or at once when an admin asked).
    scheduled: async (event: ScheduledController, env: Env, ctx: ExecutionContext) => {
       if (event.cron === "* * * * *") {
          ctx.waitUntil(duePosts(env).catch((error) => console.error("feed due check failed", String(error))));
+         // Changes whose build message was lost (docs/FEED.md "Safety net"): ask again.
+         ctx.waitUntil(wakeWaiting(env).catch((error) => log.error("feed wake check failed", { error: errText(error) })));
          // The feed's stored format vs this code's (docs/FEED.md "Format version"): rebuilds on its own.
          ctx.waitUntil(checkFeedFormat(env, "cron"));
          // Scholar articles ↔ their channel's community posts: due syncs and retries (docs/SCHOLARS.md §4).
