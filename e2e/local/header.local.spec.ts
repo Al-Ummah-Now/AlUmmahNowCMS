@@ -359,6 +359,8 @@ for (const text of [100, 130, 150, 200]) {
                   const row = p.locator(name === "create" ? ".more-new" : `.aun-more-${name}`).filter({ visible: true }).first();
                   await expect(row).toHaveText(/\S/);
                   expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+                  // two lines of words stay in their own row
+                  expect(await row.evaluate((el: any) => { const words = document.createRange(); words.selectNodeContents(el); return words.getBoundingClientRect().height - el.getBoundingClientRect().height; }), "words outside the row").toBeLessThanOrEqual(1);
                }
                await p.screenshot({ path: `e2e-artifacts/header-text/${at}-320-text${text}-menu.png` });
                if (!signedOut) {
