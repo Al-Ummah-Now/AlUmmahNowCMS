@@ -90,7 +90,7 @@ describe("staff shell", () => {
       const f = makeWorker();
       for (const lang of ["en", "ar"] as const) {
          const html = await (await f(`/pages?lang=${lang}&q=x`, { headers: { cookie } })).text();
-         const header = html.slice(html.indexOf('<header class="aun-header cms-hd hd">'), html.indexOf("</header>") + 9);
+         const header = html.slice(html.indexOf('<header class="aun-header aun-header-more cms-hd hd">'), html.indexOf("</header>") + 9);
          expect(header).not.toBe("");
          const brand = brandHtml({ lang, href: "/", app: lang === "ar" ? "المحتوى" : "Content" });
          const env = envBadgeHtml("qa", lang);
@@ -112,8 +112,12 @@ describe("staff shell", () => {
          // no links to other sites in the bar (owner, 2026-11-15): the www/videos hosts appear only in the account menu
          const bar = header.replace(/<div class="aun-menu" role="menu">[\s\S]*?<\/details>/g, "");
          expect(bar).not.toMatch(/aun-apps|class="aun-app"|https:\/\/(www|videos)\.test/);
-         // language and Light / Dark left the rail and the drawer
-         expect(html.slice(html.indexOf("</header>"))).not.toMatch(/hreflang=|data-mode-toggle/);
+         // language and Light / Dark left the rail; the drawer has them only as the rows of larger text (NAV.md "Larger text")
+         const after = html.slice(html.indexOf("</header>"));
+         const more = after.slice(after.indexOf('<div class="more-group aun-more-menu"'), after.indexOf('<span class="rail-group">', after.indexOf('class="more-group')));
+         for (const row of ["aun-more-search", "aun-more-mode mode-to-light", "aun-more-mode mode-to-dark", "aun-more-lang"]) expect(more).toContain(row);
+         expect(more).toContain(`href="/pages?lang=${other}&amp;q=x"`);
+         expect(after.replace(more, "")).not.toMatch(/hreflang=|data-mode-toggle/);
       }
    });
 

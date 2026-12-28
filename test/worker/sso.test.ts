@@ -603,7 +603,7 @@ describe("the CMS pages outside the staff shell wear the shared header", () => {
 
    it("Signed out: brand, QA badge, language, Light/Dark and a solid Sign in; no links to other sites", async () => {
       const html = await (await makeWorker()("/sso/logged-out?lang=ar")).text();
-      const header = html.slice(html.indexOf('<header class="aun-header cms-hd">'), html.indexOf("</header>"));
+      const header = html.slice(html.indexOf('<header class="aun-header aun-header-more cms-hd">'), html.indexOf("</header>"));
       expect(header).toContain(brand("ar"));
       expect(header).toContain(envBadgeHtml("qa", "ar"));
       // no links to other sites (owner, 2026-11-15): every header link stays on the CMS

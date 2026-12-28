@@ -12,7 +12,7 @@ import { LeaveDialog, LinkDialog, SessionDialog } from "./dialogs.tsx";
 import { appLinks, type AppLinkId } from "../../lib/app-links.ts";
 import { absolute } from "../format.ts";
 import { formatNumber, pluralTemplates } from "../../lib/format.ts";
-import { SEARCH_ICON_SVG, drawerToggleHtml, headerBrandHtml, headerSearchBackHtml, headerSearchOpenHtml, headerSitePrefsHtml, withQuery } from "../../lib/header.ts";
+import { SEARCH_ICON_SVG, drawerToggleHtml, headerBrandHtml, headerSearchBackHtml, headerSearchOpenHtml, headerSitePrefsHtml, morePrefsHtml, moreSearchHtml, withQuery } from "../../lib/header.ts";
 
 export interface View {
    prefs: Prefs;
@@ -244,6 +244,30 @@ function CreateMenu(props: { v: View }) {
    );
 }
 
+/** New in the drawer, one row for each thing it makes: only with text so large that the bar has no room for its button. */
+function CreateRows(props: { v: View }) {
+   const { t } = props.v;
+   const rows = isWriter(props.v)
+      ? [{ href: "/write", icon: "pen", label: t.write.title } as const]
+      : isStaffWriter(props.v)
+        ? [{ href: "/posts/new", icon: "pen", label: t.content.newPost } as const]
+        : [
+             { href: "/pages/new", icon: "file", label: t.header.newPage } as const,
+             { href: "/posts/new", icon: "pen", label: t.header.newPost } as const,
+             { href: "/videos?add=1", icon: "play", label: t.header.addVideo } as const,
+          ];
+   return (
+      <>
+         {rows.map((r) => (
+            <a class="ri more-new" href={r.href}>
+               <Icon name={r.icon} />
+               <span>{r.label}</span>
+            </a>
+         ))}
+      </>
+   );
+}
+
 /** Runs before paint: with no saved choice (no data-mode), the device decides html.dark, and later changes follow. */
 const MODE_SCRIPT = `(function(){var h=document.documentElement;if(h.dataset.mode)return;var m=matchMedia("(prefers-color-scheme: dark)");var a=function(){h.classList.toggle("dark",m.matches)};a();m.addEventListener("change",a)})();`;
 
@@ -295,7 +319,7 @@ export function Shell(props: { v: View; title: string; children: Child }) {
                ) : null}
                {/* The shared header (AlUmmahNow docs/design/NAV.md "Header", src/lib/header.ts): [menu] brand ·
                    QA/STAGE · search · New · language · sun/moon · account (no links to other sites) */}
-               <header class="aun-header cms-hd hd">
+               <header class="aun-header aun-header-more cms-hd hd">
                   {raw(drawerToggleHtml(prefs.lang))}
                   {raw(headerBrandHtml(prefs.lang, v.environment))}
                   <div class="aun-header-primary hd-search">
@@ -358,6 +382,12 @@ export function Shell(props: { v: View; title: string; children: Child }) {
                      <button class="ic" type="button" data-close-drawer aria-label={t.nav.close}>
                         <Icon name="x" />
                      </button>
+                  </div>
+                  {/* Larger text on a phone (NAV.md "Larger text"): what left the bar leads the drawer */}
+                  <div class="more-group aun-more-menu" data-testid="header-more">
+                     {raw(moreSearchHtml(prefs.lang, "ri"))}
+                     {raw(morePrefsHtml({ lang: prefs.lang, link: (key, value) => withParam(v, key, value), cls: "ri" }))}
+                     <CreateRows v={v} />
                   </div>
                   <span class="rail-group">{t.nav.groupContent}</span>
                   <NavLinks v={v} items={CONTENT} />

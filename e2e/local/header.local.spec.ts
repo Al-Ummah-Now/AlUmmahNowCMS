@@ -281,3 +281,156 @@ test("phones: the drawer toggle is the videos site's (40px .aun-icon-btn.aun-men
       await expect(btn).toBeHidden();
    }
 });
+
+/**
+ * Larger text on a phone (AlUmmahNow docs/design/NAV.md "Larger text"): the bar keeps its size and holds fewer things;
+ * each control is in the bar or in the menu, never in both. Chrome takes the reader's text size as its own setting.
+ * Pictures: e2e-artifacts/header-text/.
+ */
+for (const text of [100, 130, 150, 200]) {
+   test(`the header with text at ${text}%: nothing touches or leaves the screen, what leaves the bar is in the menu`, async ({ page, playwright }) => {
+      test.setTimeout(180_000);
+      await signIn(page, `${RUN}-text${text}`);
+      const cookies = await page.context().cookies();
+      const browser = await playwright.chromium.launch({ args: text === 100 ? [] : [`--blink-settings=defaultFontSize=${Math.round((16 * text) / 100)}`] });
+      try {
+         const problems = new Set<string>();
+         for (const signedOut of [false, true]) {
+            const context = await browser.newContext({ baseURL: ON, viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true, colorScheme: "dark", reducedMotion: "reduce" });
+            if (!signedOut) await context.addCookies(cookies);
+            const p = await context.newPage();
+            for (const lang of ["en", "ar"] as const) {
+               await p.goto(signedOut ? `/sso/logged-out?lang=${lang}` : `/pages?lang=${lang}`);
+               const at = `${signedOut ? "signed-out" : "shell"}-${lang}`;
+               const measure = () =>
+                  p.evaluate(async () => {
+                     await document.fonts.ready;
+                     await new Promise((done) => window.requestAnimationFrame(() => window.requestAnimationFrame(done)));
+                     const hd = document.querySelector("header.aun-header");
+                     const shown = (el: any) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+                     const controls: Record<string, string> = { menu: ".aun-menu-btn", logo: ".aun-brand", search: ".aun-search-open", create: ".aun-header-tools .btn", lang: ".aun-lang", mode: ".aun-mode", account: ".aun-acct-btn", signIn: ".aun-signin" };
+                     const bar = Object.entries(controls).flatMap(([name, sel]) => {
+                        const el: any = [...hd.querySelectorAll(sel)].find(shown);
+                        if (!el) return [];
+                        const r = el.getBoundingClientRect();
+                        return [{ name, left: r.left, right: r.right, height: r.height }];
+                     });
+                     // the drawer and the panel are closed: a row is in the menu when no rule takes it away
+                     const rows: Record<string, string> = { search: ".aun-more-search", mode: ".aun-more-mode", lang: ".aun-more-lang", create: ".more-new" };
+                     const menu = Object.keys(rows).filter((name) => [...document.querySelectorAll(rows[name])].some((el: any) => getComputedStyle(el).display !== "none"));
+                     return {
+                        bar: bar.sort((a: any, b: any) => a.left - b.left), menu, width: document.documentElement.clientWidth, over: hd.scrollWidth - hd.clientWidth,
+                        height: hd.getBoundingClientRect().height, mark: hd.querySelector(".aun-brand-mark").getBoundingClientRect().width, rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+                     };
+                  });
+               for (const width of [320, 344, 360, 390, 400, 430, 600]) {
+                  await p.setViewportSize({ width, height: 740 });
+                  const s = await measure();
+                  const say = (what: string) => problems.add(`${at} ${width}px: ${what}`);
+                  const inBar = s.bar.map((b: any) => b.name);
+                  expect(s.rem, "the text size is the one under test").toBe(Math.round((16 * text) / 100));
+                  if (s.over > 0) say(`the bar is ${s.over}px too wide`);
+                  if (Math.abs(s.mark - 2 * s.rem) > 0.5) say(`the logo is ${s.mark}px`);
+                  if (Math.abs(s.height - 3.5 * s.rem) > 0.5) say(`the bar is ${s.height}px high`);
+                  for (const need of ["logo", signedOut ? "signIn" : "account"]) if (!inBar.includes(need)) say(`no ${need}`);
+                  for (const name of signedOut ? ["mode", "lang"] : ["mode", "lang", "create", "search"]) {
+                     const places = Number(inBar.includes(name)) + Number(s.menu.includes(name));
+                     // from 20rem to 22.49rem there is no search in the bar: Pages and Posts have their own
+                     if (places !== 1 && !(name === "search" && places === 0 && s.width >= 20 * s.rem && s.width < 22.5 * s.rem)) say(`${name} is in ${places} places`);
+                  }
+                  if (text === 100 && s.menu.length) say(`left the bar at the normal size: ${s.menu.join(", ")}`);
+                  if (inBar.includes("menu") !== (!signedOut || s.menu.length > 0)) say(`menu button in the bar: ${inBar.includes("menu")}`);
+                  s.bar.forEach((b: any, i: number) => {
+                     if (b.left < -0.5 || b.right > s.width + 0.5) say(`${b.name} leaves the screen`);
+                     if (b.height < 40 || b.right - b.left < (s.width >= 20 * s.rem ? 36 : 40)) say(`${b.name} is ${Math.round(b.right - b.left)}x${Math.round(b.height)}`);
+                     const next: any = s.bar[i + 1];
+                     if (next && next.left - b.right < 3) say(`${b.name} and ${next.name} are ${(next.left - b.right).toFixed(1)}px apart`);
+                  });
+                  await p.screenshot({ path: `e2e-artifacts/header-text/${at}-${width}-text${text}.png` });
+               }
+               // the menu, at the narrowest: every row with its words
+               await p.setViewportSize({ width: 320, height: 740 });
+               const { menu } = await measure();
+               if (!menu.length) continue;
+               await p.locator("header .aun-menu-btn").click();
+               for (const name of menu as string[]) {
+                  const row = p.locator(name === "create" ? ".more-new" : `.aun-more-${name}`).filter({ visible: true }).first();
+                  await expect(row).toHaveText(/\S/);
+                  expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+               }
+               await p.screenshot({ path: `e2e-artifacts/header-text/${at}-320-text${text}-menu.png` });
+               if (!signedOut) {
+                  // Search closes the drawer and opens the same sheet, ready to type
+                  await p.locator(".aun-more-search").click();
+                  await expect(p.locator("dialog#drawer")).toBeHidden();
+                  await expect(p.locator("#global-q")).toBeFocused();
+               }
+            }
+            await context.close();
+         }
+         expect([...problems]).toEqual([]);
+      } finally {
+         await browser.close();
+      }
+   });
+}
+
+test("the header search cuts no mark of an Arabic letter, in the hint or typed", async ({ browser }) => {
+   const context = await browser.newContext({ baseURL: ON, viewport: { width: 1280, height: 800 }, deviceScaleFactor: 3, colorScheme: "dark" });
+   const page = await context.newPage();
+   await signIn(page, `${RUN}-marks`);
+   await page.goto("/pages?lang=ar");
+   const decoder = await context.newPage();
+   // only the paint is made plain, so the letters can be measured: white on black, in the font of the input
+   await page.addStyleTag({
+      content: `.measure,.measure *{background:#000!important;border-color:#000!important;box-shadow:none!important;outline:0!important}
+         .measure :not(input){visibility:hidden}.measure #global-q#global-q{color:#fff!important}.measure #global-q#global-q::placeholder{color:#fff!important;opacity:1!important}
+         #whole{position:fixed;inset:0 0 auto;height:140px;padding:24px;background:#000;color:#fff;z-index:99999}`,
+   });
+   const letters = async (sel: string) => {
+      const png = (await page.locator(sel).screenshot({ animations: "disabled", caret: "hide" })).toString("base64");
+      return decoder.evaluate(async (data: string) => {
+         const img = new window.Image();
+         img.src = `data:image/png;base64,${data}`;
+         await img.decode();
+         const canvas = document.createElement("canvas");
+         canvas.width = img.width;
+         canvas.height = img.height;
+         const ctx = canvas.getContext("2d");
+         ctx.drawImage(img, 0, 0);
+         const { data: px, width, height } = ctx.getImageData(0, 0, img.width, img.height);
+         let top = -1;
+         let bottom = -1;
+         for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (px[(y * width + x) * 4] > 110) { if (top < 0) top = y; bottom = y; break; }
+         return top < 0 ? 0 : bottom - top + 1;
+      }, png);
+   };
+   const faults: string[] = [];
+   for (const theme of ["fawanees", "lantern", "zujaj", "nahas"]) {
+      await page.evaluate((t: string) => { document.documentElement.dataset.theme = t; }, theme);
+      for (const text of ["أضف وسمًا", "أُصول", "إِيمان", "إِلى آخِرِ حُجَّة"]) {
+         for (const how of ["hint", "typed"]) {
+            await page.locator("#global-q").evaluate((el: any, [t, h]: string[]) => { el.value = h === "typed" ? t : ""; el.placeholder = h === "hint" ? t : ""; }, [text, how]);
+            await page.evaluate(() => document.fonts.ready);
+            if (text === "أُصول") await page.locator("header .aun-search").screenshot({ path: `e2e-artifacts/header-text/marks-${theme}-${how}.png` });
+            await page.evaluate(() => document.querySelector("header .aun-search").classList.add("measure"));
+            const drawn = await letters("#global-q");
+            await page.evaluate((t: string) => {
+               const { fontFamily, fontSize, fontWeight } = getComputedStyle(document.querySelector("#global-q"));
+               const line = document.createElement("div");
+               line.id = "whole";
+               line.textContent = t;
+               Object.assign(line.style, { fontFamily, fontSize, fontWeight, lineHeight: "70px" });
+               document.querySelector("header.aun-header").append(line);
+            }, text);
+            const whole = await letters("#whole");
+            await page.evaluate(() => { document.querySelector("#whole").remove(); document.querySelector(".measure").classList.remove("measure"); });
+            expect(whole, "the text is drawn").toBeGreaterThan(10);
+            // one device pixel is rounding
+            if (drawn < whole - 1) faults.push(`${theme} ${how} «${text}»: ${drawn} of ${whole} pixels`);
+         }
+      }
+   }
+   await context.close();
+   expect(faults).toEqual([]);
+});
