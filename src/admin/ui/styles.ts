@@ -77,6 +77,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hd .aun-header-tools>:is(a.btn,details:has(>.btn)){display:none}
 }
 .more-group{display:flex;flex-direction:column;gap:2px;padding-block-end:8px;margin-block-end:8px;border-block-end:1px solid var(--fanous-c-drawer-divider)}
+.more-group a{text-align:start}
 .more-group svg{width:22px;height:22px;flex:none}
 .more-group button{width:100%;border:0;background:none;font-family:inherit;text-align:start;cursor:pointer}
 

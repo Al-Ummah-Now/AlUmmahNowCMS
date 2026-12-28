@@ -170,6 +170,9 @@ export const HEADER_GLUE_CSS =
    ".cms-hd a{text-underline-offset:.2em}" +
    // larger text: the public bar has no search, so in English nothing leaves it before Light / Dark does, below 19rem
    "@media(min-width:19rem){.cms-hd:not(.hd):not(:lang(ar)) .aun-more-menu{display:none!important}}" +
+   // the input is as high as the pill either way; with the contract's height:100% Chrome drops its line height once there
+   // is text, and cuts the marks of Arabic letters
+   ".cms-hd input.aun-search-input{height:auto}" +
    // a menu taller than the phone scrolls; its rows keep the height of their words
    ".cms-hd .aun-header-panel :is(a,button){flex:none}" +
    "html.dark :is(.cms-hd,.drawer) .mode-to-dark,html:not(.dark) :is(.cms-hd,.drawer) .mode-to-light{display:none}";
