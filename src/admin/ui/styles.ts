@@ -231,6 +231,8 @@ html[lang=ar] .field>label,html[lang=ar] .label{font-size:var(--fanous-type-arab
 .ac-note{padding:10px;color:var(--fanous-c-menu-muted)}
 .toolbar .search{flex:1 1 260px;max-width:420px;background:var(--fanous-c-form-input-bg);box-shadow:inset 0 0 0 1px var(--fanous-c-form-input-border)}
 .toolbar .search input{color:var(--fanous-c-form-input-text)}
+.toolbar .search input::placeholder{color:var(--fanous-c-form-placeholder)}
+.toolbar .search button{color:var(--fanous-c-form-input-text);border-inline-start-color:var(--fanous-c-form-input-border)}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px;border-radius:var(--r-lg);background:var(--m-card);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fanous-color-primary) 18%,transparent);color:inherit;text-decoration:none;transition:box-shadow var(--fanous-duration-fast),transform var(--fanous-duration-fast)}
 @media(hover:hover){a.li:hover,.li:has(a.li-main:hover){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fanous-color-primary) 55%,transparent),var(--m-card-edge)}}
