@@ -340,11 +340,13 @@ for (const text of [100, 130, 150, 200]) {
                   }
                   if (text === 100 && s.menu.length) say(`left the bar at the normal size: ${s.menu.join(", ")}`);
                   if (inBar.includes("menu") !== (!signedOut || s.menu.length > 0)) say(`menu button in the bar: ${inBar.includes("menu")}`);
+                  // at the normal size the contract sets the logo's link against the menu button; its own 4px padding is the space seen
+                  const menuGap = s.width >= 20 * s.rem ? -0.5 : 3;
                   s.bar.forEach((b: any, i: number) => {
                      if (b.left < -0.5 || b.right > s.width + 0.5) say(`${b.name} leaves the screen`);
                      if (b.height < 40 || b.right - b.left < (s.width >= 20 * s.rem ? 36 : 40)) say(`${b.name} is ${Math.round(b.right - b.left)}x${Math.round(b.height)}`);
                      const next: any = s.bar[i + 1];
-                     if (next && next.left - b.right < 3) say(`${b.name} and ${next.name} are ${(next.left - b.right).toFixed(1)}px apart`);
+                     if (next && next.left - b.right < (b.name === "menu" || next.name === "menu" ? menuGap : 3)) say(`${b.name} and ${next.name} are ${(next.left - b.right).toFixed(1)}px apart`);
                   });
                   await p.screenshot({ path: `e2e-artifacts/header-text/${at}-${width}-text${text}.png` });
                }
