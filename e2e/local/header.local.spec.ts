@@ -85,7 +85,7 @@ test("staff shell: the shared header across the spec's breakpoints, en and ar", 
          expect(s.mode!.w, `${at}: sun/moon is 40×40`).toBeCloseTo(40, 0);
          expect(s.create!.h, `${at}: New is 40px`).toBeCloseTo(40, 0);
          expect(s.logo!.w, `${at}: logo`).toBe(width < 640 ? 32 : 36);
-         expect(!!s.brandText, `${at}: wordmark`).toBe(width >= 400);
+         expect(!!s.brandText, `${at}: wordmark`).toBe(width >= 600);
          expect(!!s.search, `${at}: search in the bar`).toBe(width >= 1024);
          expect(!!s.searchBtn, `${at}: search icon`).toBe(width < 1024);
          if (width < 1024) expect(s.create!.w, `${at}: New is a 40px icon`).toBeCloseTo(40, 0);
@@ -123,7 +123,7 @@ test("on phones the QA / STAGE badge stands on the logo and no two controls over
             document.querySelectorAll("header .aun-env").forEach((e: any) => e.remove());
             document.querySelector("header .aun-brand").insertAdjacentHTML("afterend", html);
          }, envBadgeHtml(env, lang));
-         for (const width of [320, 360, 390, 430, 479]) {
+         for (const width of [320, 360, 390, 430, 479, 480, 540, 599, 600, 640, 767]) {
             await page.setViewportSize({ width, height: 800 });
             const s = await slots(page);
             const at = `${lang} ${width}px ${env || "no badge"}`;
@@ -134,7 +134,7 @@ test("on phones the QA / STAGE badge stands on the logo and no two controls over
             for (const [i, [a, p]] of row.entries()) {
                for (const [b, q] of row.slice(i + 1)) {
                   const shared = Math.min(p!.x + p!.w, q!.x + q!.w) - Math.max(p!.x, q!.x);
-                  if (a === "logo" && b === "env") expect(shared, `${at}: the badge is on the logo`).toBeGreaterThan(20);
+                  if (a === "logo" && b === "env" && width < 480) expect(shared, `${at}: the badge is on the logo`).toBeGreaterThan(20);
                   else expect(shared, `${at}: ${a} and ${b} overlap`).toBeLessThanOrEqual(0.5);
                }
             }
