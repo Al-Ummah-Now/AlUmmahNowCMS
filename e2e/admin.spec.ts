@@ -615,6 +615,9 @@ test.describe("library and people (E35, E36, A11–A14)", () => {
       await expect(page.locator("[data-media]")).toHaveCount(before);
 
       await page.goto("/people");
+      await page.getByRole("searchbox", { name: "Search by email" }).fill(ACCOUNTS.admin.email);
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/\/people\?q=/);
       await expect(page.getByRole("main").getByText(ACCOUNTS.admin.email)).toBeVisible();
       await expectNoAxeViolations(page);
    });

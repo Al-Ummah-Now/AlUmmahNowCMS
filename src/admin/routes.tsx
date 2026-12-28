@@ -347,7 +347,9 @@ export function adminRoutes(deps: Deps): Hono<AppEnv> {
    r.get("/people", async (c) => {
       const v = await buildView(c, deps);
       if (v.user.role !== "admin") return render(c, v, v.t.common.adminOnly, <p class="notice">{v.t.common.adminOnly}</p>, 403);
-      return render(c, v, v.t.people.title, await peopleScreen(v, new Data(c, deps)));
+      const q = (c.req.query("q") ?? "").trim().slice(0, 100);
+      const page = Math.min(Math.max(Number.parseInt(c.req.query("page") ?? "1", 10) || 1, 1), 10_000);
+      return render(c, v, v.t.people.title, await peopleScreen(v, new Data(c, deps), q, page));
    });
 
    return r;
