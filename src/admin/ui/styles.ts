@@ -70,6 +70,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media(max-width:37.49rem){
 .hd .aun-brand-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+/* Larger text on a phone (NAV.md "Larger text"): beside the menu button, the logo and the account there is no room
+   for New below 12.5rem (a 390px phone at 200%); it is in the drawer there, never in both */
+@media(min-width:12.5rem){.more-new{display:none!important}}
+@media not all and (min-width:12.5rem){
+.hd .aun-header-tools>:is(a.btn,details:has(>.btn)){display:none}
+}
+.more-group{display:flex;flex-direction:column;gap:2px;padding-block-end:8px;margin-block-end:8px;border-block-end:1px solid var(--fanous-c-drawer-divider)}
+.more-group svg{width:22px;height:22px;flex:none}
+.more-group button{width:100%;border:0;background:none;font-family:inherit;text-align:start;cursor:pointer}
 
 /* Menus (details/summary popovers); the panels are the shared .aun-menu (NAV_CSS) */
 .pop{position:relative}

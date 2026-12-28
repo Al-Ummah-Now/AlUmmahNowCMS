@@ -10,9 +10,17 @@ export function initShell(): void {
       opener.setAttribute("aria-expanded", "true");
    });
    $("[data-close-drawer]")?.addEventListener("click", () => drawer?.close());
+   // The Search row (larger text, NAV.md "Larger text"): the drawer closes, then the header's search sheet opens
+   let toSearch = false;
+   $("[data-drawer-search]")?.addEventListener("click", () => {
+      toSearch = true;
+      drawer?.close();
+   });
    drawer?.addEventListener("close", () => {
       opener?.setAttribute("aria-expanded", "false");
       opener?.focus();
+      if (toSearch) $<HTMLElement>("#hd-search")?.showPopover();
+      toSearch = false;
    });
    drawer?.addEventListener("click", (e) => {
       if (e.target === drawer) drawer.close();

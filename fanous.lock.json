@@ -3,7 +3,7 @@
   "refs": {
     "tokens": "5ae695ee2cfb661cd640dd21306494d128d8690f",
     "materials": "399086fcea954661bf720cb6d78832f7e09819a0",
-    "nav": "cc5202d57d8a52a2b4fb65053e6a33b7033ee5ac"
+    "nav": "6b45581d38ab6d8bef7d1e9ff179e3f561ea62f6"
   },
   "sources": {
     "399086fcea95:apps/web/src/theme/demo-graphics.json": "bff543163815040efc4ad100d0afd8a46de64716724f60589afb207b06fc32ae",
@@ -26,10 +26,10 @@
     "5ae695ee2cfb:packages/fanous-tokens/themes/nahas/theme.json": "ec5e89700c1fdd5dadf2da5222553563ff99e03a883566e89f138685485bb23c",
     "5ae695ee2cfb:packages/fanous-tokens/generated/nahas/web/tokens.css": "e8d7d9b5bed33cb0369aefcd31b82e596e457ce63a4ecc0f4baa9db20b22da3b",
     "399086fcea95:apps/web/src/theme/materials/nahas.css": "3bf03acace56f541a350c87dde57484737a489056438a16749d48735e0f443c1",
-    "cc5202d57d8a:packages/fanous-tokens/nav/aun-nav.css": "f45d27367f2ef959c61faaad6540caac06b143d3ca2cda8ac65b7fc39a73de38"
+    "6b45581d38ab:packages/fanous-tokens/nav/aun-nav.css": "e73054f2c0a4225ac977fcd7ca5ff228aa283a841798167dae1a72fda69a85f2"
   },
-  "output": "bdb2c7fefbaf8aba58cdc9a840d7c459ea0b2183096c89402b1b81062bac7b3a",
-  "navFontsOutput": "600971090ea389004acdaa8f83e4a671a4d95357e1d3a369581b7179fedf5374",
+  "output": "eb7f1bdb485e903e0e97cd88dd9c39c4f1986484d2c7f5078d396074148ff7c1",
+  "navFontsOutput": "2570f58d5acc1ff9210fa384e8f7e66f6b5699563cd7ba80fecd8f39c01e73aa",
   "navAssets": {
     "public/aun-nav/icons/www.webp": "b0feb2c79ff71890862210489b49db96fb0d90f58d7818279f6bec53ae032b56",
     "public/aun-nav/icons/videos.webp": "856d631b870c5805002379271469e1dd475a23f3b07d61f5141b7f8149fd3366",
@@ -54,8 +54,8 @@
     "src/admin/client/fanous-street.generated.d.ts": "7066648f66609851f4aaafc5b8d9e9eceabd6c13d2bd3060449d8ecaaf6678c1"
   },
   "navFiles": {
-    "src/lib/fanous-nav/header.js": "d4793248fede578606e0906fce7c6672903e8efe5cf3ee2599d948a089a5f98c",
-    "src/lib/fanous-nav/header.d.ts": "5162f25ae31a76fa7c79c74f0c70f45c292fd4869320f1d1ad8052dc081aa09d",
+    "src/lib/fanous-nav/header.js": "410ece71a1c773949711f003a6f9fd04337403635fa8b1b3746a4a34650785c1",
+    "src/lib/fanous-nav/header.d.ts": "ccb7ac4068b2e29994c48b7114bc3ac324f105c5d1d49918959ba5e3007e9dfd",
     "src/lib/fanous-nav/mode-toggle.js": "87daa6ef56dd897e9b9d0d606e1d9eac2be4ec580aefaf453085efb87c63419f",
     "src/lib/fanous-nav/mode-toggle.d.ts": "1ef35120a0f5776d4f4eb6f64bae75289a3083f2bbb0d74eb8354c6ea8885006"
   },

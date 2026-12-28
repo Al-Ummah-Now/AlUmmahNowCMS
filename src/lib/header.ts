@@ -9,7 +9,7 @@
  * No links to other sites in the bar (owner, 2026-11-15): the logo leads to the CMS home, and the
  * other apps are in the account menu's "Al Ummah Now apps".
  */
-import { BACK_ICON_BODY, HEADER_LABELS, MENU_ICON_BODY, SEARCH_ICON_BODY, brandHtml, envBadgeHtml, escapeHtml, langButtonHtml, signInHtml } from "./fanous-nav/header.js";
+import { BACK_ICON_BODY, HEADER_LABELS, LANG_ICON_BODY, MENU_ICON_BODY, SEARCH_ICON_BODY, brandHtml, envBadgeHtml, escapeHtml, langButtonHtml, menuButtonHtml, signInHtml } from "./fanous-nav/header.js";
 import { MODE_ICON_ATTRS, modeIconSvg, modeToggleLabel } from "./fanous-nav/mode-toggle.js";
 
 export type HeaderLang = "en" | "ar";
@@ -111,6 +111,34 @@ export function headerSitePrefsHtml(o: { lang: HeaderLang; link: ParamLink }): s
 }
 
 /**
+ * Larger text on a phone (AlUmmahNow docs/design/NAV.md "Larger text"): the rows for Light / Dark and language, each
+ * there exactly while its control is out of the bar. The words and order are the builders' moreRowsHtml, but
+ * Light / Dark is the CMS's pair of links (modeLinksHtml). `cls` is the class of the menu's own rows.
+ */
+export function morePrefsHtml(o: { lang: HeaderLang; link: ParamLink; cls?: string }): string {
+   const l = HEADER_LABELS[o.lang];
+   const other: HeaderLang = o.lang === "ar" ? "en" : "ar";
+   const cls = o.cls ? `${o.cls} ` : "";
+   const mode = (to: "light" | "dark") =>
+      `<a class="${cls}aun-more aun-more-mode mode-to-${to}" href="${escapeHtml(o.link("mode", to))}" data-testid="more-mode-to-${to}">` +
+      `${modeIconSvg(to === "light" ? "sun" : "moon")}<span>${escapeHtml(modeToggleLabel(o.lang, to === "light"))}</span></a>`;
+   return (
+      mode("light") +
+      mode("dark") +
+      `<a class="${cls}aun-more aun-more-lang" href="${escapeHtml(o.link("lang", other))}" hreflang="${other}">` +
+      `${navIcon("languages", LANG_ICON_BODY)}<span>${escapeHtml(l.switchLang)}: <span lang="${other}">${escapeHtml(l.otherLang)}</span></span></a>`
+   );
+}
+
+/** The Search row of the drawer (client/shell.ts closes the drawer, then opens the header's search sheet). */
+export function moreSearchHtml(lang: HeaderLang, cls: string): string {
+   return `<button type="button" class="${cls} aun-more aun-more-search" data-drawer-search>${SEARCH_ICON_SVG}<span>${escapeHtml(HEADER_LABELS[lang].search)}</span></button>`;
+}
+
+/** The menu of the pages without a drawer: its button is in the bar only while something has left the bar. */
+export const MORE_PANEL = "header-more";
+
+/**
  * The whole header for the pages without a session (gate pages, status pages, passkey needed):
  * brand, badge, language, Light / Dark, and a solid Sign in on the signed-out landings.
  */
@@ -121,13 +149,16 @@ export function publicHeaderHtml(o: {
    /** The sign-in address, on pages a signed-out visitor lands on (Signed out, Sign-in failed). */
    signInHref?: string;
 }): string {
+   const button = menuButtonHtml({ lang: o.lang, panel: MORE_PANEL }).replace('class="', 'class="aun-more-menu ');
    return (
-      `<header class="aun-header cms-hd">` +
+      `<header class="aun-header aun-header-more cms-hd">` +
+      button +
       headerBrandHtml(o.lang, o.environment) +
       `<div class="aun-header-tools">` +
       headerSitePrefsHtml(o) +
       (o.signInHref ? signInHtml({ lang: o.lang, href: o.signInHref }) : "") +
-      `</div></header>`
+      `</div>` +
+      `<div id="${MORE_PANEL}" class="aun-header-panel aun-more-menu" popover>${morePrefsHtml(o)}</div></header>`
    );
 }
 
@@ -137,4 +168,6 @@ export function publicHeaderHtml(o: {
  */
 export const HEADER_GLUE_CSS =
    ".cms-hd a{text-underline-offset:.2em}" +
-   "html.dark .cms-hd .mode-to-dark,html:not(.dark) .cms-hd .mode-to-light{display:none}";
+   // larger text: the public bar has no search, so in English nothing leaves it before Light / Dark does, below 19rem
+   "@media(min-width:19rem){.cms-hd:not(.hd):not(:lang(ar)) .aun-more-menu{display:none!important}}" +
+   "html.dark :is(.cms-hd,.drawer) .mode-to-dark,html:not(.dark) :is(.cms-hd,.drawer) .mode-to-light{display:none}";
