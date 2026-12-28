@@ -130,6 +130,7 @@ test("on phones the QA / STAGE badge stands on the logo and no two controls over
             expect(s.scrollX, `${at}: no sideways scroll`).toBeLessThanOrEqual(0);
             const row = Object.entries({ menu: s.menu, logo: s.logo, brandText: s.brandText, searchBtn: s.searchBtn, create: s.create, lang: s.lang, mode: s.mode, account: s.account, env: s.env }).filter(([, b]) => b);
             expect(row.some(([k]) => k === "env"), `${at}: badge`).toBe(!!env);
+            expect(!!s.searchBtn, `${at}: search icon`).toBe(width >= 360);
             for (const [i, [a, p]] of row.entries()) {
                for (const [b, q] of row.slice(i + 1)) {
                   const shared = Math.min(p!.x + p!.w, q!.x + q!.w) - Math.max(p!.x, q!.x);

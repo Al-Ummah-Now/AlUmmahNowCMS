@@ -38,7 +38,7 @@ button,input,select,textarea{font:inherit;color:inherit}
    "Header"). The CMS adds its search (the primary slot) and New; the brand, badge,
    language, sun/moon and account are the shared controls. One line at every width from 320px
    (NAV.md "Per-app fit", as the videos site's Upload): below 1024px the search moves under the bar,
-   opened by an icon, and New is a 40px icon (its label stays its name); below 640px the search icon
+   opened by an icon, and New is a 40px icon (its label stays its name); below 360px the search icon
    leaves the bar (each list keeps its own). The bar never wraps (NAV_CSS nowrap): the brand's wordmark
    leaves the bar where room runs out (below). */
 .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 4px;border-radius:var(--r-md);color:var(--fanous-c-nav-text);text-decoration:none;white-space:nowrap}
@@ -58,6 +58,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media(max-width:63.99rem){
 .hd .btn.sm{width:2.5rem;min-width:2.5rem;padding:0}
 .hd .btn.sm span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+/* Below 360px the bar has no room for the search icon beside New: they lay over each other. Pages and
+   Posts, where this search leads, have their own search field. */
+@media(max-width:22.49rem){
+.hd .aun-search-open{display:none}
 }
 /* The CMS bar holds New as well, so the wordmark runs out of room up to ~430px: below 27.5rem it
    leaves the bar (the mark stays; the name is still the link's accessible name), as the shared
