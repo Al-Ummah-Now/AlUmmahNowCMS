@@ -64,10 +64,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media(max-width:22.49rem){
 .hd .aun-search-open{display:none}
 }
-/* The CMS bar holds New as well, so the wordmark runs out of room up to ~430px: below 27.5rem it
-   leaves the bar (the mark stays; the name is still the link's accessible name), as the shared
-   header does below 25rem, instead of ending in an ellipsis. */
-@media(max-width:27.49rem){
+/* The CMS bar holds New and the search icon as well, so the wordmark has no room below 37.5rem
+   (600px, a STAGE badge beside it included): it pushed Search under New. There it leaves the bar (the
+   mark stays; the name is still the link's accessible name), as the shared header does below 25rem. */
+@media(max-width:37.49rem){
 .hd .aun-brand-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 
