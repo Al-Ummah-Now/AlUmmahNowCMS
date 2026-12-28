@@ -4,9 +4,20 @@ import type { Data } from "../data.ts";
 import { Empty, PageHead, type View } from "../ui/layout.tsx";
 import { Icon } from "../ui/icons.tsx";
 
-export async function peopleScreen(v: View, data: Data) {
+export const PEOPLE_PAGE_SIZE = 50;
+
+export async function peopleScreen(v: View, data: Data, q: string, page: number) {
    const { t } = v;
-   const users = await data.list<{ id: number; email: string; role: string }>("users", { limit: 200, sort: "email", select: ["id", "email", "role"] });
+   const text = q.replace(/\*/g, "").trim(); // bknd's $like wildcard
+   const users = await data.list<{ id: number; email: string; role: string }>("users", {
+      limit: PEOPLE_PAGE_SIZE,
+      offset: (page - 1) * PEOPLE_PAGE_SIZE,
+      sort: "email",
+      select: ["id", "email", "role"],
+      ...(text ? { where: { email: { $like: `*${text}*` } } } : {}),
+   });
+   const pages = Math.max(1, Math.ceil(users.total / PEOPLE_PAGE_SIZE));
+   const href = (p: number) => `/people?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`;
    const authAdmin = v.adminWebUrl.replace("://admin.", "://admin.auth.");
    return (
       <>
@@ -15,6 +26,25 @@ export async function peopleScreen(v: View, data: Data) {
                <Icon name="external" size={18} class="flip" /> {t.people.manage}
             </a>
          </PageHead>
+         <form class="toolbar" method="get" action="/people" role="search">
+            <div class="search">
+               <label class="vh" for="people-q">
+                  {t.people.search}
+               </label>
+               <input id="people-q" name="q" type="search" value={q} placeholder={t.people.search} maxlength={100} />
+               <button type="submit" aria-label={t.common.search}>
+                  <Icon name="search" />
+               </button>
+            </div>
+            {q ? (
+               <a class="btn ghost sm" href="/people">
+                  {t.common.clear}
+               </a>
+            ) : null}
+         </form>
+         <p class="muted" role="status" style="margin:0 0 12px;font-size:14px">
+            {t.common.results(users.total)}
+         </p>
          {users.data.length ? (
             <ul class="list" aria-label={t.people.title}>
                {users.data.map((u) => (
@@ -28,8 +58,27 @@ export async function peopleScreen(v: View, data: Data) {
                ))}
             </ul>
          ) : (
-            <Empty icon="users" title={t.people.empty} />
+            <Empty icon="users" title={q || page > 1 ? t.common.emptySearch : t.people.empty} />
          )}
+         {pages > 1 ? (
+            <nav class="pager" aria-label={t.common.page(page, pages)}>
+               {page > 1 ? (
+                  <a class="btn sm" href={href(Math.min(page - 1, pages))} rel="prev">
+                     <Icon name="chevronStart" size={16} class="flip" /> {t.common.prev}
+                  </a>
+               ) : (
+                  <span />
+               )}
+               <span class="muted">{t.common.page(page, pages)}</span>
+               {page < pages ? (
+                  <a class="btn sm" href={href(page + 1)} rel="next">
+                     {t.common.next} <Icon name="chevronEnd" size={16} class="flip" />
+                  </a>
+               ) : (
+                  <span />
+               )}
+            </nav>
+         ) : null}
       </>
    );
 }

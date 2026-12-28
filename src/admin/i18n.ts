@@ -1097,6 +1097,7 @@ const en = {
       role: "CMS role",
       manage: "Manage roles in accounts admin",
       empty: "Nobody has signed in yet.",
+      search: "Search by email",
    },
    aiSettings: {
       title: "AI assist settings",
@@ -2627,6 +2628,7 @@ const ar: Strings = {
       role: "الدور في النظام",
       manage: "إدارة الأدوار في إدارة الحسابات",
       empty: "لم يدخل أحد بعد.",
+      search: "ابحث بالبريد الإلكتروني",
    },
    aiSettings: {
       title: "إعدادات المساعد الذكي",

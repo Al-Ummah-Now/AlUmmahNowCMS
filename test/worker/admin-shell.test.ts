@@ -191,6 +191,31 @@ describe("staff shell", () => {
       expect(html).toContain("people-ed@example.com");
    });
 
+   it("People reaches everyone past the first page, and searches by email", async () => {
+      const admin = await session(["Admin"], "zz-people-last");
+      await env.DB.batch(Array.from({ length: 120 }, (_, i) => env.DB.prepare("INSERT INTO users (email, strategy, strategy_value, role) VALUES (?1, 'sso', ?1, 'editor')").bind(`aa-bulk-${String(i).padStart(3, "0")}@example.com`)));
+      const f = makeWorker();
+      const get = async (path: string) => (await f(path, { headers: { cookie: admin } })).text();
+      const first = await get("/people");
+      expect(first).toContain("aa-bulk-000@example.com");
+      expect(first).not.toContain('<div class="li-title" dir="ltr" style="text-align:start">zz-people-last@example.com');
+      expect(first).toContain('href="/people?page=2"');
+      const seen = new Set<string>();
+      for (let p = 1, html = first; ; html = await get(`/people?page=${++p}`)) {
+         for (const m of html.matchAll(/text-align:start">([^<]+@example\.com)</g)) {
+            expect(seen.has(m[1])).toBe(false);
+            seen.add(m[1]);
+         }
+         if (!html.includes('rel="next"')) break;
+      }
+      expect(seen.has("aa-bulk-119@example.com")).toBe(true);
+      expect(seen.has("zz-people-last@example.com")).toBe(true);
+      const found = await get("/people?q=ZZ-people-last");
+      expect(found).toContain('text-align:start">zz-people-last@example.com');
+      expect(found).not.toContain("aa-bulk-");
+      expect(await get("/people?q=nobody-here")).toContain("No matches.");
+   });
+
    it("bknd's own admin UI is retired: /bknd and its assets are gone", async () => {
       const admin = await session(["Super Admin"], "bknd-admin");
       const f = makeWorker();
