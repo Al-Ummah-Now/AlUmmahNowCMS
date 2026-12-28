@@ -7,6 +7,7 @@
  */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { envBadgeHtml } from "../../src/lib/fanous-nav/header.js";
 
 // Browser globals used inside page.evaluate (the CMS typechecks e2e without the DOM lib)
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -110,6 +111,35 @@ test("staff shell: the shared header across the spec's breakpoints, en and ar", 
    await expect(page.locator("nav.rail .aun-lang, nav.rail [data-mode-toggle]")).toHaveCount(0);
    // the QA badge never shows outside QA / stage (this stack is ENVIRONMENT=local)
    await expect(page.locator("header .aun-env")).toHaveCount(0);
+});
+
+test("on phones the QA / STAGE badge stands on the logo and no two controls overlap, en and ar", async ({ page }) => {
+   await signIn(page, `${RUN}-badge`);
+   for (const lang of ["en", "ar"] as const) {
+      await page.goto(`/pages?lang=${lang}`);
+      for (const env of ["", "qa", "stage"]) {
+         // this stack is ENVIRONMENT=local, which has no badge: the page's own builder draws it here
+         await page.evaluate((html) => {
+            document.querySelectorAll("header .aun-env").forEach((e: any) => e.remove());
+            document.querySelector("header .aun-brand").insertAdjacentHTML("afterend", html);
+         }, envBadgeHtml(env, lang));
+         for (const width of [320, 360, 390, 430, 479]) {
+            await page.setViewportSize({ width, height: 800 });
+            const s = await slots(page);
+            const at = `${lang} ${width}px ${env || "no badge"}`;
+            expect(s.scrollX, `${at}: no sideways scroll`).toBeLessThanOrEqual(0);
+            const row = Object.entries({ menu: s.menu, logo: s.logo, brandText: s.brandText, searchBtn: s.searchBtn, create: s.create, lang: s.lang, mode: s.mode, account: s.account, env: s.env }).filter(([, b]) => b);
+            expect(row.some(([k]) => k === "env"), `${at}: badge`).toBe(!!env);
+            for (const [i, [a, p]] of row.entries()) {
+               for (const [b, q] of row.slice(i + 1)) {
+                  const shared = Math.min(p!.x + p!.w, q!.x + q!.w) - Math.max(p!.x, q!.x);
+                  if (a === "logo" && b === "env") expect(shared, `${at}: the badge is on the logo`).toBeGreaterThan(20);
+                  else expect(shared, `${at}: ${a} and ${b} overlap`).toBeLessThanOrEqual(0.5);
+               }
+            }
+         }
+      }
+   }
 });
 
 test("below 1024px the search opens as a sheet over the bar from its icon; Escape and the back arrow close it", async ({ page }) => {

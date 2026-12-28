@@ -3,7 +3,7 @@
   "refs": {
     "tokens": "5ae695ee2cfb661cd640dd21306494d128d8690f",
     "materials": "399086fcea954661bf720cb6d78832f7e09819a0",
-    "nav": "4683eeb9e6142d191780dba2a6d005de7d0dff87"
+    "nav": "cc5202d57d8a52a2b4fb65053e6a33b7033ee5ac"
   },
   "sources": {
     "399086fcea95:apps/web/src/theme/demo-graphics.json": "bff543163815040efc4ad100d0afd8a46de64716724f60589afb207b06fc32ae",
@@ -26,10 +26,10 @@
     "5ae695ee2cfb:packages/fanous-tokens/themes/nahas/theme.json": "ec5e89700c1fdd5dadf2da5222553563ff99e03a883566e89f138685485bb23c",
     "5ae695ee2cfb:packages/fanous-tokens/generated/nahas/web/tokens.css": "e8d7d9b5bed33cb0369aefcd31b82e596e457ce63a4ecc0f4baa9db20b22da3b",
     "399086fcea95:apps/web/src/theme/materials/nahas.css": "3bf03acace56f541a350c87dde57484737a489056438a16749d48735e0f443c1",
-    "4683eeb9e614:packages/fanous-tokens/nav/aun-nav.css": "8f5f8b1ad366c3987dc559395bd2c9d19071639491cc776eb3d495a0d57050d8"
+    "cc5202d57d8a:packages/fanous-tokens/nav/aun-nav.css": "f45d27367f2ef959c61faaad6540caac06b143d3ca2cda8ac65b7fc39a73de38"
   },
-  "output": "e27c6c0f75e069f0c42d3039f28fed84e7277f0f1ecca693be6ee06bc85dcc48",
-  "navFontsOutput": "61cbe6bc957c0db2f481e102f551126ad84948cbec88dfb8dac30da4396e2045",
+  "output": "bdb2c7fefbaf8aba58cdc9a840d7c459ea0b2183096c89402b1b81062bac7b3a",
+  "navFontsOutput": "600971090ea389004acdaa8f83e4a671a4d95357e1d3a369581b7179fedf5374",
   "navAssets": {
     "public/aun-nav/icons/www.webp": "b0feb2c79ff71890862210489b49db96fb0d90f58d7818279f6bec53ae032b56",
     "public/aun-nav/icons/videos.webp": "856d631b870c5805002379271469e1dd475a23f3b07d61f5141b7f8149fd3366",
@@ -56,8 +56,8 @@
   "navFiles": {
     "src/lib/fanous-nav/header.js": "d4793248fede578606e0906fce7c6672903e8efe5cf3ee2599d948a089a5f98c",
     "src/lib/fanous-nav/header.d.ts": "5162f25ae31a76fa7c79c74f0c70f45c292fd4869320f1d1ad8052dc081aa09d",
-    "src/lib/fanous-nav/mode-toggle.js": "a05f5544599c1364710427baf455213cbd5a2655a38e791e9cc055580db55a7b",
-    "src/lib/fanous-nav/mode-toggle.d.ts": "c57c9674622027069eb1fa5b05b4268a187c557b0bd714c6698a39efce3c682e"
+    "src/lib/fanous-nav/mode-toggle.js": "87daa6ef56dd897e9b9d0d606e1d9eac2be4ec580aefaf453085efb87c63419f",
+    "src/lib/fanous-nav/mode-toggle.d.ts": "1ef35120a0f5776d4f4eb6f64bae75289a3083f2bbb0d74eb8354c6ea8885006"
   },
   "streetTiles": {
     "public/fanous/street/street-tile-1.webp": "d62101b86da164cb50f58403fbfe0194e3d4246b460dd0ac4b6ca9d4adeb1763",
