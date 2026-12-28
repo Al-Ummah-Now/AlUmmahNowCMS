@@ -198,11 +198,11 @@ describe("staff shell", () => {
       const get = async (path: string) => (await f(path, { headers: { cookie: admin } })).text();
       const first = await get("/people");
       expect(first).toContain("aa-bulk-000@example.com");
-      expect(first).not.toContain('<div class="li-title" dir="ltr" style="text-align:start">zz-people-last@example.com');
+      expect(first).not.toContain('anywhere">zz-people-last@example.com');
       expect(first).toContain('href="/people?page=2"');
       const seen = new Set<string>();
       for (let p = 1, html = first; ; html = await get(`/people?page=${++p}`)) {
-         for (const m of html.matchAll(/text-align:start">([^<]+@example\.com)</g)) {
+         for (const m of html.matchAll(/anywhere">([^<]+@example\.com)</g)) {
             expect(seen.has(m[1])).toBe(false);
             seen.add(m[1]);
          }
@@ -211,7 +211,7 @@ describe("staff shell", () => {
       expect(seen.has("aa-bulk-119@example.com")).toBe(true);
       expect(seen.has("zz-people-last@example.com")).toBe(true);
       const found = await get("/people?q=ZZ-people-last");
-      expect(found).toContain('text-align:start">zz-people-last@example.com');
+      expect(found).toContain('anywhere">zz-people-last@example.com');
       expect(found).not.toContain("aa-bulk-");
       expect(await get("/people?q=nobody-here")).toContain("No matches.");
    });

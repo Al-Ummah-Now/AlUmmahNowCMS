@@ -51,7 +51,7 @@ export async function peopleScreen(v: View, data: Data, q: string, page: number)
                   <li class="li" style="grid-template-columns:auto minmax(0,1fr) auto">
                      <span class="avatar" aria-hidden="true">{(u.email[0] ?? "?").toUpperCase()}</span>
                      <div class="li-body">
-                        <div class="li-title" dir="ltr" style="text-align:start">{u.email}</div>
+                        <div class="li-title" dir="ltr" style="text-align:start;white-space:normal;overflow-wrap:anywhere">{u.email}</div>
                      </div>
                      <span class={`badge ${u.role === "admin" ? "published" : "draft"}`}>{u.role === "admin" ? t.header.roleAdmin : t.header.roleEditor}</span>
                   </li>
