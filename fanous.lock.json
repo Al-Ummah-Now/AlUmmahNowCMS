@@ -3,7 +3,7 @@
   "refs": {
     "tokens": "5ae695ee2cfb661cd640dd21306494d128d8690f",
     "materials": "399086fcea954661bf720cb6d78832f7e09819a0",
-    "nav": "ce0790e7021f2400425a6c8d0471823dd110bf95"
+    "nav": "d7ad839ba85602599bbb38e331774ea1f118fecc"
   },
   "sources": {
     "399086fcea95:apps/web/src/theme/demo-graphics.json": "bff543163815040efc4ad100d0afd8a46de64716724f60589afb207b06fc32ae",
@@ -26,10 +26,10 @@
     "5ae695ee2cfb:packages/fanous-tokens/themes/nahas/theme.json": "ec5e89700c1fdd5dadf2da5222553563ff99e03a883566e89f138685485bb23c",
     "5ae695ee2cfb:packages/fanous-tokens/generated/nahas/web/tokens.css": "e8d7d9b5bed33cb0369aefcd31b82e596e457ce63a4ecc0f4baa9db20b22da3b",
     "399086fcea95:apps/web/src/theme/materials/nahas.css": "3bf03acace56f541a350c87dde57484737a489056438a16749d48735e0f443c1",
-    "ce0790e7021f:packages/fanous-tokens/nav/aun-nav.css": "719c5cac365bcad9f1d416035caf0dabe7062e93ecdce930530edb418aba4d94"
+    "d7ad839ba856:packages/fanous-tokens/nav/aun-nav.css": "719c5cac365bcad9f1d416035caf0dabe7062e93ecdce930530edb418aba4d94"
   },
-  "output": "b7c3fc5218e8868da8c2f293cb917082b69401d233a67bc668913e40e922b5e6",
-  "navFontsOutput": "557bd07b38c4ff20f048793791fda4c4e095f287e7a912e8ce753d9d360acc61",
+  "output": "24d7594735942fc9fffe17371e9665c1622f5657706d1feb9e70185aeba58f92",
+  "navFontsOutput": "a3d7af02757989c006a6b218b0ef2b3540b9910fa782fb795f456b15349f2ab2",
   "navAssets": {
     "public/aun-nav/icons/www.webp": "b0feb2c79ff71890862210489b49db96fb0d90f58d7818279f6bec53ae032b56",
     "public/aun-nav/icons/videos.webp": "856d631b870c5805002379271469e1dd475a23f3b07d61f5141b7f8149fd3366",
@@ -54,7 +54,7 @@
     "src/admin/client/fanous-street.generated.d.ts": "7066648f66609851f4aaafc5b8d9e9eceabd6c13d2bd3060449d8ecaaf6678c1"
   },
   "navFiles": {
-    "src/lib/fanous-nav/header.js": "410ece71a1c773949711f003a6f9fd04337403635fa8b1b3746a4a34650785c1",
+    "src/lib/fanous-nav/header.js": "6728b194a65fbd0125e729a71ca490607eeb46d0548317b996bf3af8baa5de8b",
     "src/lib/fanous-nav/header.d.ts": "ccb7ac4068b2e29994c48b7114bc3ac324f105c5d1d49918959ba5e3007e9dfd",
     "src/lib/fanous-nav/mode-toggle.js": "87daa6ef56dd897e9b9d0d606e1d9eac2be4ec580aefaf453085efb87c63419f",
     "src/lib/fanous-nav/mode-toggle.d.ts": "1ef35120a0f5776d4f4eb6f64bae75289a3083f2bbb0d74eb8354c6ea8885006"
