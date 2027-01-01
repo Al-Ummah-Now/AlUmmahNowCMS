@@ -28,6 +28,7 @@ insert into "pages_backup_0031"
     instr("body", '**Community activity (on the web):** comments, likes, channel subscriptions, watch history, moderation reports you submit, and consent records.') > 0 and
     instr("body", 'In Al Ummah Now Studio, when app attestation is enabled,') > 0 and
     instr("body", '- **No sensitive device permissions:** we do not collect') > 0 and
+    instr("body", '- **Optional web analytics:** on our websites, optional analytics, experiments, and performance preferences stay off unless you choose to turn them on in Privacy settings, and you can revoke consent at any time.') > 0 and
     instr("body", '## How we use information and AI tools') > 0 and
     instr("body", 'show your subscriptions and playlists, send emails you request,') > 0 and
     instr("body", '**Cloudflare:** hosting, storage, edge security, and Turnstile human verification.') > 0 and
@@ -43,13 +44,14 @@ insert into "pages_backup_0031"
       instr("blocks", '**Community activity (on the web):** comments, likes, channel subscriptions, watch history, moderation reports you submit, and consent records.') > 0 and
       instr("blocks", 'In Al Ummah Now Studio, when app attestation is enabled,') > 0 and
       instr("blocks", '- **No sensitive device permissions:** we do not collect') > 0 and
+      instr("blocks", '- **Optional web analytics:** on our websites, optional analytics, experiments, and performance preferences stay off unless you choose to turn them on in Privacy settings, and you can revoke consent at any time.') > 0 and
       instr("blocks", '## How we use information and AI tools') > 0 and
       instr("blocks", 'show your subscriptions and playlists, send emails you request,') > 0 and
       instr("blocks", '**Cloudflare:** hosting, storage, edge security, and Turnstile human verification.') > 0 and
       instr("blocks", '- **DeepL:** optional translation of creator-submitted titles, descriptions, and captions when enabled by administrators.') > 0 and
       instr("blocks", '- **Retention:** account deletion stops') > 0));
 update "pages" set
-  "body" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("body",
+  "body" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("body",
     'Last updated: November 26, 2026.',
     'Last updated: January 1, 2027.'),
     'Anyone can watch public videos without signing in. Our native viewer apps (iPhone, iPad, Mac, Apple TV, Android, and Android TV) do not require an account and do not collect personal data: they only read the public catalog, site theme, and video streams. Your language and theme choices stay on your device.',
@@ -72,6 +74,9 @@ While you watch a live stream, signed in or not, we receive a random ID that is 
     '- **No sensitive device permissions:** we do not collect',
     '- **Android crash reports and diagnostics:** our apps for Android and Android TV send scrubbed crash reports and basic usage and playback figures only if you turn on Diagnostics & crash reports. It is off by default, and the figures contain no viewing history. Turning it off deletes reports that are still waiting to be sent. Our apps for iPhone, iPad, Mac, and Apple TV do not send us crash reports.
 - **Data we do not collect:** we do not collect'),
+    '- **Optional web analytics:** on our websites, optional analytics, experiments, and performance preferences stay off unless you choose to turn them on in Privacy settings, and you can revoke consent at any time.',
+    '- **Optional web analytics:** on our websites, optional analytics, experiments, and performance preferences stay off unless you choose to turn them on in Privacy settings, and you can revoke consent at any time.
+- **Visitor count:** on our main website and our developer website, Cloudflare counts visits for us: the page, the country, the browser, the type of device, the site you came from, and how fast the page loads. It uses no cookies and does not identify you. This count does not depend on your Privacy settings.'),
     '## How we use information and AI tools',
     '## Ads and sponsorships
 
@@ -95,7 +100,7 @@ Anyone can report an ad through our [Contact us](/en/contact/) page. If any of t
 - **Apple and Google:** delivering app notifications and, when enabled, checking that requests come from our genuine apps.'),
     '- **Retention:** account deletion stops',
     '- **Retention:** we delete a video from your watch history 18 months after you last watched it, and you can remove it sooner yourself. We keep an archive of activity, such as views and likes, for 13 months, with user IDs replaced by codes. Account deletion stops'),
-  "blocks" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("blocks",
+  "blocks" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("blocks",
     'Last updated: November 26, 2026.',
     'Last updated: January 1, 2027.'),
     'Anyone can watch public videos without signing in. Our native viewer apps (iPhone, iPad, Mac, Apple TV, Android, and Android TV) do not require an account and do not collect personal data: they only read the public catalog, site theme, and video streams. Your language and theme choices stay on your device.',
@@ -114,6 +119,8 @@ Anyone can report an ad through our [Contact us](/en/contact/) page. If any of t
     'In Al Ummah Now Studio and our Android viewer app, when app attestation is enabled,'),
     '- **No sensitive device permissions:** we do not collect',
     '- **Android crash reports and diagnostics:** our apps for Android and Android TV send scrubbed crash reports and basic usage and playback figures only if you turn on Diagnostics & crash reports. It is off by default, and the figures contain no viewing history. Turning it off deletes reports that are still waiting to be sent. Our apps for iPhone, iPad, Mac, and Apple TV do not send us crash reports.\n- **Data we do not collect:** we do not collect'),
+    '- **Optional web analytics:** on our websites, optional analytics, experiments, and performance preferences stay off unless you choose to turn them on in Privacy settings, and you can revoke consent at any time.',
+    '- **Optional web analytics:** on our websites, optional analytics, experiments, and performance preferences stay off unless you choose to turn them on in Privacy settings, and you can revoke consent at any time.\n- **Visitor count:** on our main website and our developer website, Cloudflare counts visits for us: the page, the country, the browser, the type of device, the site you came from, and how fast the page loads. It uses no cookies and does not identify you. This count does not depend on your Privacy settings.'),
     '## How we use information and AI tools',
     '## Ads and sponsorships\n\nOur websites and apps may show ads and sponsored messages. Our own team reviews and places each one. Each is labeled as an ad and says who the sponsor is. Some may be for our own other apps and services.\n\n- **Not chosen from your data:** we do not choose ads from your watch history, activity, or profile. They may depend on where they appear: the language, the platform, or the page or topic.\n- **No ad networks:** we use no outside ad networks, advertising SDKs, advertising ID, or cross-app tracking. We do not sell your personal data or give it to sponsors.\n- **What we count:** we count how many times an ad is seen and opened. We share only these totals with the sponsor.\n- **When you open an ad:** its link leads to the sponsor''s own site or app, where the sponsor''s privacy policy applies.\n\nAnyone can report an ad through our [Contact us](/en/contact/) page. If any of this is going to change, we will update this policy first.\n\n## How we use information and AI tools'),
     'show your subscriptions and playlists, send emails you request,',
@@ -140,6 +147,7 @@ insert into "pages_backup_0031"
     instr("body", '**نشاط المجتمع (على الويب):** التعليقات والإعجابات والاشتراكات في القنوات وسجل المشاهدة والبلاغات التي تقدّمها وسجلات الموافقة.') > 0 and
     instr("body", 'وفي أستوديو الأمة الآن، عند تفعيل التحقق من التطبيق،') > 0 and
     instr("body", '- **لا أذونات حسّاسة للجهاز:** لا نجمع') > 0 and
+    instr("body", '- **تحليلات الويب اختيارية:** على مواقعنا، تبقى التحليلات والتجارب وقياس الأداء متوقفة ما لم تمنح موافقتك في إعدادات الخصوصية، ويمكنك سحب موافقتك في أي وقت.') > 0 and
     instr("body", '## كيف نستخدم المعلومات وأدوات الذكاء الاصطناعي') > 0 and
     instr("body", 'وعرض اشتراكاتك وقوائم تشغيلك وإرسال الرسائل التي تطلبها') > 0 and
     instr("body", '**Cloudflare:** الاستضافة والتخزين وحماية الشبكة والتحقق البشري Turnstile.') > 0 and
@@ -155,13 +163,14 @@ insert into "pages_backup_0031"
       instr("blocks", '**نشاط المجتمع (على الويب):** التعليقات والإعجابات والاشتراكات في القنوات وسجل المشاهدة والبلاغات التي تقدّمها وسجلات الموافقة.') > 0 and
       instr("blocks", 'وفي أستوديو الأمة الآن، عند تفعيل التحقق من التطبيق،') > 0 and
       instr("blocks", '- **لا أذونات حسّاسة للجهاز:** لا نجمع') > 0 and
+      instr("blocks", '- **تحليلات الويب اختيارية:** على مواقعنا، تبقى التحليلات والتجارب وقياس الأداء متوقفة ما لم تمنح موافقتك في إعدادات الخصوصية، ويمكنك سحب موافقتك في أي وقت.') > 0 and
       instr("blocks", '## كيف نستخدم المعلومات وأدوات الذكاء الاصطناعي') > 0 and
       instr("blocks", 'وعرض اشتراكاتك وقوائم تشغيلك وإرسال الرسائل التي تطلبها') > 0 and
       instr("blocks", '**Cloudflare:** الاستضافة والتخزين وحماية الشبكة والتحقق البشري Turnstile.') > 0 and
       instr("blocks", '- **DeepL:** الترجمة الاختيارية للعناوين والأوصاف والنصوص التي يقدّمها صنّاع المحتوى عند تفعيلها من الإدارة.') > 0 and
       instr("blocks", '- **مدة الاحتفاظ:** يؤدي حذف الحساب') > 0));
 update "pages" set
-  "body" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("body",
+  "body" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("body",
     'آخر تحديث: ٢٦ نوفمبر ٢٠٢٦.',
     'آخر تحديث: ١ يناير ٢٠٢٧.'),
     'يمكن لأي شخص مشاهدة المرئيات العامة دون تسجيل الدخول. تطبيقات المشاهدة الأصلية (على iPhone وiPad وMac وApple TV وAndroid وAndroid TV) لا تتطلب حسابًا ولا تجمع بيانات شخصية، بل تقرأ الفهرس العام ومظهر الموقع وبث المرئيات فقط، وتبقى إعدادات اللغة والمظهر على جهازك.',
@@ -184,6 +193,9 @@ update "pages" set
     '- **لا أذونات حسّاسة للجهاز:** لا نجمع',
     '- **تقارير الأعطال والتشخيص على Android:** لا ترسل تطبيقاتنا على Android وAndroid TV تقارير أعطال منقّحة وأرقامًا أساسية عن الاستخدام والتشغيل إلا إذا فعّلت خيار التشخيص وتقارير الأعطال. وهو متوقف افتراضيًا، ولا تتضمن هذه الأرقام سجل مشاهدتك. ويؤدي إيقافه إلى حذف التقارير التي لم تُرسل بعد. أما تطبيقاتنا على iPhone وiPad وMac وApple TV فلا ترسل إلينا تقارير أعطال.
 - **بيانات لا نجمعها:** لا نجمع'),
+    '- **تحليلات الويب اختيارية:** على مواقعنا، تبقى التحليلات والتجارب وقياس الأداء متوقفة ما لم تمنح موافقتك في إعدادات الخصوصية، ويمكنك سحب موافقتك في أي وقت.',
+    '- **تحليلات الويب اختيارية:** على مواقعنا، تبقى التحليلات والتجارب وقياس الأداء متوقفة ما لم تمنح موافقتك في إعدادات الخصوصية، ويمكنك سحب موافقتك في أي وقت.
+- **عدد الزيارات:** في موقعنا الرئيسي وموقع المطوّرين، تحسب لنا Cloudflare الزيارات: الصفحة والبلد والمتصفح ونوع الجهاز والموقع الذي جئت منه وسرعة تحميل الصفحة. ولا تستخدم لذلك ملفات تعريف الارتباط ولا تحدّد هويتك. ولا يرتبط هذا العدّ بإعدادات الخصوصية لديك.'),
     '## كيف نستخدم المعلومات وأدوات الذكاء الاصطناعي',
     '## الإعلانات والرعايات
 
@@ -207,7 +219,7 @@ update "pages" set
 - **Apple وGoogle:** إيصال إشعارات التطبيقات، والتحقق عند تفعيله من أن الطلبات صادرة عن تطبيقاتنا الأصلية.'),
     '- **مدة الاحتفاظ:** يؤدي حذف الحساب',
     '- **مدة الاحتفاظ:** نحذف كل مادة من سجل مشاهدتك بعد ١٨ شهرًا من آخر مشاهدة لها، ويمكنك حذفها قبل ذلك بنفسك. ونحتفظ بأرشيف للنشاط، مثل المشاهدات والإعجابات، لمدة ١٣ شهرًا، ونضع فيه رموزًا بدل معرّفات المستخدمين. ويؤدي حذف الحساب'),
-  "blocks" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("blocks",
+  "blocks" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("blocks",
     'آخر تحديث: ٢٦ نوفمبر ٢٠٢٦.',
     'آخر تحديث: ١ يناير ٢٠٢٧.'),
     'يمكن لأي شخص مشاهدة المرئيات العامة دون تسجيل الدخول. تطبيقات المشاهدة الأصلية (على iPhone وiPad وMac وApple TV وAndroid وAndroid TV) لا تتطلب حسابًا ولا تجمع بيانات شخصية، بل تقرأ الفهرس العام ومظهر الموقع وبث المرئيات فقط، وتبقى إعدادات اللغة والمظهر على جهازك.',
@@ -226,6 +238,8 @@ update "pages" set
     'وفي أستوديو الأمة الآن وتطبيق المشاهدة على Android، عند تفعيل التحقق من التطبيق،'),
     '- **لا أذونات حسّاسة للجهاز:** لا نجمع',
     '- **تقارير الأعطال والتشخيص على Android:** لا ترسل تطبيقاتنا على Android وAndroid TV تقارير أعطال منقّحة وأرقامًا أساسية عن الاستخدام والتشغيل إلا إذا فعّلت خيار التشخيص وتقارير الأعطال. وهو متوقف افتراضيًا، ولا تتضمن هذه الأرقام سجل مشاهدتك. ويؤدي إيقافه إلى حذف التقارير التي لم تُرسل بعد. أما تطبيقاتنا على iPhone وiPad وMac وApple TV فلا ترسل إلينا تقارير أعطال.\n- **بيانات لا نجمعها:** لا نجمع'),
+    '- **تحليلات الويب اختيارية:** على مواقعنا، تبقى التحليلات والتجارب وقياس الأداء متوقفة ما لم تمنح موافقتك في إعدادات الخصوصية، ويمكنك سحب موافقتك في أي وقت.',
+    '- **تحليلات الويب اختيارية:** على مواقعنا، تبقى التحليلات والتجارب وقياس الأداء متوقفة ما لم تمنح موافقتك في إعدادات الخصوصية، ويمكنك سحب موافقتك في أي وقت.\n- **عدد الزيارات:** في موقعنا الرئيسي وموقع المطوّرين، تحسب لنا Cloudflare الزيارات: الصفحة والبلد والمتصفح ونوع الجهاز والموقع الذي جئت منه وسرعة تحميل الصفحة. ولا تستخدم لذلك ملفات تعريف الارتباط ولا تحدّد هويتك. ولا يرتبط هذا العدّ بإعدادات الخصوصية لديك.'),
     '## كيف نستخدم المعلومات وأدوات الذكاء الاصطناعي',
     '## الإعلانات والرعايات\n\nقد تعرض مواقعنا وتطبيقاتنا إعلانات ورسائل برعاية جهات أخرى. يراجع فريقنا كل إعلان وينشره بنفسه، ونوضّح أنه إعلان ونذكر الجهة الراعية. وقد يكون بعضها لتطبيقاتنا وخدماتنا الأخرى.\n\n- **لا نختارها من بياناتك:** لا نختار الإعلانات بناءً على سجل مشاهدتك ولا نشاطك ولا ملفك الشخصي. وقد تختلف بحسب مكان ظهورها: اللغة أو المنصة أو الصفحة أو الموضوع.\n- **لا شبكات إعلانية:** لا نستخدم شبكات إعلانية خارجية ولا حزم إعلانات ولا معرّف الإعلانات، ولا نتتبّعك بين التطبيقات. ولا نبيع بياناتك الشخصية ولا نعطيها للجهات الراعية.\n- **ما نحسبه:** نحسب عدد مرات مشاهدة الإعلان وعدد مرات فتحه، ولا نشارك مع الجهة الراعية إلا هذه الأعداد الإجمالية.\n- **عند فتح إعلان:** ينقلك رابطه إلى موقع الجهة الراعية أو تطبيقها، وتسري هناك سياسة الخصوصية الخاصة بها.\n\nيمكن لأي شخص الإبلاغ عن إعلان عبر صفحة [اتصل بنا](/ar/contact/). وإذا كان شيء من هذا سيتغيّر، فسنحدّث هذه السياسة أولًا.\n\n## كيف نستخدم المعلومات وأدوات الذكاء الاصطناعي'),
     'وعرض اشتراكاتك وقوائم تشغيلك وإرسال الرسائل التي تطلبها',

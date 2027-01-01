@@ -44,6 +44,8 @@ describe("migration 0031_ads_policy_texts", () => {
          expect(JSON.parse(blocks!)[0].text).toBe(body);
          expect(updated_at).not.toBe("before");
       }
+      expect(row(db, "privacy.en").body.split("revoke consent at any time.\n- **Visitor count:** on our main website")).toHaveLength(2);
+      expect(row(db, "privacy.ar").body.split("في أي وقت.\n- **عدد الزيارات:** في موقعنا الرئيسي")).toHaveLength(2);
       expect(row(db, "privacy.en").body).not.toContain("do not collect personal data");
       expect(row(db, "privacy.ar").body).not.toContain("ولا تجمع بيانات شخصية");
    });
