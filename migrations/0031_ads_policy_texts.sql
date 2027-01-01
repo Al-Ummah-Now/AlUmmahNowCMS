@@ -32,6 +32,7 @@ insert into "pages_backup_0031"
     instr("body", 'show your subscriptions and playlists, send emails you request,') > 0 and
     instr("body", '**Cloudflare:** hosting, storage, edge security, and Turnstile human verification.') > 0 and
     instr("body", '- **DeepL:** optional translation of creator-submitted titles, descriptions, and captions when enabled by administrators.') > 0 and
+    instr("body", '- **Retention:** account deletion stops') > 0 and
     (coalesce("blocks", '') in ('', '[]', 'null') or (
       instr("blocks", 'Last updated: November 26, 2026.') > 0 and
       instr("blocks", 'Anyone can watch public videos without signing in. Our native viewer apps (iPhone, iPad, Mac, Apple TV, Android, and Android TV) do not require an account and do not collect personal data: they only read the public catalog, site theme, and video streams. Your language and theme choices stay on your device.') > 0 and
@@ -45,9 +46,10 @@ insert into "pages_backup_0031"
       instr("blocks", '## How we use information and AI tools') > 0 and
       instr("blocks", 'show your subscriptions and playlists, send emails you request,') > 0 and
       instr("blocks", '**Cloudflare:** hosting, storage, edge security, and Turnstile human verification.') > 0 and
-      instr("blocks", '- **DeepL:** optional translation of creator-submitted titles, descriptions, and captions when enabled by administrators.') > 0));
+      instr("blocks", '- **DeepL:** optional translation of creator-submitted titles, descriptions, and captions when enabled by administrators.') > 0 and
+      instr("blocks", '- **Retention:** account deletion stops') > 0));
 update "pages" set
-  "body" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("body",
+  "body" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("body",
     'Last updated: November 26, 2026.',
     'Last updated: January 1, 2027.'),
     'Anyone can watch public videos without signing in. Our native viewer apps (iPhone, iPad, Mac, Apple TV, Android, and Android TV) do not require an account and do not collect personal data: they only read the public catalog, site theme, and video streams. Your language and theme choices stay on your device.',
@@ -91,7 +93,9 @@ Anyone can report an ad through our [Contact us](/en/contact/) page. If any of t
     '- **DeepL:** optional translation of creator-submitted titles, descriptions, and captions when enabled by administrators.
 - **Hetzner:** the server that receives live streams sent from OBS or other streaming software.
 - **Apple and Google:** delivering app notifications and, when enabled, checking that requests come from our genuine apps.'),
-  "blocks" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("blocks",
+    '- **Retention:** account deletion stops',
+    '- **Retention:** we delete a video from your watch history 18 months after you last watched it, and you can remove it sooner yourself. We keep an archive of activity, such as views and likes, for 13 months, with user IDs replaced by codes. Account deletion stops'),
+  "blocks" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("blocks",
     'Last updated: November 26, 2026.',
     'Last updated: January 1, 2027.'),
     'Anyone can watch public videos without signing in. Our native viewer apps (iPhone, iPad, Mac, Apple TV, Android, and Android TV) do not require an account and do not collect personal data: they only read the public catalog, site theme, and video streams. Your language and theme choices stay on your device.',
@@ -118,6 +122,8 @@ Anyone can report an ad through our [Contact us](/en/contact/) page. If any of t
     '**Cloudflare:** hosting, storage, edge security, Turnstile human verification, and the AI models that help with captions, translations, and content checks.'),
     '- **DeepL:** optional translation of creator-submitted titles, descriptions, and captions when enabled by administrators.',
     '- **DeepL:** optional translation of creator-submitted titles, descriptions, and captions when enabled by administrators.\n- **Hetzner:** the server that receives live streams sent from OBS or other streaming software.\n- **Apple and Google:** delivering app notifications and, when enabled, checking that requests come from our genuine apps.'),
+    '- **Retention:** account deletion stops',
+    '- **Retention:** we delete a video from your watch history 18 months after you last watched it, and you can remove it sooner yourself. We keep an archive of activity, such as views and likes, for 13 months, with user IDs replaced by codes. Account deletion stops'),
   "updated_at" = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
   where "slug" = 'privacy' and "locale" = 'en' and "id" in (select "id" from "pages_backup_0031") and instr("body", 'Last updated: November 26, 2026.') > 0;
 
@@ -138,6 +144,7 @@ insert into "pages_backup_0031"
     instr("body", 'وعرض اشتراكاتك وقوائم تشغيلك وإرسال الرسائل التي تطلبها') > 0 and
     instr("body", '**Cloudflare:** الاستضافة والتخزين وحماية الشبكة والتحقق البشري Turnstile.') > 0 and
     instr("body", '- **DeepL:** الترجمة الاختيارية للعناوين والأوصاف والنصوص التي يقدّمها صنّاع المحتوى عند تفعيلها من الإدارة.') > 0 and
+    instr("body", '- **مدة الاحتفاظ:** يؤدي حذف الحساب') > 0 and
     (coalesce("blocks", '') in ('', '[]', 'null') or (
       instr("blocks", 'آخر تحديث: ٢٦ نوفمبر ٢٠٢٦.') > 0 and
       instr("blocks", 'يمكن لأي شخص مشاهدة المرئيات العامة دون تسجيل الدخول. تطبيقات المشاهدة الأصلية (على iPhone وiPad وMac وApple TV وAndroid وAndroid TV) لا تتطلب حسابًا ولا تجمع بيانات شخصية، بل تقرأ الفهرس العام ومظهر الموقع وبث المرئيات فقط، وتبقى إعدادات اللغة والمظهر على جهازك.') > 0 and
@@ -151,9 +158,10 @@ insert into "pages_backup_0031"
       instr("blocks", '## كيف نستخدم المعلومات وأدوات الذكاء الاصطناعي') > 0 and
       instr("blocks", 'وعرض اشتراكاتك وقوائم تشغيلك وإرسال الرسائل التي تطلبها') > 0 and
       instr("blocks", '**Cloudflare:** الاستضافة والتخزين وحماية الشبكة والتحقق البشري Turnstile.') > 0 and
-      instr("blocks", '- **DeepL:** الترجمة الاختيارية للعناوين والأوصاف والنصوص التي يقدّمها صنّاع المحتوى عند تفعيلها من الإدارة.') > 0));
+      instr("blocks", '- **DeepL:** الترجمة الاختيارية للعناوين والأوصاف والنصوص التي يقدّمها صنّاع المحتوى عند تفعيلها من الإدارة.') > 0 and
+      instr("blocks", '- **مدة الاحتفاظ:** يؤدي حذف الحساب') > 0));
 update "pages" set
-  "body" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("body",
+  "body" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("body",
     'آخر تحديث: ٢٦ نوفمبر ٢٠٢٦.',
     'آخر تحديث: ١ يناير ٢٠٢٧.'),
     'يمكن لأي شخص مشاهدة المرئيات العامة دون تسجيل الدخول. تطبيقات المشاهدة الأصلية (على iPhone وiPad وMac وApple TV وAndroid وAndroid TV) لا تتطلب حسابًا ولا تجمع بيانات شخصية، بل تقرأ الفهرس العام ومظهر الموقع وبث المرئيات فقط، وتبقى إعدادات اللغة والمظهر على جهازك.',
@@ -197,7 +205,9 @@ update "pages" set
     '- **DeepL:** الترجمة الاختيارية للعناوين والأوصاف والنصوص التي يقدّمها صنّاع المحتوى عند تفعيلها من الإدارة.
 - **Hetzner:** الخادم الذي يستقبل البث المباشر المرسل من OBS أو غيره من برامج البث.
 - **Apple وGoogle:** إيصال إشعارات التطبيقات، والتحقق عند تفعيله من أن الطلبات صادرة عن تطبيقاتنا الأصلية.'),
-  "blocks" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("blocks",
+    '- **مدة الاحتفاظ:** يؤدي حذف الحساب',
+    '- **مدة الاحتفاظ:** نحذف كل مادة من سجل مشاهدتك بعد ١٨ شهرًا من آخر مشاهدة لها، ويمكنك حذفها قبل ذلك بنفسك. ونحتفظ بأرشيف للنشاط، مثل المشاهدات والإعجابات، لمدة ١٣ شهرًا، ونضع فيه رموزًا بدل معرّفات المستخدمين. ويؤدي حذف الحساب'),
+  "blocks" = replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace("blocks",
     'آخر تحديث: ٢٦ نوفمبر ٢٠٢٦.',
     'آخر تحديث: ١ يناير ٢٠٢٧.'),
     'يمكن لأي شخص مشاهدة المرئيات العامة دون تسجيل الدخول. تطبيقات المشاهدة الأصلية (على iPhone وiPad وMac وApple TV وAndroid وAndroid TV) لا تتطلب حسابًا ولا تجمع بيانات شخصية، بل تقرأ الفهرس العام ومظهر الموقع وبث المرئيات فقط، وتبقى إعدادات اللغة والمظهر على جهازك.',
@@ -224,6 +234,8 @@ update "pages" set
     '**Cloudflare:** الاستضافة والتخزين وحماية الشبكة والتحقق البشري Turnstile، ونماذج الذكاء الاصطناعي التي تساعد في الترجمة النصية والترجمات وفحص المحتوى.'),
     '- **DeepL:** الترجمة الاختيارية للعناوين والأوصاف والنصوص التي يقدّمها صنّاع المحتوى عند تفعيلها من الإدارة.',
     '- **DeepL:** الترجمة الاختيارية للعناوين والأوصاف والنصوص التي يقدّمها صنّاع المحتوى عند تفعيلها من الإدارة.\n- **Hetzner:** الخادم الذي يستقبل البث المباشر المرسل من OBS أو غيره من برامج البث.\n- **Apple وGoogle:** إيصال إشعارات التطبيقات، والتحقق عند تفعيله من أن الطلبات صادرة عن تطبيقاتنا الأصلية.'),
+    '- **مدة الاحتفاظ:** يؤدي حذف الحساب',
+    '- **مدة الاحتفاظ:** نحذف كل مادة من سجل مشاهدتك بعد ١٨ شهرًا من آخر مشاهدة لها، ويمكنك حذفها قبل ذلك بنفسك. ونحتفظ بأرشيف للنشاط، مثل المشاهدات والإعجابات، لمدة ١٣ شهرًا، ونضع فيه رموزًا بدل معرّفات المستخدمين. ويؤدي حذف الحساب'),
   "updated_at" = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
   where "slug" = 'privacy' and "locale" = 'ar' and "id" in (select "id" from "pages_backup_0031") and instr("body", 'آخر تحديث: ٢٦ نوفمبر ٢٠٢٦.') > 0;
 
@@ -249,7 +261,7 @@ update "pages" set
 
 We may show ads and sponsored messages on our websites and in our apps, including ads for our own other apps and services. Our own team reviews and places each one. Each is labeled as an ad and says who the sponsor is.
 
-Sponsors do not decide what we publish or how we moderate. If you open an ad''s link, the sponsor''s own terms and privacy policy apply there. Anyone can report an ad through our [Contact us](/en/contact/) page. Our [Privacy Policy](/en/privacy/) explains what we count and what we never share with sponsors.
+Showing an ad does not mean that we endorse the sponsor or its products. The creator whose video it appears beside has not endorsed it either. Sponsors do not decide what we publish or how we moderate. If you open an ad''s link, the sponsor''s own terms and privacy policy apply there. Anyone can report an ad through our [Contact us](/en/contact/) page. Our [Privacy Policy](/en/privacy/) explains what we count and what we never share with sponsors.
 
 ## Availability and updates'),
   "blocks" = replace(replace(replace("blocks",
@@ -258,7 +270,7 @@ Sponsors do not decide what we publish or how we moderate. If you open an ad''s 
     'creators can block users on their channels. Anyone can also report concerns',
     'creators can block users on their channels. You can also report content from our viewer apps for phones, tablets, and computers. Anyone can also report concerns'),
     '## Availability and updates',
-    '## Ads and sponsorships\n\nWe may show ads and sponsored messages on our websites and in our apps, including ads for our own other apps and services. Our own team reviews and places each one. Each is labeled as an ad and says who the sponsor is.\n\nSponsors do not decide what we publish or how we moderate. If you open an ad''s link, the sponsor''s own terms and privacy policy apply there. Anyone can report an ad through our [Contact us](/en/contact/) page. Our [Privacy Policy](/en/privacy/) explains what we count and what we never share with sponsors.\n\n## Availability and updates'),
+    '## Ads and sponsorships\n\nWe may show ads and sponsored messages on our websites and in our apps, including ads for our own other apps and services. Our own team reviews and places each one. Each is labeled as an ad and says who the sponsor is.\n\nShowing an ad does not mean that we endorse the sponsor or its products. The creator whose video it appears beside has not endorsed it either. Sponsors do not decide what we publish or how we moderate. If you open an ad''s link, the sponsor''s own terms and privacy policy apply there. Anyone can report an ad through our [Contact us](/en/contact/) page. Our [Privacy Policy](/en/privacy/) explains what we count and what we never share with sponsors.\n\n## Availability and updates'),
   "updated_at" = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
   where "slug" = 'terms' and "locale" = 'en' and "id" in (select "id" from "pages_backup_0031") and instr("body", 'Last updated: November 24, 2026.') > 0;
 
@@ -284,7 +296,7 @@ update "pages" set
 
 قد نعرض في مواقعنا وتطبيقاتنا إعلانات ورسائل برعاية جهات أخرى، ومنها إعلانات لتطبيقاتنا وخدماتنا الأخرى. يراجع فريقنا كل إعلان وينشره بنفسه، ونوضّح أنه إعلان ونذكر الجهة الراعية.
 
-لا تقرّر الجهات الراعية ما ننشره ولا كيف نشرف على المحتوى. وإذا فتحت رابط إعلان، فستسري هناك شروط الجهة الراعية وسياسة الخصوصية الخاصة بها. ويمكن لأي شخص الإبلاغ عن إعلان عبر صفحة [اتصل بنا](/ar/contact/). وتوضّح [سياسة الخصوصية](/ar/privacy/) ما نحسبه وما لا نشاركه أبدًا مع الجهات الراعية.
+لا يعني ظهور إعلان أننا نزكّي الجهة الراعية أو منتجاتها، ولا أن صانع المحتوى الذي يظهر الإعلان بجانب مرئياته يزكّيها. ولا تقرّر الجهات الراعية ما ننشره ولا كيف نشرف على المحتوى. وإذا فتحت رابط إعلان، فستسري هناك شروط الجهة الراعية وسياسة الخصوصية الخاصة بها. ويمكن لأي شخص الإبلاغ عن إعلان عبر صفحة [اتصل بنا](/ar/contact/). وتوضّح [سياسة الخصوصية](/ar/privacy/) ما نحسبه وما لا نشاركه أبدًا مع الجهات الراعية.
 
 ## توفّر الخدمة والتحديثات'),
   "blocks" = replace(replace(replace("blocks",
@@ -293,6 +305,6 @@ update "pages" set
     'حظر المستخدمين في قنواتهم، ويمكن لأي شخص الإبلاغ عن المخاوف',
     'حظر المستخدمين في قنواتهم. ويمكنك الإبلاغ عن المحتوى أيضًا من تطبيقات المشاهدة على الهواتف والأجهزة اللوحية والحواسيب، ويمكن لأي شخص الإبلاغ عن المخاوف'),
     '## توفّر الخدمة والتحديثات',
-    '## الإعلانات والرعايات\n\nقد نعرض في مواقعنا وتطبيقاتنا إعلانات ورسائل برعاية جهات أخرى، ومنها إعلانات لتطبيقاتنا وخدماتنا الأخرى. يراجع فريقنا كل إعلان وينشره بنفسه، ونوضّح أنه إعلان ونذكر الجهة الراعية.\n\nلا تقرّر الجهات الراعية ما ننشره ولا كيف نشرف على المحتوى. وإذا فتحت رابط إعلان، فستسري هناك شروط الجهة الراعية وسياسة الخصوصية الخاصة بها. ويمكن لأي شخص الإبلاغ عن إعلان عبر صفحة [اتصل بنا](/ar/contact/). وتوضّح [سياسة الخصوصية](/ar/privacy/) ما نحسبه وما لا نشاركه أبدًا مع الجهات الراعية.\n\n## توفّر الخدمة والتحديثات'),
+    '## الإعلانات والرعايات\n\nقد نعرض في مواقعنا وتطبيقاتنا إعلانات ورسائل برعاية جهات أخرى، ومنها إعلانات لتطبيقاتنا وخدماتنا الأخرى. يراجع فريقنا كل إعلان وينشره بنفسه، ونوضّح أنه إعلان ونذكر الجهة الراعية.\n\nلا يعني ظهور إعلان أننا نزكّي الجهة الراعية أو منتجاتها، ولا أن صانع المحتوى الذي يظهر الإعلان بجانب مرئياته يزكّيها. ولا تقرّر الجهات الراعية ما ننشره ولا كيف نشرف على المحتوى. وإذا فتحت رابط إعلان، فستسري هناك شروط الجهة الراعية وسياسة الخصوصية الخاصة بها. ويمكن لأي شخص الإبلاغ عن إعلان عبر صفحة [اتصل بنا](/ar/contact/). وتوضّح [سياسة الخصوصية](/ar/privacy/) ما نحسبه وما لا نشاركه أبدًا مع الجهات الراعية.\n\n## توفّر الخدمة والتحديثات'),
   "updated_at" = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
   where "slug" = 'terms' and "locale" = 'ar' and "id" in (select "id" from "pages_backup_0031") and instr("body", 'آخر تحديث: ٢٤ نوفمبر ٢٠٢٦.') > 0;
